@@ -1,0 +1,19 @@
+{
+  "application_date": "2026-12-23",
+  "special_cases": [],
+  "lot_sqft": 5000,
+  "main_homes": 1,
+  "adus": 1,
+  "bedrooms": 2,
+  "cottage_sqft": 980,
+  "total_floor_sqft": 3100,
+  "covered_sqft": 2620,
+  "height_ft": 24,
+  "roof_rise_per_12": 4,
+  "front_setback_ft": 70,
+  "side_setback_average_ft": 5.5,
+  "side_setback_narrowest_ft": 5,
+  "rear_setback_ft": 4,
+  "rear_on_alley": false,
+  "building_gap_ft": 12
+}
