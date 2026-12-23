@@ -57,8 +57,10 @@ Vercel's lead is distance. Visitors elsewhere will see other times. The quiet sp
 
 - The website and the API would share one Vercel allowance. If the API used it up, both could be paused.
 - Vercel can run several copies of the API. Zonara counts requests inside one copy, so its limit of 300 a
-  minute does not hold there. 620 requests in 10 seconds were all accepted. A rate limit in Vercel's firewall is
-  the likely fix, if the free plan allows it. Vercel's protection against large attacks is on by default.
+  minute does not hold there: one address sent 1,494 requests in a minute and none was refused by our code.
+  Two rules in Vercel's firewall do this instead. For each address, the website allows 300 requests a minute under
+  `/api/`, and the API allows 1,500 a minute except on `/health`. One short burst at each on 24 December 2026
+  (India time) was refused at about 297 and 1,494 requests.
 - The Hobby plan is not for commercial use. If Zonara ever earns money, it needs another home.
 
 ## Checks

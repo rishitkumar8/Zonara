@@ -61,6 +61,9 @@ def check_ids(split: Split, count: int) -> list[str]:
         problems.append(f"{len(ids)} records, {len(set(ids))} unique, expected {count}")
     if files != expected:
         problems.append(f"{len(files)} PDFs do not match the {count} expected IDs")
+    sums = [line.split()[0] for line in (split.folder / "SHA256SUMS").read_text().splitlines()]
+    if len(set(sums)) != len(sums):
+        problems.append("two PDFs are identical")
     problems += [f"{d.id} says split {d.split}" for d in split.documents if d.split != split.name]
     return problems
 

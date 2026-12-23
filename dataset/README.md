@@ -80,6 +80,17 @@ and setbacks. Each field has one state:
 | `illegible` | The field is there, but the value is scribbled over | None |
 | `absent` | Not in the document | None |
 
+Which states can occur depends on the field:
+
+| Fields | Can be absent, repeated, conflicting or illegible | Can be approximate or a range | Can be ambiguous |
+| --- | --- | --- | --- |
+| Areas of the cottage, all buildings and coverage | Yes | Yes | Yes, with each other |
+| The four setbacks | Yes | Yes | Yes, with each other |
+| Lot area, cottage height, gap between buildings | Yes | Yes | No |
+| Homes, ADUs, bedrooms | Yes | No | No |
+| Date, roof pitch, alley | Yes, but not conflicting | No | No |
+| Special cases | Absent only | No | No |
+
 Each place that gives a value is a mention. It keeps the exact words, the unit that was written, the
 converted value, the page, and a box around the words in PDF points from the bottom left. So a
 conversion can always be compared with the page.
