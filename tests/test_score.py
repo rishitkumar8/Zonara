@@ -1,5 +1,7 @@
 """Check the scoring with answers and predictions that are known to be right or wrong."""
 
+import json
+
 import pytest
 
 from dataset import make
@@ -145,3 +147,11 @@ def test_a_changed_pdf_or_answer_file_is_refused(folder, tmp_path):
 def test_missing_data_says_how_to_make_it(tmp_path):
     with pytest.raises(SystemExit, match=r"python -m dataset\.make"):
         score.load(tmp_path)
+
+
+def test_the_saved_practice_result_matches_its_predictions():
+    folder = score.ROOT / "evaluation" / "baseline" / "practice"
+    results = json.loads((folder / "results.json").read_text(encoding="utf-8"))
+    lines = (folder / "predictions.jsonl").read_text(encoding="utf-8").splitlines()
+    assert [json.loads(line)["id"] for line in lines] == list(results["by_document"])
+    assert results["documents"] == len(lines) == 20

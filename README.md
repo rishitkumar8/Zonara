@@ -49,6 +49,8 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `dataset/` | Makes and checks 2,000 applications for training our own plan reader, and more for validation and practice |
 | `docs/hosting.md` | Which free hosts could run the API |
 | `zonara/plan_schema.py` | What the plan reader looks for, and how each answer is recorded |
+| `zonara/pattern_reader.py`, `zonara/prediction.py` | The first plan reader, which uses fixed word patterns, and the format every reader returns |
+| `evaluation/` | Scores a plan reader against known answers. [How it works and the first results](docs/baseline.md) |
 | `scripts/save_comments.py` | Saves the city's public reviewer comments without personal details |
 | `scripts/count_reviewer_notes.py` | Counts the permits for `reviewer-notes.json` |
 | `docs/comment_topics.csv` | What zoning reviewers comment on most |

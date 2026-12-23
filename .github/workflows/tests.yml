@@ -38,6 +38,11 @@ jobs:
           python -m dataset.make
           python -m dataset.validate
 
+      - name: Score the plan reader and compare with the saved result
+        run: |
+          python -m evaluation.score
+          git diff --exit-code evaluation/baseline
+
       - name: Web tests and build
         working-directory: web
         run: |
