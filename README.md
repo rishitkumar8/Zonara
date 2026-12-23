@@ -41,6 +41,7 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `.github/workflows/` | Runs every test on each change, and checks the live site every three hours |
 | `scripts/check_live.py` | The check of the live site |
 | `Dockerfile` | Packages the API for hosting |
+| `pyproject.toml` | Lets Vercel run the API too |
 | `samples/cottage.json` | A made-up project with two mistakes |
 | `testset/` | 60 made-up applications as data and PDFs, with known answers |
 | `scripts/check_answers.py` | Compares the known answers with the checks |

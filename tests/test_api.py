@@ -1,6 +1,7 @@
 """Check the web API, and that the web form asks for the same facts as the checks."""
 
 import json
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -77,3 +78,9 @@ def test_saved_report_for_the_planner_is_up_to_date():
     # The web tests check that sample-project.json matches the drawing on the home page.
     project = json.loads((ROOT / "web" / "tests" / "sample-project.json").read_text("utf-8"))
     assert client.post("/check", json=project).json() == read_web("planner/sample-report.json")
+
+
+def test_both_hosts_install_the_same_packages():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))
+    required = (ROOT / "requirements-api.txt").read_text("utf-8").split()
+    assert project["project"]["dependencies"] == required
