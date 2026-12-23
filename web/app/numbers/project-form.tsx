@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { type Answers, type Errors, type Field, FIELD_GROUPS, type Reading } from "./api";
+import { type Answers, type Errors, type Field, FIELD_GROUPS, type Reading } from "../api";
 import { DistanceDiagram } from "./distance-diagram";
 import { PdfUpload } from "./pdf-upload";
-import specialCases from "./special-cases.json";
+import specialCases from "../special-cases.json";
 
 type Props = {
   answers: Answers;
@@ -61,11 +62,11 @@ export function ProjectForm({
         if (!checking && !unconfirmed) onSubmit();
       }}
     >
-      <h1>Check your Seattle backyard cottage before you apply</h1>
+      <h1>Check the numbers from your plans</h1>
       <p className="intro">
-        Enter the numbers from your plans. Zonara compares them with ten city zoning rules and shows
-        the rule behind each result. It covers one new detached cottage on a Neighborhood
-        Residential lot that already has a house.
+        Zonara compares them with ten city zoning rules, and shows the rule behind each result. It
+        covers one new detached cottage on a Neighborhood Residential lot that already has a house.
+        No drawings yet? <Link href="/">Use the planner</Link>.
       </p>
       <p>
         Leave a box empty if you don’t know the answer.{" "}

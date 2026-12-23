@@ -1,15 +1,15 @@
 # Zonara
 
-Zonara finds zoning mistakes in a Seattle backyard-cottage application before it goes to the city,
-and shows the exact rule behind each result.
+Draw a backyard cottage on a Seattle lot and see which zoning rules it breaks as you move it. Zonara
+shows the change that would fix each problem, and quotes the city rule behind each result.
 
-**Try it:** https://zonara-six.vercel.app. The first check can take about a minute, because the free
-server sleeps when nobody is using it.
+**Try it:** https://zonara-six.vercel.app. The first change can take about a minute to
+check, because the free server sleeps when nobody is using it.
 
-**Status:** stage 4 of 9 is online, and stage 5 has started. The web demo works from typed numbers.
-The code around PDF reading is ready, but no AI model is connected yet, so the upload stays hidden.
+**Status:** stage 4 of 9 is online, and stage 5 has started. The planner and the form for typed numbers
+both work. The code around PDF reading is ready, but no AI model is connected yet, so the upload stays hidden.
 
-![A Zonara report that finds two problems in a made-up project](docs/report.png)
+![The Zonara planner, with a cottage that is too close to the rear lot line](docs/planner.png)
 
 ## What it checks
 
@@ -30,13 +30,16 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `zonara/api.py` | The web API around the checks |
 | `zonara/reading.py` | Turns a PDF into page images, and cleans up what the AI reads |
 | `zonara/scoring.py` | Scores a reading against the test set |
-| `web/` | The form and report, in Next.js and TypeScript |
+| `web/app/planner/` | The site plan, the 3D view and the one-click fixes |
+| `web/app/numbers/` | The form for typed numbers, and the printable report |
+| `web/app/reviewer-notes.json` | How many permits had a comment on each rule, and what reviewers asked for |
 | `Dockerfile` | Packages the API for hosting |
 | `samples/cottage.json` | A made-up project with two mistakes |
 | `testset/` | 60 made-up applications as data and PDFs, with known answers |
 | `scripts/check_answers.py` | Compares the known answers with the checks |
 | `scripts/make_pdfs.py` | Draws the application PDFs |
 | `scripts/save_comments.py` | Saves the city's public reviewer comments without personal details |
+| `scripts/count_reviewer_notes.py` | Counts the permits for `reviewer-notes.json` |
 | `docs/comment_topics.csv` | What zoning reviewers comment on most |
 
 ## Run it
@@ -49,6 +52,12 @@ Run the tests, and check a project from the terminal:
     python -m pytest
     python -m zonara samples/cottage.json
     python scripts/check_answers.py
+
+Run the web tests, which need Node.js 22.18 or newer:
+
+    cd web
+    npm install
+    npm test
 
 Run the web demo in two terminals, then open http://localhost:3000:
 
@@ -96,5 +105,5 @@ author names. Names written inside a sentence can remain, so the comments are no
 
 Zonara is a portfolio project. It is not affiliated with the City of Seattle, and its results are
 not city approval or legal advice. The rules still need a final comparison with the current code,
-and each result says so until that is done. Zonara checks the numbers it is given. It does not
+and the site says so until that is done. Zonara checks the numbers it is given. It does not
 check whether they were measured correctly.

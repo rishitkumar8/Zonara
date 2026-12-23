@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { type Reading, readPdf } from "./api";
+import { type Reading, readPdf } from "../api";
 
 /** Fills in the form from a PDF. The user still confirms every value. */
 export function PdfUpload({ onRead }: { onRead: (reading: Reading) => void }) {

@@ -71,3 +71,9 @@ def test_web_form_lists_every_special_case():
 
 def test_web_example_is_the_sample_project():
     assert read_web("example.json") == SAMPLE
+
+
+def test_saved_report_for_the_planner_is_up_to_date():
+    # The web tests check that sample-project.json matches the drawing on the home page.
+    project = json.loads((ROOT / "web" / "tests" / "sample-project.json").read_text("utf-8"))
+    assert client.post("/check", json=project).json() == read_web("planner/sample-report.json")

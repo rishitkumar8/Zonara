@@ -16,7 +16,11 @@ export type Result = {
   status: Status;
   message: string;
   missing_facts: string[];
+  actual: number | null;
+  limit: number | null;
+  fix: string | null;
   section: string;
+  quote: string;
   source_url: string;
   rule_confirmed: boolean;
 };
@@ -57,12 +61,17 @@ type ApiError = {
 export const NO_ANSWER =
   "The checker did not answer. Your numbers are still here, so please try again in a minute.";
 
-export async function checkProject(answers: Answers): Promise<Outcome> {
+export function checkProject(answers: Answers): Promise<Outcome> {
+  return checkFacts(toFacts(answers));
+}
+
+export async function checkFacts(facts: object, signal?: AbortSignal): Promise<Outcome> {
   try {
     const response = await fetch("/api/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(toProject(answers)),
+      body: JSON.stringify(facts),
+      signal,
     });
     if (response.ok) return { report: await response.json() };
     if (response.status === 422) return { errors: toErrors((await response.json()).detail) };
@@ -92,7 +101,7 @@ export function toAnswers({ facts, special_cases }: Reading): Answers {
   const values = Object.fromEntries(
     Object.entries(facts).map(([key, { value }]) => [
       key,
-      key === "rear_on_alley" ? YES_NO[value.toLowerCase()] ?? "" : value,
+      key === "rear_on_alley" ? (YES_NO[value.toLowerCase()] ?? "") : value,
     ]),
   );
   return {
@@ -105,7 +114,7 @@ export function toAnswers({ facts, special_cases }: Reading): Answers {
 const YES_NO: Record<string, string> = { true: "yes", yes: "yes", false: "no", no: "no" };
 
 /** Leave blank answers out, so the API reports them as missing. */
-function toProject({ values, specialCases, noSpecialCases }: Answers) {
+function toFacts({ values, specialCases, noSpecialCases }: Answers) {
   const project: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(values)) {
     const text = key === "application_date" ? value : value.replaceAll(",", "").trim();

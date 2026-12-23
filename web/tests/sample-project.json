@@ -1,0 +1,18 @@
+{
+  "special_cases": [],
+  "lot_sqft": 5000,
+  "main_homes": 1,
+  "adus": 1,
+  "bedrooms": 1,
+  "cottage_sqft": 780,
+  "total_floor_sqft": 3948,
+  "covered_sqft": 2544,
+  "height_ft": 18,
+  "roof_rise_per_12": 5,
+  "front_setback_ft": 67,
+  "side_setback_average_ft": 6,
+  "side_setback_narrowest_ft": 6,
+  "rear_setback_ft": 3,
+  "rear_on_alley": false,
+  "building_gap_ft": 8
+}

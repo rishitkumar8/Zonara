@@ -1,8 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { type Answers, checkProject, type Errors, type Reading, type Report, toAnswers } from "./api";
-import example from "./example.json";
+import {
+  type Answers,
+  checkProject,
+  type Errors,
+  type Reading,
+  type Report,
+  toAnswers,
+} from "../api";
+import example from "../example.json";
 import { ProjectForm } from "./project-form";
 import { ReportView } from "./report-view";
 
@@ -12,7 +19,10 @@ const EXAMPLE: Answers = {
   values: Object.fromEntries(
     Object.entries(example)
       .filter(([key]) => key !== "special_cases")
-      .map(([key, value]) => [key, typeof value === "boolean" ? (value ? "yes" : "no") : String(value)]),
+      .map(([key, value]) => [
+        key,
+        typeof value === "boolean" ? (value ? "yes" : "no") : String(value),
+      ]),
   ),
   specialCases: example.special_cases,
   noSpecialCases: example.special_cases.length === 0,
