@@ -20,7 +20,7 @@ export function ReportView({ report, onEdit }: { report: Report; onEdit: () => v
   const results = report.results.toSorted(
     (a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status),
   );
-  const unconfirmed = results.filter((result) => !result.rule_confirmed).length;
+  const unconfirmed = results.some((result) => !result.rule_confirmed);
 
   return (
     <article>
@@ -36,11 +36,10 @@ export function ReportView({ report, onEdit }: { report: Report; onEdit: () => v
           Print or save as PDF
         </button>
       </div>
-      {unconfirmed > 0 && (
+      {unconfirmed && (
         <p className="notice">
-          <strong>Check before relying on this:</strong>{" "}
-          {unconfirmed === results.length ? "these rules have" : `${unconfirmed} of these rules have`}{" "}
-          not been compared with the current city code yet.
+          These limits come from Seattle Ordinance 127376, signed in December 2025. Later changes to
+          the city code have not been checked yet.
         </p>
       )}
       {results.length > 0 && (
@@ -77,7 +76,7 @@ function ResultRow({ result }: { result: Result }) {
         ) : (
           <p>{result.message}</p>
         )}
-        <a href={result.source_url}>Seattle Municipal Code {result.section}</a>
+        <a href={result.source_url}>Section {result.section}, Seattle Ordinance 127376</a>
       </div>
     </li>
   );
