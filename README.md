@@ -3,7 +3,8 @@
 Zonara finds zoning mistakes in a Seattle backyard-cottage application before it goes to the city,
 and shows the exact rule behind each result.
 
-**Status:** stage 4 of 9. The web demo runs locally. Putting it online comes next, then reading PDFs.
+**Status:** stage 4 of 9 is done locally, and stage 5 has started. The web demo works from typed numbers.
+The code around PDF reading is ready, but no AI model is connected yet, so the upload stays hidden.
 
 ![A Zonara report that finds two problems in a made-up project](docs/report.png)
 
@@ -24,6 +25,8 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `zonara/checks.py` | The ten checks, in plain Python with no AI |
 | `zonara/models.py` | The facts a project needs, and the report format |
 | `zonara/api.py` | The web API around the checks |
+| `zonara/reading.py` | Turns a PDF into page images, and cleans up what the AI reads |
+| `zonara/scoring.py` | Scores a reading against the test set |
 | `web/` | The form and report, in Next.js and TypeScript |
 | `Dockerfile` | Packages the API for hosting |
 | `samples/cottage.json` | A made-up project with two mistakes |

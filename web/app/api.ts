@@ -40,6 +40,13 @@ export type Errors = Record<string, string>;
 
 export type Outcome = { report: Report } | { errors: Errors };
 
+/** What the AI found in a PDF. The user confirms it before any check. */
+export type Reading = {
+  facts: Record<string, { value: string; page: number }>;
+  conflicting: string[];
+  special_cases: string[] | null;
+};
+
 type ApiError = {
   type: string;
   loc: (string | number)[];
@@ -64,6 +71,38 @@ export async function checkProject(answers: Answers): Promise<Outcome> {
   }
   return { errors: { form: NO_ANSWER } };
 }
+
+export async function readPdf(file: File): Promise<{ reading: Reading } | { error: string }> {
+  try {
+    const response = await fetch("/api/read", {
+      method: "POST",
+      headers: { "Content-Type": "application/pdf" },
+      body: file,
+    });
+    if (response.ok) return { reading: await response.json() };
+    if (response.status === 422) return { error: (await response.json()).detail };
+  } catch {
+    // Same as above.
+  }
+  return { error: "The PDF could not be read. Try again, or type the numbers instead." };
+}
+
+/** Put the values from a PDF into the form. */
+export function toAnswers({ facts, special_cases }: Reading): Answers {
+  const values = Object.fromEntries(
+    Object.entries(facts).map(([key, { value }]) => [
+      key,
+      key === "rear_on_alley" ? YES_NO[value.toLowerCase()] ?? "" : value,
+    ]),
+  );
+  return {
+    values,
+    specialCases: special_cases ?? [],
+    noSpecialCases: special_cases?.length === 0,
+  };
+}
+
+const YES_NO: Record<string, string> = { true: "yes", yes: "yes", false: "no", no: "no" };
 
 /** Leave blank answers out, so the API reports them as missing. */
 function toProject({ values, specialCases, noSpecialCases }: Answers) {
