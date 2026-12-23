@@ -39,6 +39,7 @@ rules:
     name: Number of ADUs
     section: 23.42.022.C
     source: ordinance
+    page: 26
     quote: No lot may have more than two accessory dwelling units.
     limits: {max_adus: 2}
     checked_against_code: false
@@ -47,7 +48,8 @@ rules:
     name: Cottage size
     section: 23.42.022.G
     source: ordinance
-    quote: The gross floor area of an accessory dwelling unit with up to two bedrooms may not exceed 1,000 square feet.
+    page: 26
+    quote: The gross floor area of an accessory dwelling unit with up to two bedrooms may not exceed 1,000 square feet
     limits: {max_sqft_up_to_2_bedrooms: 1000, max_sqft_3_or_more_bedrooms: 1200}
     not_counted: up to 250 sq ft of attached garage, underground stories, up to 35 sq ft of bicycle parking
     checked_against_code: false
@@ -56,6 +58,7 @@ rules:
     name: Density
     section: 23.44.060
     source: ordinance
+    page: 51
     quote: For all other dwelling units, one dwelling unit per 1,250 square feet of lot area.
     limits: {sqft_per_unit: 1250, round_up_above: 0.85, small_lot_under_sqft: 5000, small_lot_max_units: 4}
     checked_against_code: false
@@ -64,6 +67,7 @@ rules:
     name: Floor area ratio
     section: 23.44.050
     source: ordinance
+    page: 49
     quote: The FAR limit in Neighborhood Residential zones for lots with residential uses is as shown in Table A for 23.44.050
     limits:
       # Lot area divided by dwelling units (ADUs count). Use the first row it is above.
@@ -82,6 +86,7 @@ rules:
     name: Height
     section: 23.44.070
     source: ordinance
+    page: 55
     quote: the height limit is 32 feet for any structure not listed in subsections 23.44.070.A.2 or 23.44.070.A.3;
     limits: {max_ft: 32, pitched_roof_extra_ft: 5, min_pitch_rise_per_12: 4}
     checked_against_code: false
@@ -90,6 +95,7 @@ rules:
     name: Lot coverage
     section: 23.44.080
     source: ordinance
+    page: 62
     quote: the maximum lot coverage allowed for structures is 50 percent.
     limits: {max_percent: 50}
     not_counted: first 36 inches of eaves, decks 36 inches or less above grade, underground structures
@@ -99,6 +105,7 @@ rules:
     name: Front setback
     section: 23.44.090
     source: ordinance
+    page: 64
     quote: "Lots with one or two dwelling units: 15 feet;"
     limits: {min_ft_1_or_2_units: 15, min_ft_3_or_more_units: 10}
     checked_against_code: false
@@ -107,6 +114,7 @@ rules:
     name: Side setback
     section: 23.44.090
     source: ordinance
+    page: 64
     quote: "All other lots: 5 feet average, 3 feet minimum."
     limits: {min_average_ft: 5, min_ft: 3}
     checked_against_code: false
@@ -115,7 +123,8 @@ rules:
     name: Rear setback
     section: 23.44.090
     source: ordinance
-    quote: The rear setback for accessory dwelling units is 5 feet
+    page: 65
+    quote: "The rear setback for accessory dwelling units is 5 feet, except that, if the rear setback abuts an alley, no rear setback is required."
     limits: {min_ft: 5, min_ft_on_alley: 0}
     checked_against_code: false
 
@@ -123,6 +132,7 @@ rules:
     name: Gap between buildings
     section: 23.44.100.A
     source: ordinance
-    quote: The minimum required separation between structures containing floor area is 5 feet.
+    page: 72
+    quote: The minimum required separation between structures containing floor area is 5 feet
     limits: {min_ft: 5}
     checked_against_code: false

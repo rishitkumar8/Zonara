@@ -67,8 +67,12 @@ class Result(BaseModel):
     status: Status
     message: str
     missing_facts: list[str] = []
+    actual: float | None = None
+    limit: float | None = None
+    fix: str | None = None  # the smallest change that would pass this rule
     section: str
-    source_url: str
+    quote: str
+    source_url: str  # opens the ordinance at the page with the rule
     rule_confirmed: bool  # has a person compared this rule with the current code?
 
 

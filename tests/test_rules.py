@@ -22,7 +22,7 @@ def test_ten_rules_each_have_a_check():
 @pytest.mark.parametrize("rule", RULEBOOK["rules"], ids=lambda r: r["id"])
 def test_rule_is_documented(rule):
     assert rule["section"].startswith("23.")
-    assert rule["quote"] and rule["limits"]
+    assert rule["quote"] and rule["limits"] and rule["page"]
     assert RULEBOOK["sources"][rule["source"]]["url"].startswith("https://")
 
 

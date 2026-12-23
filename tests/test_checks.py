@@ -113,3 +113,36 @@ def test_every_result_shows_its_rule_and_whether_it_is_confirmed():
         assert result.section == rule["section"]
         assert result.source_url.startswith("https://")
         assert result.rule_confirmed is rule["checked_against_code"]
+
+
+@pytest.mark.parametrize(
+    "facts, fix",
+    [
+        ({"covered_sqft": 3120}, "Cover 120 sq ft less of the lot."),
+        ({"cottage_sqft": 1080}, "Make the cottage 80 sq ft smaller."),
+        ({"adus": 3}, "Plan 1 fewer ADU."),
+        ({"main_homes": 4, "adus": 2}, "Plan 2 fewer homes on this lot."),
+        ({"total_floor_sqft": 4850}, "Remove 50 sq ft of floor area."),
+        ({"height_ft": 38.5}, "Lower the cottage by 1.5 ft."),
+        (
+            {"height_ft": 34, "roof_rise_per_12": 2},
+            "Lower the cottage by 2 ft, or use a roof pitch of at least 4:12.",
+        ),
+        ({"height_ft": 40, "roof_rise_per_12": 0}, "Lower the cottage by 8 ft."),
+        ({"front_setback_ft": 12}, "Move the cottage 3 ft farther from the street."),
+        ({"rear_setback_ft": 4}, "Move the cottage 1 ft away from the rear lot line."),
+        ({"building_gap_ft": 4.5}, "Move the cottage 0.5 ft farther from the house."),
+        (
+            {"side_setback_average_ft": 4, "side_setback_narrowest_ft": 2},
+            "Add 1 ft to the average side setback and add 1 ft at the narrowest point.",
+        ),
+        ({"side_setback_narrowest_ft": 2.5}, "Add 0.5 ft at the narrowest point."),
+    ],
+)
+def test_fix_says_how_much_to_change(facts, fix):
+    assert fix in [r.fix for r in report(**facts).results]
+
+
+def test_only_problems_have_a_fix():
+    for result in report(covered_sqft=5000, height_ft=None).results:
+        assert (result.fix is not None) == (result.status == Status.PROBLEM)

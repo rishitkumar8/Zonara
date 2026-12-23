@@ -27,10 +27,11 @@ def main() -> None:
     print(f"{report.status.upper()}: {report.message}\n")
     for r in report.results:
         print(f"[{r.status}] {r.name} (SMC {r.section})\n    {r.message}")
-        if not r.rule_confirmed:
-            print("    Note: this rule has not been compared with the current city code yet.")
+        if r.fix:
+            print(f"    To pass: {r.fix}")
         print(f"    {r.source_url}")
-    print(f"\nRules saved on {rulebook['frozen_on']}. Not city approval or legal advice.")
+    print(f"\nRules saved on {rulebook['frozen_on']}. Later code changes are not checked.")
+    print("Not city approval or legal advice.")
 
 
 main()
