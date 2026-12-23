@@ -1,0 +1,58 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Python tests
+        run: |
+          pip install -r requirements.txt
+          python -m pytest
+          python scripts/check_answers.py
+
+      - name: Web tests and build
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Browser tests
+        working-directory: web
+        run: |
+          npx playwright install --with-deps --only-shell chromium
+          npm run test:browser
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the API image and check that it starts
+        run: |
+          docker build -t zonara-api .
+          docker run -d -p 8000:8000 zonara-api
+          curl --fail --silent --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health

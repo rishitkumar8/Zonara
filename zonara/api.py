@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 
 from .checks import check_project, load_rulebook
+from .limits import Limits
 from .models import Project, Report
 from .reading import MAX_BYTES, CleanReading, Reader, UnreadablePdf, clean, pdf_to_images
 
@@ -15,6 +16,7 @@ app = FastAPI(
     title="Zonara",
     description="Checks a Seattle backyard-cottage project against ten zoning rules.",
 )
+app.add_middleware(Limits)
 # The AI model that reads PDFs. While this is None, the web app hides the upload.
 app.state.reader = None
 

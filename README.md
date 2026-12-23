@@ -1,5 +1,8 @@
 # Zonara
 
+[![Tests](https://github.com/rishitkumar8/Zonara/actions/workflows/tests.yml/badge.svg)](https://github.com/rishitkumar8/Zonara/actions/workflows/tests.yml)
+[![Live site](https://github.com/rishitkumar8/Zonara/actions/workflows/live-site.yml/badge.svg)](https://github.com/rishitkumar8/Zonara/actions/workflows/live-site.yml)
+
 Draw a backyard cottage on a Seattle lot and see which zoning rules it breaks as you move it. Zonara
 shows the change that would fix each problem, and quotes the city rule behind each result.
 
@@ -33,6 +36,10 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `web/app/planner/` | The site plan, the 3D view and the one-click fixes |
 | `web/app/numbers/` | The form for typed numbers, and the printable report |
 | `web/app/reviewer-notes.json` | How many permits had a comment on each rule, and what reviewers asked for |
+| `zonara/limits.py` | Limits how much one visitor can send to the API |
+| `web/e2e/` | Browser tests |
+| `.github/workflows/` | Runs every test on each change, and checks the live site every three hours |
+| `scripts/check_live.py` | The check of the live site |
 | `Dockerfile` | Packages the API for hosting |
 | `samples/cottage.json` | A made-up project with two mistakes |
 | `testset/` | 60 made-up applications as data and PDFs, with known answers |
@@ -53,11 +60,15 @@ Run the tests, and check a project from the terminal:
     python -m zonara samples/cottage.json
     python scripts/check_answers.py
 
-Run the web tests, which need Node.js 22.18 or newer:
+Run the web tests, which need Node.js 22.18 or newer. The browser tests use the planner and the form
+on a desktop and a phone screen, and check accessibility:
 
     cd web
     npm install
     npm test
+    npm run build
+    npx playwright install chromium
+    npm run test:browser
 
 Run the web demo in two terminals, then open http://localhost:3000:
 

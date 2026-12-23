@@ -185,7 +185,7 @@ export function SitePlan({ design, results, onChange }: Props) {
       <g
         tabIndex={0}
         role="button"
-        aria-label={`House, ${house.width} by ${house.depth} feet. Use the arrow keys to move it.`}
+        aria-label={`House ${house.width} × ${house.depth} ft. Use the arrow keys to move it.`}
         className="movable house"
         onPointerDown={(event) => start(event, "house")}
         onKeyDown={(event) => nudge(event, "house")}
@@ -207,7 +207,7 @@ export function SitePlan({ design, results, onChange }: Props) {
       <g
         tabIndex={0}
         role="button"
-        aria-label={`Cottage, ${cottage.width} by ${cottage.depth} feet. Use the arrow keys to move it.`}
+        aria-label={`Cottage ${cottage.width} × ${cottage.depth} ft. Use the arrow keys to move it.`}
         className="movable cottage"
         data-broken={cottageBroken}
         onPointerDown={(event) => start(event, "cottage")}

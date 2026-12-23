@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import specialCases from "../special-cases.json";
 import { type Building, type BuildingName, type Design, fitToLot, measure } from "./design";
 
@@ -187,6 +187,7 @@ function Stepper({
   step?: number;
   onChange: (value: number) => void;
 }) {
+  const id = useId();
   // While the user types, keep their text even if it is not a usable number yet.
   const [draft, setDraft] = useState<string | null>(null);
   const change = (next: number) => onChange(Math.min(Math.max(next, min), max));
@@ -204,11 +205,11 @@ function Stepper({
   }
 
   return (
-    <label className="stepper">
-      <span>
+    <div className="stepper">
+      <label htmlFor={id}>
         {label}
         {unit && <small> {unit}</small>}
-      </span>
+      </label>
       <span className="stepper-box">
         <button
           type="button"
@@ -220,6 +221,7 @@ function Stepper({
           −
         </button>
         <input
+          id={id}
           inputMode="decimal"
           value={draft ?? String(value)}
           onChange={(event) => type(event.target.value)}
@@ -241,6 +243,6 @@ function Stepper({
           +
         </button>
       </span>
-    </label>
+    </div>
   );
 }
