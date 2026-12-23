@@ -47,6 +47,7 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `scripts/check_answers.py` | Compares the known answers with the checks |
 | `scripts/make_pdfs.py` | Draws the application PDFs |
 | `dataset/` | Makes and checks 2,000 applications for training our own plan reader, and more for validation and practice |
+| `docs/hosting.md` | Which free hosts could run the API |
 | `zonara/plan_schema.py` | What the plan reader looks for, and how each answer is recorded |
 | `scripts/save_comments.py` | Saves the city's public reviewer comments without personal details |
 | `scripts/count_reviewer_notes.py` | Counts the permits for `reviewer-notes.json` |
