@@ -1,0 +1,135 @@
+# Known answers, worked out by hand before running the checks. Rules not listed here pass.
+# If a limit changes, `python scripts/check_answers.py` lists every answer to work out again.
+# Answers may be corrected when a rule changes, but never to make a score look better.
+L01: {outcome: pass}
+L02: {outcome: pass}
+L03: {outcome: pass}
+L04: {outcome: pass}
+L05: {outcome: pass}
+L06: {outcome: pass}
+L07: {outcome: pass}
+L08: {outcome: pass}
+L09: {outcome: pass}
+
+L10:
+  outcome: problem found
+  problems:
+    lot_coverage: 2,504 > 2,475 (50% of 4,950)
+
+L11:
+  outcome: problem found
+  problems:
+    lot_coverage: 2,138 > 2,000 (50% of 4,000)
+    rear_setback: 4 < 5
+
+L12:
+  outcome: problem found
+  problems:
+    cottage_size: 1,240 > 1,200 with 3 bedrooms
+
+L13:
+  outcome: problem found
+  problems:
+    cottage_size: 1,020 > 1,000 with 1 bedroom
+
+L14:
+  outcome: problem found
+  problems:
+    height: 38.5 > 37, including 5 for the pitched roof
+
+L15:
+  outcome: problem found
+  problems:
+    height: 33 > 32, because the roof is too flat for the extra height
+
+L16:
+  outcome: problem found
+  problems:
+    rear_setback: 4.5 < 5
+
+L17:
+  outcome: problem found
+  problems:
+    side_setback: 4.5 < 5 on average
+
+L18:
+  outcome: problem found
+  problems:
+    side_setback: 4 < 5 on average, and 2 < 3 at the narrowest point
+
+L19:
+  outcome: problem found
+  problems:
+    front_setback: 14 < 15 with 2 homes
+
+L20:
+  outcome: problem found
+  problems:
+    front_setback: 8 < 10 with 3 homes
+
+L21:
+  outcome: problem found
+  problems:
+    building_gap: 4.5 < 5
+
+L22:
+  outcome: problem found
+  problems:
+    density: 5 homes > 4
+
+L23:
+  outcome: problem found
+  problems:
+    adu_count: 3 > 2
+    density: 5 homes > 4
+
+L24:
+  outcome: problem found
+  problems:
+    floor_area_ratio: 5,350 > 5,280 (6,600 x 0.8)
+
+L25:
+  outcome: problem found
+  problems:
+    floor_area_ratio: 6,200 > 6,000 (10,000 x 0.6)
+    height: 33 > 32, because the roof is flat
+
+L26:
+  outcome: problem found
+  problems:
+    lot_coverage: 2,580 > 2,500 (50% of 5,000)
+    cottage_size: 1,100 > 1,000 with 2 bedrooms
+    building_gap: 4 < 5
+
+L27:
+  outcome: problem found
+  problems:
+    cottage_size: 1,205 > 1,200 with 3 bedrooms
+    rear_setback: 2 < 5
+
+L28:
+  outcome: information missing
+  missing: [density, floor_area_ratio, lot_coverage]
+
+L29:
+  outcome: information missing
+  missing: [cottage_size]
+
+L30:
+  outcome: information missing
+  missing: [height]
+
+L31:
+  outcome: information missing
+  missing: [side_setback, floor_area_ratio]
+
+L32: {outcome: information missing, why: the application does not say whether a special case applies}
+
+L33: {outcome: needs a person, why: environmentally critical area}
+L34: {outcome: needs a person, why: through lot}
+L35: {outcome: needs a person, why: frequent-transit exception}
+L36: {outcome: needs a person, why: stacked units}
+L37: {outcome: needs a person, why: shed or butterfly roof above 32 ft}
+L38: {outcome: needs a person, why: driveway or parking aisle between the buildings}
+L39: {outcome: needs a person, why: claim for the 42 ft height limit}
+L40: {outcome: needs a person, why: the application is dated before the rules start}

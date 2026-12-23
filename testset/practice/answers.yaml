@@ -1,0 +1,71 @@
+# Known answers, worked out by hand before running the checks. Rules not listed here pass.
+# If a limit changes, `python scripts/check_answers.py` lists every answer to work out again.
+P01: {outcome: pass}
+P02: {outcome: pass}
+P03: {outcome: pass}
+P04: {outcome: pass}
+P05: {outcome: pass}
+
+P06:
+  outcome: problem found
+  problems:
+    lot_coverage: 2,540 > 2,500 (50% of 5,000)
+
+P07:
+  outcome: problem found
+  problems:
+    cottage_size: 1,080 > 1,000 with 2 bedrooms
+
+P08:
+  outcome: problem found
+  problems:
+    rear_setback: 3 < 5
+
+P09:
+  outcome: problem found
+  problems:
+    height: 34 > 32, because the roof is too flat for the extra height
+
+P10:
+  outcome: problem found
+  problems:
+    side_setback: 2.5 < 3 at the narrowest point
+
+P11:
+  outcome: problem found
+  problems:
+    density: 5 homes > 4
+
+P12:
+  outcome: problem found
+  problems:
+    adu_count: 3 > 2
+
+P13:
+  outcome: problem found
+  problems:
+    floor_area_ratio: 5,590 > 5,460 (9,100 x 0.6)
+    building_gap: 4 < 5
+
+P14:
+  outcome: problem found
+  problems:
+    front_setback: 12 < 15 with 2 homes
+
+P15:
+  outcome: information missing
+  missing: [height]
+
+P16:
+  outcome: information missing
+  missing: [lot_coverage, rear_setback]
+
+P17:
+  outcome: problem found
+  problems:
+    cottage_size: 1,250 > 1,200 with 3 bedrooms
+  missing: [building_gap]
+
+P18: {outcome: needs a person, why: protected tree}
+P19: {outcome: needs a person, why: shoreline lot}
+P20: {outcome: needs a person, why: conversion of an existing building}
