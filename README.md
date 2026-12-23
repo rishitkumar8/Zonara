@@ -45,6 +45,7 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `testset/` | 60 made-up applications as data and PDFs, with known answers |
 | `scripts/check_answers.py` | Compares the known answers with the checks |
 | `scripts/make_pdfs.py` | Draws the application PDFs |
+| `scripts/make_training_pdfs.py` | Makes 2,000 different applications for training our own plan reader |
 | `scripts/save_comments.py` | Saves the city's public reviewer comments without personal details |
 | `scripts/count_reviewer_notes.py` | Counts the permits for `reviewer-notes.json` |
 | `docs/comment_topics.csv` | What zoning reviewers comment on most |
