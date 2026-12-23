@@ -8,7 +8,8 @@ from fastapi.concurrency import run_in_threadpool
 from .checks import check_project, load_rulebook
 from .limits import Limits
 from .models import Project, Report
-from .reading import MAX_BYTES, CleanReading, Reader, UnreadablePdf, clean, pdf_to_images
+from .pdf_text import MAX_BYTES, UnreadablePdf, read_text
+from .reading import CleanReading, Reader, clean
 
 RULEBOOK = load_rulebook()
 
@@ -17,7 +18,7 @@ app = FastAPI(
     description="Checks a Seattle backyard-cottage project against ten zoning rules.",
 )
 app.add_middleware(Limits)
-# The AI model that reads PDFs. While this is None, the web app hides the upload.
+# The function that reads PDFs. While this is None, the web app hides the upload.
 app.state.reader = None
 
 
@@ -55,7 +56,7 @@ async def read(request: Request) -> CleanReading:
     async for chunk in request.stream():
         data += chunk
         if len(data) > MAX_BYTES:
-            break  # pdf_to_images explains the limit
+            break  # read_text explains the limit
     try:
         return await run_in_threadpool(_read, bytes(data), reader)
     except UnreadablePdf as error:
@@ -63,5 +64,5 @@ async def read(request: Request) -> CleanReading:
 
 
 def _read(data: bytes, reader: Reader) -> CleanReading:
-    images = pdf_to_images(data)
-    return clean(reader(images), len(images), RULEBOOK["needs_a_person"])
+    segments, page_count = read_text(data)
+    return clean(reader(segments), page_count, RULEBOOK["needs_a_person"])

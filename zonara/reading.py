@@ -1,33 +1,20 @@
 """Read the facts of a project from a PDF.
 
-The AI model is a "reader": a function that takes page images and returns a Reading.
-Everything around it lives here, so the reader can be replaced or tested without AI.
+A "reader" is a function that takes the text of a PDF, with the place of each piece, and returns
+a Reading. Everything around it lives here, so readers can be replaced and compared.
 Nothing read from a PDF is checked against the rules until the user confirms it.
 """
 
-import io
 from collections import defaultdict
 from collections.abc import Callable
-from threading import Lock
 from typing import Literal
 
-import pypdfium2 as pdfium
 from pydantic import BaseModel, Field
 
 from .models import Project
-
-MAX_BYTES = 4 * 1024 * 1024
-MAX_PAGES = 10
-LONGEST_SIDE = 2000  # pixels, so that a large plan sheet does not use too much memory
-MAX_SCALE = 150 / 72  # 150 dots per inch
+from .pdf_text import Segment
 
 FACTS = tuple(name for name in Project.model_fields if name != "special_cases")
-
-_pdfium_lock = Lock()  # PDFium can only do one thing at a time
-
-
-class UnreadablePdf(ValueError):
-    """The message is shown to the user."""
 
 
 class FactFound(BaseModel):
@@ -44,7 +31,7 @@ class Reading(BaseModel):
     special_cases: list[str] | None = None
 
 
-Reader = Callable[[list[bytes]], Reading]
+Reader = Callable[[list[Segment]], Reading]
 
 
 class CleanReading(BaseModel):
@@ -53,32 +40,6 @@ class CleanReading(BaseModel):
     facts: dict[str, FactFound]
     conflicting: list[str]  # the PDF gives more than one value, so the user must choose
     special_cases: list[str] | None
-
-
-def pdf_to_images(data: bytes) -> list[bytes]:
-    """Turn each page into a PNG."""
-    if len(data) > MAX_BYTES:
-        raise UnreadablePdf(f"The PDF is larger than {MAX_BYTES // 1024**2} MB.")
-    with _pdfium_lock:
-        try:
-            pdf = pdfium.PdfDocument(data)
-        except pdfium.PdfiumError as error:
-            raise UnreadablePdf(
-                "This file could not be opened. Use a PDF without a password."
-            ) from error
-        try:
-            if not 1 <= len(pdf) <= MAX_PAGES:
-                raise UnreadablePdf(f"The PDF must have 1 to {MAX_PAGES} pages.")
-            return [_page_to_png(page) for page in pdf]
-        finally:
-            pdf.close()
-
-
-def _page_to_png(page: pdfium.PdfPage) -> bytes:
-    scale = min(MAX_SCALE, LONGEST_SIDE / max(page.get_size()))
-    png = io.BytesIO()
-    page.render(scale=scale).to_pil().save(png, "PNG")
-    return png.getvalue()
 
 
 def clean(reading: Reading, page_count: int, known_cases: list[str]) -> CleanReading:
