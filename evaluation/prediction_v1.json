@@ -1,0 +1,412 @@
+{
+  "$defs": {
+    "CaseMention": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "boxes": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Boxes",
+          "type": "array"
+        },
+        "case": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Case"
+        }
+      },
+      "required": [
+        "text",
+        "page",
+        "boxes",
+        "case"
+      ],
+      "title": "CaseMention",
+      "type": "object"
+    },
+    "CasesPrediction": {
+      "additionalProperties": false,
+      "description": "Special cases, such as a shoreline lot. An empty list means the document says none apply.",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "mentions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CaseMention"
+          },
+          "title": "Mentions",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "CasesPrediction",
+      "type": "object"
+    },
+    "FieldPrediction": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "reading": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reading"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "snippets": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Snippets",
+          "type": "array"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "FieldPrediction",
+      "type": "object"
+    },
+    "Mention": {
+      "additionalProperties": false,
+      "description": "One place in the document that gives a value.",
+      "properties": {
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Text"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "boxes": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Boxes",
+          "type": "array"
+        },
+        "written_unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Written Unit"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        },
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "approximate": {
+          "default": false,
+          "title": "Approximate",
+          "type": "boolean"
+        },
+        "could_be": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Could Be",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "page",
+        "boxes"
+      ],
+      "title": "Mention",
+      "type": "object"
+    },
+    "Reading": {
+      "additionalProperties": false,
+      "description": "Everything the document says about one field.",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        },
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "mentions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Mention"
+          },
+          "title": "Mentions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "Reading",
+      "type": "object"
+    },
+    "State": {
+      "enum": [
+        "stated",
+        "approximate",
+        "range",
+        "conflicting",
+        "ambiguous",
+        "illegible",
+        "absent"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "Status": {
+      "enum": [
+        "found",
+        "not found",
+        "ambiguous",
+        "unsupported"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "reader": {
+      "title": "Reader",
+      "type": "string"
+    },
+    "pages": {
+      "title": "Pages",
+      "type": "integer"
+    },
+    "failed": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Failed"
+    },
+    "fields": {
+      "additionalProperties": {
+        "$ref": "#/$defs/FieldPrediction"
+      },
+      "title": "Fields",
+      "type": "object"
+    },
+    "special_cases": {
+      "$ref": "#/$defs/CasesPrediction"
+    }
+  },
+  "required": [
+    "reader",
+    "pages",
+    "fields",
+    "special_cases"
+  ],
+  "title": "Prediction",
+  "type": "object"
+}
