@@ -1,0 +1,531 @@
+{
+  "$defs": {
+    "CaseMention": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "boxes": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Boxes",
+          "type": "array"
+        },
+        "case": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Case"
+        }
+      },
+      "required": [
+        "text",
+        "page",
+        "boxes",
+        "case"
+      ],
+      "title": "CaseMention",
+      "type": "object"
+    },
+    "Mention": {
+      "additionalProperties": false,
+      "description": "One place in the document that gives a value.",
+      "properties": {
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Text"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "boxes": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Boxes",
+          "type": "array"
+        },
+        "written_unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Written Unit"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        },
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "approximate": {
+          "default": false,
+          "title": "Approximate",
+          "type": "boolean"
+        },
+        "could_be": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Could Be",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "page",
+        "boxes"
+      ],
+      "title": "Mention",
+      "type": "object"
+    },
+    "Reading": {
+      "additionalProperties": false,
+      "description": "Everything the document says about one field.",
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/State"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        },
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "mentions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Mention"
+          },
+          "title": "Mentions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "Reading",
+      "type": "object"
+    },
+    "SpecialCases": {
+      "additionalProperties": false,
+      "description": "Conditions such as a shoreline lot. An empty list means the document says none apply.",
+      "properties": {
+        "state": {
+          "enum": [
+            "stated",
+            "absent"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "mentions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CaseMention"
+          },
+          "title": "Mentions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "SpecialCases",
+      "type": "object"
+    },
+    "State": {
+      "enum": [
+        "stated",
+        "approximate",
+        "range",
+        "conflicting",
+        "ambiguous",
+        "illegible",
+        "absent"
+      ],
+      "title": "State",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The answers for one PDF.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "validation",
+        "practice"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "layout": {
+      "title": "Layout",
+      "type": "string"
+    },
+    "pages": {
+      "title": "Pages",
+      "type": "integer"
+    },
+    "text_layer": {
+      "title": "Text Layer",
+      "type": "boolean"
+    },
+    "conditions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Conditions",
+      "type": "array"
+    },
+    "fields": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Reading"
+      },
+      "title": "Fields",
+      "type": "object"
+    },
+    "special_cases": {
+      "$ref": "#/$defs/SpecialCases"
+    }
+  },
+  "required": [
+    "id",
+    "split",
+    "layout",
+    "pages",
+    "text_layer",
+    "conditions",
+    "fields",
+    "special_cases"
+  ],
+  "title": "Document",
+  "type": "object",
+  "x-fields": {
+    "application_date": {
+      "kind": "date",
+      "meaning": "Date the application was submitted",
+      "unit": null,
+      "written_units": [],
+      "low": null,
+      "high": null
+    },
+    "lot_sqft": {
+      "kind": "area",
+      "meaning": "Area of the lot",
+      "unit": "sq ft",
+      "written_units": [
+        "sq ft",
+        "acre"
+      ],
+      "low": 1000.0,
+      "high": 20000.0
+    },
+    "main_homes": {
+      "kind": "count",
+      "meaning": "Main homes on the lot",
+      "unit": null,
+      "written_units": [],
+      "low": 1.0,
+      "high": 4.0
+    },
+    "adus": {
+      "kind": "count",
+      "meaning": "ADUs on the lot, with the new cottage",
+      "unit": null,
+      "written_units": [],
+      "low": 1.0,
+      "high": 4.0
+    },
+    "bedrooms": {
+      "kind": "count",
+      "meaning": "Bedrooms in the cottage",
+      "unit": null,
+      "written_units": [],
+      "low": 0.0,
+      "high": 6.0
+    },
+    "cottage_sqft": {
+      "kind": "area",
+      "meaning": "Gross floor area of the cottage",
+      "unit": "sq ft",
+      "written_units": [
+        "sq ft"
+      ],
+      "low": 100.0,
+      "high": 4000.0
+    },
+    "total_floor_sqft": {
+      "kind": "area",
+      "meaning": "Floor area of all buildings together",
+      "unit": "sq ft",
+      "written_units": [
+        "sq ft"
+      ],
+      "low": 200.0,
+      "high": 12000.0
+    },
+    "covered_sqft": {
+      "kind": "area",
+      "meaning": "Lot area covered by all buildings",
+      "unit": "sq ft",
+      "written_units": [
+        "sq ft"
+      ],
+      "low": 200.0,
+      "high": 8000.0
+    },
+    "height_ft": {
+      "kind": "length",
+      "meaning": "Height of the cottage",
+      "unit": "ft",
+      "written_units": [
+        "ft",
+        "ft and in",
+        "in"
+      ],
+      "low": 6.0,
+      "high": 60.0
+    },
+    "roof_rise_per_12": {
+      "kind": "pitch",
+      "meaning": "Roof rise for every 12 of run",
+      "unit": "per 12",
+      "written_units": [],
+      "low": 0.0,
+      "high": 24.0
+    },
+    "front_setback_ft": {
+      "kind": "length",
+      "meaning": "Cottage to the front lot line",
+      "unit": "ft",
+      "written_units": [
+        "ft",
+        "ft and in",
+        "in"
+      ],
+      "low": 0.0,
+      "high": 200.0
+    },
+    "side_setback_average_ft": {
+      "kind": "length",
+      "meaning": "Cottage to the side lot line, average",
+      "unit": "ft",
+      "written_units": [
+        "ft",
+        "ft and in",
+        "in"
+      ],
+      "low": 0.0,
+      "high": 60.0
+    },
+    "side_setback_narrowest_ft": {
+      "kind": "length",
+      "meaning": "Cottage to the side lot line, narrowest",
+      "unit": "ft",
+      "written_units": [
+        "ft",
+        "ft and in",
+        "in"
+      ],
+      "low": 0.0,
+      "high": 60.0
+    },
+    "rear_setback_ft": {
+      "kind": "length",
+      "meaning": "Cottage to the rear lot line",
+      "unit": "ft",
+      "written_units": [
+        "ft",
+        "ft and in",
+        "in"
+      ],
+      "low": 0.0,
+      "high": 100.0
+    },
+    "rear_on_alley": {
+      "kind": "yes or no",
+      "meaning": "Is the rear lot line on an alley?",
+      "unit": null,
+      "written_units": [],
+      "low": null,
+      "high": null
+    },
+    "building_gap_ft": {
+      "kind": "length",
+      "meaning": "Gap between the house and the cottage",
+      "unit": "ft",
+      "written_units": [
+        "ft",
+        "ft and in",
+        "in"
+      ],
+      "low": 0.0,
+      "high": 100.0
+    }
+  }
+}

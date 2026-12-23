@@ -46,7 +46,8 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `testset/` | 60 made-up applications as data and PDFs, with known answers |
 | `scripts/check_answers.py` | Compares the known answers with the checks |
 | `scripts/make_pdfs.py` | Draws the application PDFs |
-| `scripts/make_training_pdfs.py` | Makes 2,000 different applications for training our own plan reader |
+| `dataset/` | Makes and checks 2,000 applications for training our own plan reader, and more for validation and practice |
+| `zonara/plan_schema.py` | What the plan reader looks for, and how each answer is recorded |
 | `scripts/save_comments.py` | Saves the city's public reviewer comments without personal details |
 | `scripts/count_reviewer_notes.py` | Counts the permits for `reviewer-notes.json` |
 | `docs/comment_topics.csv` | What zoning reviewers comment on most |
@@ -96,7 +97,8 @@ address. The API can also run in Docker:
 | Needs a person | 3 | 8 |
 | **Total** | **20** | **40** |
 
-The practice applications are for use while building. The locked ones are for the final accuracy
+The practice applications test the ten checks. The plan reader has its own practice set in
+`dataset/`, because these 20 use the same page layouts as the locked ones. The locked ones are for the final accuracy
 run, so prompts and code should not be adjusted to fit them. `testset/locked/SHA256SUMS` records
 each locked file, and a test fails if one changes. The PDFs come in three layouts: a table, a
 letter, and drawings that hold some of the numbers.

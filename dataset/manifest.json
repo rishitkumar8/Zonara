@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "splits": {
+    "train": {
+      "count": 2000,
+      "seed": 2027,
+      "layouts": {
+        "cards": 400,
+        "compare": 400,
+        "email": 400,
+        "notes": 400,
+        "sheet": 400
+      },
+      "conditions": {
+        "missing fields": 1761,
+        "repeated values": 584,
+        "approximate value": 186,
+        "range": 164,
+        "conflicting values": 117,
+        "ambiguous label": 114,
+        "illegible value": 142,
+        "misspelled label": 204,
+        "competing numbers": 1220,
+        "scanned page": 90
+      },
+      "field_states": {
+        "stated": 27359,
+        "approximate": 186,
+        "range": 164,
+        "conflicting": 117,
+        "ambiguous": 229,
+        "illegible": 142,
+        "absent": 3803
+      },
+      "pages": {
+        "1": 1262,
+        "2": 652,
+        "3": 86
+      },
+      "answers_sha256": "baf0631b3f028cb74d021caa99b4d22f2981bd4f693408c0d29b539f482495d4",
+      "pdfs_sha256": "3f794b8b4b210ef1f8d6dbdae3bda6b8bb955d6b8650e574bd001fec54b1f6fa"
+    },
+    "validation": {
+      "count": 200,
+      "seed": 2027,
+      "layouts": {
+        "leaders": 100,
+        "memo": 100
+      },
+      "conditions": {
+        "missing fields": 168,
+        "repeated values": 56,
+        "approximate value": 25,
+        "range": 19,
+        "conflicting values": 14,
+        "ambiguous label": 11,
+        "illegible value": 12,
+        "misspelled label": 21,
+        "competing numbers": 131,
+        "scanned page": 10
+      },
+      "field_states": {
+        "stated": 2762,
+        "approximate": 25,
+        "range": 19,
+        "conflicting": 14,
+        "ambiguous": 23,
+        "illegible": 12,
+        "absent": 345
+      },
+      "pages": {
+        "1": 128,
+        "2": 65,
+        "3": 7
+      },
+      "answers_sha256": "51aca8b292802b81f66699486418b3304eb12da75e3d12f8cb9eafd6baa4c236",
+      "pdfs_sha256": "66e63be4835ae431780d3ff0367a74a5e3baecfaf770e5fdd66fe32be0c2881e"
+    },
+    "practice": {
+      "count": 20,
+      "seed": 2027,
+      "layouts": {
+        "interview": 10,
+        "matrix": 10
+      },
+      "conditions": {
+        "missing fields": 18,
+        "repeated values": 8,
+        "approximate value": 5,
+        "range": 5,
+        "conflicting values": 3,
+        "ambiguous label": 4,
+        "illegible value": 5,
+        "misspelled label": 5,
+        "competing numbers": 15,
+        "scanned page": 2
+      },
+      "field_states": {
+        "stated": 253,
+        "approximate": 5,
+        "range": 5,
+        "conflicting": 3,
+        "ambiguous": 8,
+        "illegible": 5,
+        "absent": 41
+      },
+      "pages": {
+        "1": 7,
+        "2": 11,
+        "3": 2
+      },
+      "answers_sha256": "ef551fca85a187490dc6245422f8cafb9b9b4b6c6addd9a388b92e23ec6a2758",
+      "pdfs_sha256": "623cda4c16cdc903f5cce4453fe16fcc5f9dffadd7a59569f67c2ebd857137db"
+    }
+  }
+}

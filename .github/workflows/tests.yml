@@ -33,6 +33,11 @@ jobs:
           python -m pytest
           python scripts/check_answers.py
 
+      - name: Make and check all 2,220 made-up applications
+        run: |
+          python -m dataset.make
+          python -m dataset.validate
+
       - name: Web tests and build
         working-directory: web
         run: |
