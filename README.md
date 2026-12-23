@@ -3,8 +3,9 @@
 Zonara finds zoning mistakes in a Seattle backyard-cottage application before it goes to the city,
 and shows the exact rule behind each result.
 
-**Status:** stage 3 of 9. The ten checks work from the terminal, and there is a test set of 60
-made-up applications. A web demo comes next.
+**Status:** stage 4 of 9. The web demo runs locally. Putting it online comes next, then reading PDFs.
+
+![A Zonara report that finds two problems in a made-up project](docs/report.png)
 
 ## What it checks
 
@@ -22,6 +23,9 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `rules/examples.yaml` | Worked examples at and around each limit |
 | `zonara/checks.py` | The ten checks, in plain Python with no AI |
 | `zonara/models.py` | The facts a project needs, and the report format |
+| `zonara/api.py` | The web API around the checks |
+| `web/` | The form and report, in Next.js and TypeScript |
+| `Dockerfile` | Packages the API for hosting |
 | `samples/cottage.json` | A made-up project with two mistakes |
 | `testset/` | 60 made-up applications as data and PDFs, with known answers |
 | `scripts/check_answers.py` | Compares the known answers with the checks |
@@ -31,11 +35,28 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 
 ## Run it
 
+You need Python 3.11 or newer, and Node.js 20.9 or newer for the web demo.
+
+Run the tests, and check a project from the terminal:
+
     pip install -r requirements.txt
     python -m pytest
     python -m zonara samples/cottage.json
     python scripts/check_answers.py
-    python scripts/save_comments.py
+
+Run the web demo in two terminals, then open http://localhost:3000:
+
+    python -m uvicorn zonara.api:app
+
+    cd web
+    npm install
+    npm run dev
+
+The web app expects the API at `http://127.0.0.1:8000`. Set `API_URL` before building to use another
+address. The API can also run in Docker:
+
+    docker build -t zonara-api .
+    docker run -p 8000:8000 zonara-api
 
 ## Test set
 
