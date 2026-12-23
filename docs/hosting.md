@@ -4,8 +4,8 @@ Checked on 23 December 2026. Limits change, so check the linked pages again befo
 
 ## Recommendation
 
-Move the API to Vercel's Hobby plan after the remaining checks below, and keep Render ready as the way
-back. Vercel has more memory and processor time for each request, and does not stop for a minute-long
+Move the API to Vercel's Hobby plan, and keep Render ready as the way back. Test PDF reading there
+separately before the upload is turned on. Vercel has more memory and processor time for each request, and does not stop for a minute-long
 restart. It still has cold starts, so it is not a server that never sleeps.
 
 ## Limits that matter
@@ -43,13 +43,13 @@ plans on day 6, and turning pages into pictures. Long jobs do not belong in eith
 
 Each host answered 20 requests to `/check` for the same project, sent one after another from the same
 machine. The answers were identical. That machine is near Vercel's Washington, D.C. region, so part of
-Vercel's lead is distance. Visitors elsewhere will see other times.
+Vercel's lead is distance. Visitors elsewhere will see other times. The quiet spell was measured once.
 
 | | Vercel | Render |
 | --- | --- | --- |
 | Middle time, awake | 0.18 s | 0.43 s |
 | Slowest, awake | 0.39 s | 0.52 s |
-| First request after a quiet half hour | Not measured yet | Not measured yet |
+| First request after a quiet half hour | 1.7 s | Failed with error 502 after 0.8 s. The next request took 12.4 s |
 
 ## Trade-offs
 
@@ -58,9 +58,15 @@ Vercel's lead is distance. Visitors elsewhere will see other times.
   minute would be weaker. Vercel's firewall allows three custom rules on this plan.
 - The Hobby plan is not for commercial use. If Zonara ever earns money, it needs another home.
 
-## Before switching
+## Checks
 
-1. Read ten sample PDFs through `/read` on Vercel once a reader exists, with one close to 4 MB.
-2. Measure the first request after a quiet half hour on three different days.
-3. Check the processor time used in the Vercel dashboard after a week.
-4. Then change `API_URL` in the web project. Changing it back returns the site to Render.
+Before switching: `/health` and `/check` answer without a sign-in, and give the same results as Render. Both
+were confirmed on 23 December 2026.
+
+After switching:
+
+1. Measure the first request after a quiet half hour on two more days.
+2. Check the processor time used in the Vercel dashboard after a week.
+3. Before the upload is turned on, read ten sample PDFs through `/read`, with one close to 4 MB.
+
+To go back, point `API_URL` in the web project at Render again and redeploy.
