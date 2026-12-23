@@ -193,7 +193,7 @@ export function SitePlan({ design, results, onChange }: Props) {
       >
         <rect x={house.x} y={top(house)} width={house.width} height={house.depth} />
         <text x={house.x + house.width / 2} y={top(house) + house.depth / 2}>
-          House
+          {"House "}
         </text>
         <text
           x={house.x + house.width / 2}
@@ -216,7 +216,7 @@ export function SitePlan({ design, results, onChange }: Props) {
       >
         <rect x={cottage.x} y={top(cottage)} width={cottage.width} height={cottage.depth} />
         <text x={cottageMiddle} y={top(cottage) + cottage.depth / 2 - text * 0.6}>
-          Cottage
+          {"Cottage "}
         </text>
         <text x={cottageMiddle} y={top(cottage) + cottage.depth / 2 + text * 0.6} className="size">
           {cottage.width} × {cottage.depth} ft
