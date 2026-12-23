@@ -3,7 +3,10 @@
 Zonara finds zoning mistakes in a Seattle backyard-cottage application before it goes to the city,
 and shows the exact rule behind each result.
 
-**Status:** stage 4 of 9 is done locally, and stage 5 has started. The web demo works from typed numbers.
+**Try it:** https://zonara-six.vercel.app. The first check can take about a minute, because the free
+server sleeps when nobody is using it.
+
+**Status:** stage 4 of 9 is online, and stage 5 has started. The web demo works from typed numbers.
 The code around PDF reading is ready, but no AI model is connected yet, so the upload stays hidden.
 
 ![A Zonara report that finds two problems in a made-up project](docs/report.png)
