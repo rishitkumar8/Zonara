@@ -1,11 +1,13 @@
 # Where to host the API for free
 
+**Since 23 December 2026 the live site uses Vercel.** Render still runs as the way back.
+
 Checked on 23 December 2026. Limits change, so check the linked pages again before relying on them.
 
 ## Recommendation
 
-Move the API to Vercel's Hobby plan, and keep Render ready as the way back. Test PDF reading there
-separately before the upload is turned on. Vercel has more memory and processor time for each request, and does not stop for a minute-long
+Use Vercel's Hobby plan, and keep Render ready. Test PDF reading there separately before the upload
+is turned on. Vercel has more memory and processor time for each request, and does not stop for a minute-long
 restart. It still has cold starts, so it is not a server that never sleeps.
 
 ## Limits that matter
@@ -55,7 +57,8 @@ Vercel's lead is distance. Visitors elsewhere will see other times. The quiet sp
 
 - The website and the API would share one Vercel allowance. If the API used it up, both could be paused.
 - Vercel can run several copies of the API. Zonara counts requests inside one copy, so its limit of 300 a
-  minute would be weaker. Vercel's firewall allows three custom rules on this plan.
+  minute does not hold there. 620 requests in 10 seconds were all accepted. A rate limit in Vercel's firewall is
+  the likely fix, if the free plan allows it. Vercel's protection against large attacks is on by default.
 - The Hobby plan is not for commercial use. If Zonara ever earns money, it needs another home.
 
 ## Checks
