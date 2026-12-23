@@ -1,0 +1,55 @@
+# Worked examples for each rule. `at_most: true` means the value may not go over
+# the limit; false means it may not go under. The working shows how the limit was found.
+adu_count:
+  - {facts: 1 ADU, value: 1, limit: 2, at_most: true, expected: pass}
+  - {facts: 2 ADUs, value: 2, limit: 2, at_most: true, expected: pass}
+  - {facts: 3 ADUs, value: 3, limit: 2, at_most: true, expected: problem}
+
+cottage_size:
+  - {facts: 2 bedrooms and 1000 sq ft, value: 1000, limit: 1000, at_most: true, expected: pass}
+  - {facts: 2 bedrooms and 1001 sq ft, value: 1001, limit: 1000, at_most: true, expected: problem}
+  - {facts: 3 bedrooms and 1200 sq ft, value: 1200, limit: 1200, at_most: true, expected: pass}
+  - {facts: 3 bedrooms and 1201 sq ft, value: 1201, limit: 1200, at_most: true, expected: problem}
+
+density:
+  - {facts: 6000 sq ft lot with 4 units, working: 6000 / 1250 = 4.80 and 0.80 is not over 0.85, value: 4, limit: 4, at_most: true, expected: pass}
+  - {facts: 6000 sq ft lot with 5 units, working: 6000 / 1250 = 4.80 and 0.80 is not over 0.85, value: 5, limit: 4, at_most: true, expected: problem}
+  - {facts: 6100 sq ft lot with 5 units, working: 6100 / 1250 = 4.88 and 0.88 is over 0.85, value: 5, limit: 5, at_most: true, expected: pass}
+  - {facts: 3000 sq ft lot with 4 units, working: lots under 5000 sq ft may have up to 4 units, value: 4, limit: 4, at_most: true, expected: pass}
+
+floor_area_ratio:
+  - {facts: 6000 sq ft lot with 2 units and 4800 sq ft of floor area, working: 6000 / 2 = 3000 per unit so FAR 0.8 and 6000 x 0.8 = 4800, value: 4800, limit: 4800, at_most: true, expected: pass}
+  - {facts: 6000 sq ft lot with 2 units and 4801 sq ft of floor area, working: same limit of 4800, value: 4801, limit: 4800, at_most: true, expected: problem}
+  - {facts: 9000 sq ft lot with 2 units and 5400 sq ft of floor area, working: 9000 / 2 = 4500 per unit so FAR 0.6 and 9000 x 0.6 = 5400, value: 5400, limit: 5400, at_most: true, expected: pass}
+  - {facts: 8000 sq ft lot with 2 units and 6400 sq ft of floor area, working: exactly 4000 per unit so FAR 0.8 and 8000 x 0.8 = 6400, value: 6400, limit: 6400, at_most: true, expected: pass}
+
+height:
+  - {facts: 32 ft with a flat roof, value: 32, limit: 32, at_most: true, expected: pass}
+  - {facts: 32.1 ft with a flat roof, value: 32.1, limit: 32, at_most: true, expected: problem}
+  - {facts: 37 ft with a 4 in 12 pitched roof, working: 32 + 5 = 37, value: 37, limit: 37, at_most: true, expected: pass}
+  - {facts: 33 ft with a 3 in 12 pitched roof, working: the pitch is under 4 in 12 so there is no extra height, value: 33, limit: 32, at_most: true, expected: problem}
+
+lot_coverage:
+  - {facts: 6000 sq ft lot with 2999 sq ft covered, working: 6000 x 50% = 3000, value: 2999, limit: 3000, at_most: true, expected: pass}
+  - {facts: 6000 sq ft lot with 3000 sq ft covered, working: 6000 x 50% = 3000, value: 3000, limit: 3000, at_most: true, expected: pass}
+  - {facts: 6000 sq ft lot with 3001 sq ft covered, working: 6000 x 50% = 3000, value: 3001, limit: 3000, at_most: true, expected: problem}
+
+front_setback:
+  - {facts: 2 units and 15 ft, value: 15, limit: 15, at_most: false, expected: pass}
+  - {facts: 2 units and 14.9 ft, value: 14.9, limit: 15, at_most: false, expected: problem}
+  - {facts: 3 units and 10 ft, value: 10, limit: 10, at_most: false, expected: pass}
+
+side_setback:
+  - {facts: average 5 ft and narrowest 3 ft, working: the average meets its limit, value: 5, limit: 5, at_most: false, expected: pass}
+  - {facts: average 4.9 ft and narrowest 3 ft, working: the average is too small, value: 4.9, limit: 5, at_most: false, expected: problem}
+  - {facts: average 5 ft and narrowest 2.9 ft, working: the narrowest point is too small, value: 2.9, limit: 3, at_most: false, expected: problem}
+
+rear_setback:
+  - {facts: 5 ft with no alley, value: 5, limit: 5, at_most: false, expected: pass}
+  - {facts: 4.9 ft with no alley, value: 4.9, limit: 5, at_most: false, expected: problem}
+  - {facts: 0 ft on an alley, value: 0, limit: 0, at_most: false, expected: pass}
+
+building_gap:
+  - {facts: 5 ft from the house, value: 5, limit: 5, at_most: false, expected: pass}
+  - {facts: 4.9 ft from the house, value: 4.9, limit: 5, at_most: false, expected: problem}
+  - {facts: 12 ft from the house, value: 12, limit: 5, at_most: false, expected: pass}

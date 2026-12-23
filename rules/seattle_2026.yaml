@@ -1,0 +1,125 @@
+# Zoning rules for one new detached cottage (ADU) on a Neighborhood Residential
+# lot in Seattle that already has a house.
+#
+# Quotes were taken from the documents under `sources`, not from the online
+# municipal code. Set `checked_against_code: true` once a person has compared
+# the rule with the current code.
+city: Seattle
+zone: Neighborhood Residential
+frozen_on: 2026-12-23
+effective_from: 2026-01-21  # from an architect's guide; confirm with the city
+
+sources:
+  zoning:
+    title: Seattle Municipal Code chapter 23.44, from Ordinance 127376
+    url: https://seattle.gov/documents/Departments/SDCI/Codes/NROrdinance127376.pdf
+  adu:
+    title: Seattle Municipal Code section 23.42.022, from Ordinance 127376
+    url: https://www1.adc.seattle.gov/documents/Departments/SDCI/Codes/ADUOrdinance127376.pdf
+  effective_date:
+    title: Seattle DADU Rules 2026 (architect's guide)
+    url: https://pipercolearchitects.net/seattle-dadu-rules-2026/
+
+# Any of these sends the application to a person before the rules run.
+needs_a_person:
+  - environmentally critical area
+  - shoreline lot
+  - protected tree
+  - conversion of an existing building
+  - through lot
+  - frequent-transit exception
+  - stacked units
+  - claim for the 42 ft height limit
+
+rules:
+  - id: adu_count
+    name: Number of ADUs
+    section: 23.42.022.C
+    source: adu
+    quote: No lot may have more than two accessory dwelling units.
+    limits: {max_adus: 2}
+    checked_against_code: false
+
+  - id: cottage_size
+    name: Cottage size
+    section: 23.42.022.G
+    source: adu
+    quote: The gross floor area of an accessory dwelling unit with up to two bedrooms may not exceed 1,000 square feet.
+    limits: {max_sqft_up_to_2_bedrooms: 1000, max_sqft_3_or_more_bedrooms: 1200}
+    not_counted: up to 250 sq ft of attached garage, underground stories, up to 35 sq ft of bicycle parking
+    checked_against_code: false
+
+  - id: density
+    name: Density
+    section: 23.44.060
+    source: zoning
+    quote: For all other dwelling units, one dwelling unit per 1,250 square feet of lot area.
+    limits: {sqft_per_unit: 1250, round_up_above: 0.85, small_lot_under_sqft: 5000, small_lot_max_units: 4}
+    checked_against_code: false
+
+  - id: floor_area_ratio
+    name: Floor area ratio
+    section: 23.44.050
+    source: zoning
+    quote: The FAR limit in Neighborhood Residential zones for lots with residential uses is as shown in Table A for 23.44.050
+    limits:
+      # Lot area divided by dwelling units (ADUs count). Use the first row it is above.
+      # Exactly 4,000 falls in the 0.8 row, 2,200 in the 1.0 row, 1,600 in the 1.6 row.
+      table:
+        - {lot_sqft_per_unit_above: 4000, far: 0.6}
+        - {lot_sqft_per_unit_above: 2200, far: 0.8}
+        - {lot_sqft_per_unit_above: 1600, far: 1.0}
+        - {lot_sqft_per_unit_above: 0, far: 1.6}
+      small_lot_under_sqft: 5000
+      small_lot_min_allowance_sqft: 2500
+    not_counted: underground stories, parts of stories no more than 4 ft above grade, common walls
+    checked_against_code: false
+
+  - id: height
+    name: Height
+    section: 23.44.070
+    source: zoning
+    quote: the height limit is 32 feet for any structure not listed in subsections 23.44.070.A.2 or 23.44.070.A.3;
+    limits: {max_ft: 32, pitched_roof_extra_ft: 5, min_pitch_rise_per_12: 4}
+    checked_against_code: false
+
+  - id: lot_coverage
+    name: Lot coverage
+    section: 23.44.080
+    source: zoning
+    quote: the maximum lot coverage allowed for structures is 50 percent.
+    limits: {max_percent: 50}
+    not_counted: first 36 inches of eaves, decks 36 inches or less above grade, underground structures
+    checked_against_code: false
+
+  - id: front_setback
+    name: Front setback
+    section: 23.44.090
+    source: zoning
+    quote: "Lots with one or two dwelling units: 15 feet;"
+    limits: {min_ft_1_or_2_units: 15, min_ft_3_or_more_units: 10}
+    checked_against_code: false
+
+  - id: side_setback
+    name: Side setback
+    section: 23.44.090
+    source: zoning
+    quote: "All other lots: 5 feet average, 3 feet minimum."
+    limits: {min_average_ft: 5, min_ft: 3}
+    checked_against_code: false
+
+  - id: rear_setback
+    name: Rear setback
+    section: 23.44.090
+    source: zoning
+    quote: The rear setback for accessory dwelling units is 5 feet
+    limits: {min_ft: 5, min_ft_on_alley: 0}
+    checked_against_code: false
+
+  - id: building_gap
+    name: Gap between buildings
+    section: 23.44.100.A
+    source: zoning
+    quote: The minimum required separation between structures containing floor area is 5 feet.
+    limits: {min_ft: 5}
+    checked_against_code: false
