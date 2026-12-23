@@ -1,0 +1,38 @@
+{
+  "total_permits": 640,
+  "total_comments": 5999,
+  "rules": {
+    "lot_coverage": {
+      "permits": 280,
+      "tip": "Reviewers often asked for a coverage diagram that counts covered porches, decks more than 36 inches high, and eaves beyond the first 36 inches."
+    },
+    "cottage_size": {
+      "permits": 155,
+      "tip": "Reviewers often asked for a floor plan with dimensions that shows how the cottage's floor area was added up, including covered porches."
+    },
+    "floor_area_ratio": {
+      "permits": 243,
+      "tip": "Reviewers often asked for diagrams that show which areas were counted on each floor, including stairs."
+    },
+    "height": {
+      "permits": 320,
+      "tip": "Reviewers often asked for the average grade calculation, and for the height limit to be drawn on the elevations."
+    },
+    "front_setback": {
+      "permits": 118,
+      "tip": "Reviewers looked for porches and entry stairs that reach into the front yard, not only the walls."
+    },
+    "side_setback": {
+      "permits": 101,
+      "tip": "Reviewers often asked for eaves, stairs and decks in the side yard to be shown with dimensions."
+    },
+    "rear_setback": {
+      "permits": 206,
+      "tip": "Reviewers often asked for the distance from the cottage to the rear lot line to be written on the site plan."
+    },
+    "building_gap": {
+      "permits": 39,
+      "tip": "Reviewers measured this gap between the closest parts, such as eaves or stairs, not only between the walls."
+    }
+  }
+}
