@@ -182,6 +182,7 @@ def _run(rule: dict, project: Project, sources: dict) -> Result:
         name=rule["name"],
         status=status,
         message=message,
+        missing_facts=missing,
         section=rule["section"],
         source_url=sources[rule["source"]]["url"],
         rule_confirmed=rule["checked_against_code"],

@@ -3,12 +3,16 @@
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
+from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # Decimal keeps numbers such as 4.85 exact, so results at a limit are reliable.
-Area = Decimal
-Feet = Decimal
+# The digit limits reject numbers such as 1e999999, which would be slow to print.
+Number = Annotated[Decimal, Field(max_digits=12, decimal_places=4)]
+Area = Number
+Feet = Number
+Count = Annotated[int, Field(le=100)]
 
 
 class Status(StrEnum):
@@ -27,15 +31,15 @@ class Project(BaseModel):
     special_cases: list[str] | None = None  # [] means "I checked, and none apply"
 
     lot_sqft: Area | None = Field(None, gt=0)
-    main_homes: int | None = Field(None, ge=1)
-    adus: int | None = Field(None, ge=1)  # includes the new cottage
-    bedrooms: int | None = Field(None, ge=0)
+    main_homes: Count | None = Field(None, ge=1)
+    adus: Count | None = Field(None, ge=1)  # includes the new cottage
+    bedrooms: Count | None = Field(None, ge=0)
     cottage_sqft: Area | None = Field(None, gt=0)
     total_floor_sqft: Area | None = Field(None, gt=0)  # every building on the lot
     covered_sqft: Area | None = Field(None, gt=0)  # every building on the lot
 
     height_ft: Feet | None = Field(None, gt=0)
-    roof_rise_per_12: Decimal | None = Field(None, ge=0)  # 0 means a flat roof
+    roof_rise_per_12: Number | None = Field(None, ge=0)  # 0 means a flat roof
 
     front_setback_ft: Feet | None = Field(None, ge=0)
     side_setback_average_ft: Feet | None = Field(None, ge=0)
@@ -62,6 +66,7 @@ class Result(BaseModel):
     name: str
     status: Status
     message: str
+    missing_facts: list[str] = []
     section: str
     source_url: str
     rule_confirmed: bool  # has a person compared this rule with the current code?

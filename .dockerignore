@@ -1,0 +1,5 @@
+*
+!requirements-api.txt
+!rules
+!zonara
+**/__pycache__

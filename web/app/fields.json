@@ -1,0 +1,32 @@
+[
+  {
+    "title": "Your lot and homes",
+    "fields": [
+      { "key": "lot_sqft", "label": "Lot area", "unit": "sq ft" },
+      { "key": "main_homes", "label": "Main homes on the lot", "help": "Usually 1. Do not count accessory units." },
+      { "key": "adus", "label": "Accessory units (ADUs), including the new cottage", "help": "A basement or attached apartment counts too." },
+      { "key": "total_floor_sqft", "label": "Floor area of all buildings", "unit": "sq ft", "help": "House and cottage together. Leave out underground floors." },
+      { "key": "covered_sqft", "label": "Ground covered by all buildings", "unit": "sq ft", "help": "Leave out the first 36 inches of eaves and decks up to 36 inches high." }
+    ]
+  },
+  {
+    "title": "The cottage",
+    "fields": [
+      { "key": "cottage_sqft", "label": "Cottage floor area", "unit": "sq ft", "help": "Leave out underground floors and up to 250 sq ft of attached garage." },
+      { "key": "bedrooms", "label": "Bedrooms in the cottage" },
+      { "key": "height_ft", "label": "Cottage height", "unit": "ft" },
+      { "key": "roof_rise_per_12", "label": "Roof rise for every 12 inches across", "unit": "in", "help": "Enter 0 for a flat roof." }
+    ]
+  },
+  {
+    "title": "Distances from the cottage",
+    "fields": [
+      { "key": "front_setback_ft", "label": "To the front lot line", "unit": "ft" },
+      { "key": "rear_setback_ft", "label": "To the rear lot line", "unit": "ft" },
+      { "key": "side_setback_average_ft", "label": "To the nearest side line, on average", "unit": "ft" },
+      { "key": "side_setback_narrowest_ft", "label": "To the nearest side line, at the narrowest point", "unit": "ft" },
+      { "key": "building_gap_ft", "label": "To the house", "unit": "ft" },
+      { "key": "rear_on_alley", "label": "Is the rear lot line on an alley?", "yesNo": true }
+    ]
+  }
+]

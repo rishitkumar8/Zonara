@@ -1,5 +1,6 @@
-pydantic>=2
-PyYAML>=6
+# Everything needed to run and test the project. The API image only uses requirements-api.txt.
+-r requirements-api.txt
 pytest>=8
+httpx>=0.27
 reportlab>=4
 pypdf>=5
