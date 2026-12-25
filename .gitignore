@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
+# Large, and made again by python -m evaluation.score
+evaluation/*/validation/predictions.jsonl
+evaluation/*/train/

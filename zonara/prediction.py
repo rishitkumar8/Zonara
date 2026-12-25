@@ -9,7 +9,7 @@ from collections.abc import Callable
 from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from .pdf_text import Segment, UnreadablePdf, read_text
 from .plan_schema import FIELDS, CaseMention, Reading, State, Strict
@@ -39,6 +39,9 @@ class FieldPrediction(Strict):
     reading: Reading | None = None  # in the same format as the known answers. None if unsupported
     snippets: list[str] = []  # the line around each mention, in the same order
     reason: str | None = None  # why there is no single value
+    # How strongly a trained model prefers this field, from 0 to 1. It is not the chance of being
+    # right. Fixed patterns have no score, and leave it out.
+    score: float | None = Field(default=None, ge=0, le=1, exclude_if=lambda score: score is None)
 
     @model_validator(mode="after")
     def parts_agree(self):

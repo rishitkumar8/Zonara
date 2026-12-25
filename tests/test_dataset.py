@@ -179,7 +179,7 @@ def test_no_layout_is_in_two_splits():
 
 
 def test_only_the_fingerprint_command_opens_the_locked_applications():
-    for path in [p for f in ("dataset", "evaluation", "zonara") for p in (ROOT / f).glob("*.py")]:
+    for path in [p for f in ("dataset", "evaluation", "training", "zonara") for p in (ROOT / f).glob("*.py")]:
         if path.name != "leaks.py":
             assert "locked" not in path.read_text(encoding="utf-8"), path.name
     # The fingerprints are only hashes, so they give no answers away.

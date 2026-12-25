@@ -2,6 +2,7 @@
 
     python -m evaluation.score                      # the 20 practice PDFs
     python -m evaluation.score --split validation   # while building a reader
+    python -m evaluation.score --reader trained --split validation
 
 It writes predictions.jsonl, results.json and report.md. docs/baseline.md explains the numbers.
 """
@@ -15,13 +16,14 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from zonara import pattern_reader
+from zonara import pattern_reader, trained_reader
 from zonara.plan_schema import FIELDS, Document, Mention, Reading, State
 from zonara.prediction import FieldPrediction, Prediction, Status
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "data" / "plans"
 READER_FILES = ("pdf_text.py", "candidates.py", "pattern_reader.py", "plan_schema.py")
+MODEL_FILES = (*READER_FILES, "trained_reader.py", "plan_model.json")
 
 HAS_ANSWER = (State.STATED, State.APPROXIMATE, State.RANGE)
 UNCLEAR = (State.CONFLICTING, State.AMBIGUOUS)
@@ -194,7 +196,11 @@ ALL_RESULTS = (
 
 
 def summarize(
-    documents: list[Document], predictions: list[Prediction], rows: list[Row], split: str
+    documents: list[Document],
+    predictions: list[Prediction],
+    rows: list[Row],
+    split: str,
+    files: tuple[str, ...] = READER_FILES,
 ) -> dict:
     failed = {d.id: p.failed for d, p in zip(documents, predictions, strict=True) if p.failed}
     cases = {
@@ -206,9 +212,7 @@ def summarize(
     layouts = sorted({row.layout for row in rows})
     return {
         "reader": predictions[0].reader,
-        "reader_sha256": sha256(
-            b"".join((ROOT / "zonara" / name).read_bytes() for name in READER_FILES)
-        ),
+        "reader_sha256": sha256(b"".join((ROOT / "zonara" / name).read_bytes() for name in files)),
         "split": split,
         "documents": len(documents),
         "failed_pdfs": failed,
@@ -231,6 +235,7 @@ def summarize(
 
 # The worst mistakes come first. A wrong value that looks certain does the most harm, because a
 # person may not check it. Saying "not found" only costs them some typing.
+LONGEST_LIST = 200  # mistakes in a report. predictions.jsonl has everything
 HARM = (WRONG, INVENTED, CHOSE, DOUBTED, FALSE_ALARM, MISSED, UNNOTICED)
 
 
@@ -263,9 +268,11 @@ def table(titles: list[str], lines: list[list[object]]) -> list[str]:
     return [line(titles), line(["---"] * len(titles)), *map(line, lines), ""]
 
 
-def report(results: dict, rows: list[Row]) -> str:
+def report(results: dict, rows: list[Row], command: str = "python -m evaluation.score") -> str:
     everything, readable = results["all"], results["without_failed_pdfs"]
     failed = results["failed_pdfs"]
+    mistakes = [row for row in worst_first(rows) if row.document not in failed]
+    hidden = len(mistakes) - LONGEST_LIST
     measures = [
         ("Right result, all fields", "right_result"),
         ("Same words and value", "exact_match"),
@@ -279,7 +286,7 @@ def report(results: dict, rows: list[Row]) -> str:
     text = [
         f"# Score of “{results['reader']}” on {results['split']}",
         "",
-        "Made by `python -m evaluation.score`. Do not edit it.",
+        f"Made by `{command}`. Do not edit it.",
         "[docs/baseline.md](../../../docs/baseline.md) explains every number.",
         "",
         "The unit is one field of one document. All documents are made up.",
@@ -324,10 +331,10 @@ def report(results: dict, rows: list[Row]) -> str:
             [
                 [r.document, f"`{r.field}`", r.result, r.truth, f"{r.status}: {r.predicted}",
                  re.sub(r"\.{4,}", "…", " / ".join(r.evidence)) or "–"]
-                for r in worst_first(rows)
-                if r.document not in failed
+                for r in mistakes[:LONGEST_LIST]
             ],
         ),
+        *([f"And {hidden} more."] if hidden > 0 else []),
     ]  # fmt: skip
     return "\n".join(text).rstrip() + "\n"
 
@@ -342,23 +349,39 @@ def _mistakes(measures: dict) -> str:
 
 
 def score(
-    split: str, folder: Path, read: Callable[[bytes], Prediction]
+    split: str,
+    folder: Path,
+    read: Callable[[bytes], Prediction],
+    files: tuple[str, ...] = READER_FILES,
 ) -> tuple[list[Prediction], dict, list[Row]]:
     documents = load(folder)
     predictions = [read((folder / "pdfs" / f"{d.id}.pdf").read_bytes()) for d in documents]
     rows = [r for d, p in zip(documents, predictions, strict=True) for r in compare(d, p)]
-    results = summarize(documents, predictions, rows, split)
+    results = summarize(documents, predictions, rows, split, files)
     results["answers_sha256"] = sha256((folder / "answers.jsonl").read_bytes())
     return predictions, results, rows
 
 
+READERS = {
+    "patterns": ("baseline", pattern_reader.read_pdf, READER_FILES),
+    "trained": ("trained", trained_reader.read_pdf, MODEL_FILES),
+}
+
+
 def main(arguments: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="Score the plan reader against known answers.")
+    parser = argparse.ArgumentParser(description="Score a plan reader against known answers.")
+    parser.add_argument("--reader", choices=tuple(READERS), default="patterns")
     parser.add_argument("--split", choices=("practice", "validation", "train"), default="practice")
-    parser.add_argument("--out", type=Path, help="default: evaluation/baseline/<split>")
+    parser.add_argument("--out", type=Path, help="default: evaluation/<reader>/<split>")
     options = parser.parse_args(arguments)
-    out = options.out or ROOT / "evaluation" / "baseline" / options.split
-    predictions, results, rows = score(options.split, DATA / options.split, pattern_reader.read_pdf)
+    name, read, files = READERS[options.reader]
+    out = options.out or ROOT / "evaluation" / name / options.split
+    command = "python -m evaluation.score"
+    if options.reader != "patterns":
+        command += f" --reader {options.reader}"
+    if options.split != "practice":
+        command += f" --split {options.split}"
+    predictions, results, rows = score(options.split, DATA / options.split, read, files)
     out.mkdir(parents=True, exist_ok=True)
     ids = list(results["by_document"])
     lines = [
@@ -368,7 +391,7 @@ def main(arguments: list[str] | None = None) -> None:
     (out / "predictions.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
     text = json.dumps(results, indent=2, ensure_ascii=False) + "\n"
     (out / "results.json").write_text(text, encoding="utf-8")
-    (out / "report.md").write_text(report(results, rows), encoding="utf-8")
+    (out / "report.md").write_text(report(results, rows, command), encoding="utf-8")
     everything = results["all"]
     print(f"{results['documents']} PDFs, {len(results['failed_pdfs'])} could not be read")
     for name in ("right_result", "exact_match", "same_value", "precision"):

@@ -1,0 +1,337 @@
+{
+ "training": {
+  "right": 30421,
+  "false_values": 1,
+  "of": 30560,
+  "grade": 30420
+ },
+ "ablation": [
+  {
+   "variant": "The saved model",
+   "right": 1732,
+   "false_values": 20,
+   "of": 3040,
+   "grade": 1712
+  },
+  {
+   "variant": "No parts of words",
+   "right": 1124,
+   "false_values": 182,
+   "of": 3040,
+   "grade": 942
+  },
+  {
+   "variant": "No pairs of words",
+   "right": 1786,
+   "false_values": 19,
+   "of": 3040,
+   "grade": 1767
+  },
+  {
+   "variant": "No words from the rest of the sentence",
+   "right": 1728,
+   "false_values": 20,
+   "of": 3040,
+   "grade": 1708
+  },
+  {
+   "variant": "No column titles",
+   "right": 1538,
+   "false_values": 137,
+   "of": 3040,
+   "grade": 1401
+  },
+  {
+   "variant": "No hiding of words while learning",
+   "right": 1175,
+   "false_values": 117,
+   "of": 3040,
+   "grade": 1058
+  },
+  {
+   "variant": "No words at all, only the kind of value",
+   "right": 821,
+   "false_values": 0,
+   "of": 3040,
+   "grade": 821
+  }
+ ],
+ "new_wording": {
+  "application_date": {
+   "right": 1727
+  },
+  "lot_sqft": {
+   "right": 1107,
+   "unsure": 211,
+   "wrong field": 428
+  },
+  "main_homes": {
+   "not an answer": 599,
+   "right": 658,
+   "unsure": 158,
+   "wrong field": 322
+  },
+  "adus": {
+   "right": 1507,
+   "unsure": 83,
+   "wrong field": 161
+  },
+  "bedrooms": {
+   "right": 1663,
+   "unsure": 77
+  },
+  "cottage_sqft": {
+   "right": 1075,
+   "unsure": 445,
+   "wrong field": 207
+  },
+  "total_floor_sqft": {
+   "right": 1725
+  },
+  "covered_sqft": {
+   "not an answer": 233,
+   "right": 1473,
+   "unsure": 2
+  },
+  "height_ft": {
+   "right": 1375,
+   "wrong field": 361
+  },
+  "roof_rise_per_12": {
+   "not an answer": 77,
+   "right": 1674
+  },
+  "front_setback_ft": {
+   "not an answer": 174,
+   "right": 968,
+   "unsure": 376,
+   "wrong field": 234
+  },
+  "side_setback_average_ft": {
+   "right": 1146,
+   "unsure": 540,
+   "wrong field": 64
+  },
+  "side_setback_narrowest_ft": {
+   "not an answer": 350,
+   "right": 1351,
+   "wrong field": 2
+  },
+  "rear_setback_ft": {
+   "right": 1441,
+   "wrong field": 264
+  },
+  "rear_on_alley": {
+   "right": 1748
+  },
+  "building_gap_ft": {
+   "not an answer": 737,
+   "right": 999,
+   "unsure": 4
+  }
+ },
+ "by_score": [
+  {
+   "from": 0.5,
+   "to": 0.6,
+   "right": {
+    "count": 98,
+    "of": 104,
+    "share": 0.9423
+   }
+  },
+  {
+   "from": 0.6,
+   "to": 0.7,
+   "right": {
+    "count": 345,
+    "of": 347,
+    "share": 0.9942
+   }
+  },
+  {
+   "from": 0.7,
+   "to": 0.8,
+   "right": {
+    "count": 255,
+    "of": 265,
+    "share": 0.9623
+   }
+  },
+  {
+   "from": 0.8,
+   "to": 0.9,
+   "right": {
+    "count": 402,
+    "of": 402,
+    "share": 1.0
+   }
+  },
+  {
+   "from": 0.9,
+   "to": 1,
+   "right": {
+    "count": 358,
+    "of": 360,
+    "share": 0.9944
+   }
+  }
+ ],
+ "strongest_words": {
+  "application_date": [
+   "submitted",
+   "filed",
+   "date",
+   "issue",
+   "prepared",
+   "issue date"
+  ],
+  "lot_sqft": [
+   "lot",
+   "lot area",
+   "total lot",
+   "parcel",
+   "site area",
+   "show"
+  ],
+  "main_homes": [
+   "houses",
+   "number",
+   "primary",
+   "site",
+   "main",
+   "units"
+  ],
+  "adus": [
+   "adu",
+   "+",
+   "adus",
+   "to",
+   "new",
+   "adu new"
+  ],
+  "bedrooms": [
+   "no",
+   "beds",
+   "new",
+   "unit",
+   "dadu",
+   "planned"
+  ],
+  "cottage_sqft": [
+   "new",
+   "gfa",
+   "unit",
+   "dadu floor",
+   "itself",
+   "gross"
+  ],
+  "total_floor_sqft": [
+   "gfa",
+   "house",
+   "total gfa",
+   "floor",
+   "combined",
+   "gfa site"
+  ],
+  "covered_sqft": [
+   "all",
+   "lot",
+   "sheds",
+   "proposed area",
+   "every",
+   "coverage"
+  ],
+  "height_ft": [
+   "new",
+   "max",
+   "height",
+   "stand",
+   "grade",
+   "overall"
+  ],
+  "roof_rise_per_12": [
+   "new",
+   "roof slope",
+   "dadu",
+   "new roof",
+   "dadu roof",
+   "pitch"
+  ],
+  "front_setback_ft": [
+   "front",
+   "back side",
+   "street",
+   "new unit",
+   "to new",
+   "from property"
+  ],
+  "side_setback_average_ft": [
+   "avg",
+   "side",
+   "mean",
+   "works",
+   "out",
+   "setback"
+  ],
+  "side_setback_narrowest_ft": [
+   "min",
+   "least",
+   "setback dadu",
+   "side",
+   "yard",
+   "min side"
+  ],
+  "rear_setback_ft": [
+   "rear",
+   "back",
+   "to",
+   "remains",
+   "behind",
+   "line"
+  ],
+  "rear_on_alley": [
+   "alley",
+   "rear",
+   "lot",
+   "onto",
+   "property",
+   "backs"
+  ],
+  "building_gap_ft": [
+   "to",
+   "house",
+   "to dadu",
+   "between",
+   "separation",
+   "apart"
+  ],
+  "not an answer": [
+   "shed",
+   "side setback",
+   "deck",
+   "new dadu",
+   "fence",
+   "house"
+  ]
+ },
+ "examples_by_field": {
+  "application_date": 1747,
+  "lot_sqft": 1757,
+  "main_homes": 1749,
+  "adus": 1760,
+  "bedrooms": 1757,
+  "cottage_sqft": 1774,
+  "total_floor_sqft": 1768,
+  "covered_sqft": 1754,
+  "height_ft": 1743,
+  "roof_rise_per_12": 1768,
+  "front_setback_ft": 1788,
+  "side_setback_average_ft": 1785,
+  "side_setback_narrowest_ft": 1742,
+  "rear_setback_ft": 1756,
+  "rear_on_alley": 1757,
+  "building_gap_ft": 1750,
+  "not an answer": 36512
+ }
+}

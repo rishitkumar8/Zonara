@@ -4,7 +4,7 @@ A reader finds values such as the lot size in a plan PDF. This one uses fixed wo
 training. It is the score that our trained model has to beat. It only reads: it never decides whether
 a project meets a rule, and a person must confirm every value.
 
-It is not connected to the website yet.
+It is not connected to the website yet. The trained reader has its own [model card](model-card.md).
 
 ## Use it
 

@@ -43,6 +43,12 @@ jobs:
           python -m evaluation.score
           git diff --exit-code evaluation/baseline
 
+      - name: Train the model again, and compare it and its validation score with the saved ones
+        run: |
+          python -m training.train --check
+          python -m evaluation.score --reader trained --split validation
+          git diff --exit-code evaluation/trained/validation
+
       - name: Web tests and build
         working-directory: web
         run: |
