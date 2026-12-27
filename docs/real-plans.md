@@ -65,6 +65,24 @@ Copy [real-plan-record.yaml](real-plan-record.yaml) once for each plan:
 
 **Never write down** a name, phone number, email address, signature, home address or parcel number.
 
+## Check the readers with them
+
+You do not send the plans to anyone, not even in a chat with Claude.
+
+1. Save each PDF in `private/real-plans/` on your own computer, as `plan-a.pdf`, `plan-b.pdf` and
+   `plan-c.pdf`. If one is larger than 4 MB or 10 pages, print only the useful pages to a new PDF.
+2. Fill in one record for each plan, as above. Put `sure: yes` only where you compared the page yourself,
+   and fill in `by_me_on` when you have finished.
+3. Run this on your own computer. It needs no internet connection:
+
+       python scripts/check_real_plans.py
+
+4. It writes `private/real-plans/report.md`. For each plan: could the text be read, how many fields were
+   found, and which of the values that you checked were right. It has no words, values or pictures from the plan.
+5. Read the report. Then you can share that report, and nothing else from the folder.
+
+A value that you did not check is only "found, but not checked by you". It is never called right.
+
 ## Copyright and privacy
 
 This is general information, not legal advice.

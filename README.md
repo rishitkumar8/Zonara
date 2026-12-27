@@ -50,6 +50,7 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `scripts/make_pdfs.py` | Draws the application PDFs |
 | `scripts/make_test_pdfs.py` | Makes the PDFs for [testing the upload by hand](docs/upload-tests.md) |
 | `dataset/` | Makes and checks 2,000 applications for training our own plan reader, and more for validation and practice |
+| `zonara/isolated.py`, `zonara/worker.py` | Read each PDF in a process of its own, with memory and time limits. [How it works](docs/pdf-safety.md) |
 | `docs/hosting.md` | Which free hosts could run the API |
 | `zonara/plan_schema.py` | What the plan reader looks for, and how each answer is recorded |
 | `zonara/pattern_reader.py`, `zonara/prediction.py` | The first plan reader, which uses fixed word patterns, and the format every reader returns |
@@ -57,6 +58,7 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `training/` | Trains that model, and looks for shortcuts in what it learned |
 | `evaluation/` | Scores a plan reader against known answers. [How it works and the first results](docs/baseline.md), and [both readers side by side](docs/comparison.md) |
 | `docs/real-plans.md` | Where to find three real plans for private checking, and what never to do with them |
+| `scripts/check_real_plans.py` | Compares the reader with your own notes on real plans, on your computer only |
 | `scripts/save_comments.py` | Saves the city's public reviewer comments without personal details |
 | `scripts/count_reviewer_notes.py` | Counts the permits for `reviewer-notes.json` |
 | `docs/comment_topics.csv` | What zoning reviewers comment on most |
@@ -103,6 +105,8 @@ makes files to try, and [this page](docs/upload-tests.md) says what each one sho
 
 1. The browser sends the PDF to the API. The API does not trust the browser: it checks the type, the size
    (4 MB), the pages (10) and the text again.
+   Then a separate process opens the PDF, with limits on memory and time. A bad file can only stop that
+   process. [How this works, and what it does not protect against](docs/pdf-safety.md).
 2. The reader finds 16 values. For each one it keeps the words, the page and the place on the page.
 3. The user compares each value with a picture of that place, and changes what is wrong. The page keeps
    showing what Zonara read beside each change.

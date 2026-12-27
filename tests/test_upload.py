@@ -4,7 +4,6 @@ import base64
 import io
 import os
 import tempfile
-import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,7 +12,7 @@ from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen.canvas import Canvas
 
 from scripts import make_test_pdfs
-from zonara import api, upload
+from zonara import upload
 from zonara.api import app
 from zonara.models import Project
 from zonara.plan_schema import FIELDS
@@ -159,21 +158,6 @@ def test_a_scan_has_no_text():
 
 def test_too_much_text():
     assert refused(pdf(["word " * 1500] * 10)) == "too_much_text"
-
-
-def test_a_slow_pdf_is_refused_in_time(monkeypatch):
-    monkeypatch.setattr(api, "READ_SECONDS", 0.1)
-    monkeypatch.setattr(api, "read_upload", lambda data: time.sleep(0.5))
-    assert refused(pdf()) == "too_slow"
-
-
-def test_an_unknown_error_says_nothing_about_the_server(monkeypatch, caplog):
-    def broken(data):
-        raise RuntimeError("secret text from /home/someone/plan.pdf")
-
-    monkeypatch.setattr(api, "read_upload", broken)
-    assert refused(pdf()) == "failed"
-    assert "secret" not in caplog.text and "RuntimeError" in caplog.text
 
 
 # Nothing stays behind

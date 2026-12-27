@@ -77,3 +77,8 @@ jobs:
           docker build -t zonara-api .
           docker run -d -p 8000:8000 zonara-api
           curl --fail --silent --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health
+      - name: Read a PDF in the container, and refuse a fake one
+        run: |
+          curl --fail --silent --data-binary @testset/practice/pdfs/P13.pdf http://127.0.0.1:8000/plan | grep -q '"status":"found"'
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' --data 'not a pdf' http://127.0.0.1:8000/plan)" = 415
+          docker logs "$(docker ps --quiet)" 2>&1 | grep '"event"'

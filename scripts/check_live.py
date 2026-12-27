@@ -20,7 +20,7 @@ def fetch(path: str, body: bytes | None = None) -> bytes:
 
 
 def check() -> None:
-    for path in ("/", "/numbers"):
+    for path in ("/", "/numbers", "/plans"):
         if b"Zonara" not in fetch(path):
             raise ValueError(f"{path} does not look like Zonara")
     report = json.loads(fetch("/api/check", SAMPLE.read_bytes()))

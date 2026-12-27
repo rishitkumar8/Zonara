@@ -9,11 +9,12 @@ import io
 import time
 from ctypes import byref, c_int
 from enum import StrEnum
+from typing import Annotated
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as raw
 from PIL import ImageDraw, ImageOps
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .pattern_reader import NAME, read_with_patterns
 from .pdf_text import MAX_CHARACTERS, read_text
@@ -40,6 +41,9 @@ class Problem(StrEnum):
     TOO_MUCH_TEXT = "too_much_text"
     NO_TEXT = "no_text"
     TOO_SLOW = "too_slow"
+    TOO_MUCH_MEMORY = "too_much_memory"
+    CRASHED = "crashed"
+    BUSY = "busy"
     FAILED = "failed"
 
 
@@ -67,6 +71,16 @@ EXPLAINED: dict[Problem, tuple[int, str]] = {
         " numbers instead.",
     ),
     Problem.TOO_SLOW: (504, "This PDF took too long to read. Try one with fewer pages."),
+    Problem.TOO_MUCH_MEMORY: (
+        422,
+        "This PDF is too complex for Zonara. Export a simpler copy, or type the numbers instead.",
+    ),
+    Problem.CRASHED: (
+        422,
+        "Zonara had to stop reading this PDF. It may be damaged or too complex. Export it again, or"
+        " type the numbers instead.",
+    ),
+    Problem.BUSY: (503, "Zonara is reading other PDFs right now. Try again in a minute."),
     Problem.FAILED: (500, "Something went wrong while reading this PDF. Type the numbers instead."),
 }
 
@@ -74,19 +88,26 @@ EXPLAINED: dict[Problem, tuple[int, str]] = {
 class Refused(Exception):
     """The file cannot be read. The message is safe to show, and says nothing about the server."""
 
+    request_id = ""  # the API adds it, to find the line in the log
+
     def __init__(self, problem: Problem):
         self.problem = problem
         self.status, self.message = EXPLAINED[problem]
         super().__init__(self.message)
 
 
+# A picture must be inside the reply, so that no address can be slipped in.
+Picture = Annotated[str, Field(pattern=r"^data:image/png;base64,[A-Za-z0-9+/]+=*$")]
+
+
 class PlanReading(BaseModel):
     prediction: Prediction
     # For each field, one picture for each mention, in the same order. None means words only.
-    pictures: dict[str, list[str | None]]
+    pictures: dict[str, list[Picture | None]]
 
 
 def read_upload(data: bytes) -> PlanReading:
+    """The API calls this through zonara/isolated.py, never directly."""
     check_file(data)
     _check_inside(data)
     try:
@@ -100,7 +121,7 @@ def read_upload(data: bytes) -> PlanReading:
     return PlanReading(prediction=prediction, pictures=_pictures(data, prediction))
 
 
-def check_file(data: bytes) -> None:
+def check_file(data: bytes | bytearray) -> None:
     """The checks that do not open the file. The name of a file proves nothing, so look inside."""
     if not data:
         raise Refused(Problem.EMPTY)

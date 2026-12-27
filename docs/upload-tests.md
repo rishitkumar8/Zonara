@@ -44,3 +44,30 @@ Use `3-wrong-height.pdf`.
 | 11 | `11-eleven-pages.pdf` | One page too many | "This PDF has too many pages" |
 
 After each one, upload `1-clear.pdf`. It must work, because one bad file must not stop the next.
+
+### Huge, empty and fake: step by step
+
+1. Open `/plans` and upload `8-huge.pdf`. The answer comes at once, because your browser stops it before
+   sending. The upload box stays ready.
+2. Upload `1-clear.pdf`. You should see 16 numbers.
+3. Do the same with `6-empty.pdf` and then `7-fake.pdf`, each followed by `1-clear.pdf`.
+4. Now go around the browser, as an attacker would. In a second terminal, while the API runs:
+
+       curl -i --data-binary @test-pdfs/8-huge.pdf http://127.0.0.1:8000/plan
+       curl -i --data-binary @test-pdfs/6-empty.pdf http://127.0.0.1:8000/plan
+       curl -i --data-binary @test-pdfs/7-fake.pdf http://127.0.0.1:8000/plan
+
+   In Windows PowerShell, type `curl.exe` and put the part after `--data-binary` in quotes.
+
+   | File | Status | Also in the reply |
+   | --- | --- | --- |
+   | `8-huge.pdf` | 413 | `"problem":"too_large"` |
+   | `6-empty.pdf` | 422 | `"problem":"empty"` |
+   | `7-fake.pdf` | 415 | `"problem":"not_a_pdf"` |
+
+5. Look at the terminal of the API. Each PDF has one line with an outcome and a request ID. No line has the
+   name of the file, a path or words from a plan.
+6. Open http://127.0.0.1:8000/health. It must say `{"status":"ok"}`.
+
+**Not safe:** a page that waits for more than a minute, a message with code or a folder name in it, an API
+that stops, or numbers from the file before.
