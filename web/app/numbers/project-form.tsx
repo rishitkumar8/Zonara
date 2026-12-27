@@ -1,19 +1,17 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { type Answers, type Errors, type Field, FIELD_GROUPS, type Reading } from "../api";
+import { type Answers, DATE_FIELD, type Errors, type Field, FIELD_GROUPS } from "../api";
 import { DistanceDiagram } from "./distance-diagram";
-import { PdfUpload } from "./pdf-upload";
 import specialCases from "../special-cases.json";
 
 type Props = {
   answers: Answers;
   errors: Errors;
   checking: boolean;
-  canReadPdf: boolean;
-  reading: Reading | null;
+  /** Says where a value came from, if it was read from a PDF. */
+  noteFor?: (key: string) => string | undefined;
   onChange: (answers: Answers) => void;
   onExample: () => void;
-  onRead: (reading: Reading) => void;
   onSubmit: () => void;
 };
 
@@ -21,22 +19,17 @@ export function ProjectForm({
   answers,
   errors,
   checking,
-  canReadPdf,
-  reading,
+  noteFor,
   onChange,
   onExample,
-  onRead,
   onSubmit,
 }: Props) {
-  // Keep the reading that was confirmed, so that a new PDF needs a new confirmation.
-  const [confirmed, setConfirmed] = useState<Reading | null>(null);
-  const [askToConfirm, setAskToConfirm] = useState(false);
   const form = useRef<HTMLFormElement>(null);
   const slow = useSlow(checking);
 
   useEffect(() => {
     form.current?.querySelector<HTMLElement>("[aria-invalid=true], [role=alert]")?.focus();
-  }, [errors, askToConfirm]);
+  }, [errors]);
 
   function setValue(key: string, value: string) {
     onChange({ ...answers, values: { ...answers.values, [key]: value } });
@@ -57,16 +50,19 @@ export function ProjectForm({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        const unconfirmed = reading !== null && confirmed !== reading;
-        setAskToConfirm(unconfirmed);
-        if (!checking && !unconfirmed) onSubmit();
+        if (!checking) onSubmit();
       }}
     >
       <h1>Check the numbers from your plans</h1>
       <p className="intro">
         Zonara compares them with ten city zoning rules, and shows the rule behind each result. It
         covers one new detached cottage on a Neighborhood Residential lot that already has a house.
-        No drawings yet? <Link href="/">Use the planner</Link>.
+        No drawings yet? <Link href="/">Use the planner</Link>.{" "}
+        {!noteFor && (
+          <>
+            Have a PDF? <Link href="/plans">Let Zonara find the numbers</Link>.
+          </>
+        )}
       </p>
       <p>
         Leave a box empty if you don’t know the answer.{" "}
@@ -75,11 +71,10 @@ export function ProjectForm({
         </button>
       </p>
 
-      {canReadPdf && <PdfUpload onRead={onRead} />}
-      {reading && (
-        <p className="notice" role="status">
-          <strong>Compare every number with your PDF.</strong> The page is shown beside each value
-          that was found. Anything unclear was left empty.
+      {noteFor && (
+        <p className="notice">
+          <strong>These are the numbers from your review.</strong> The words under each box say where
+          a number came from. Anything unclear was left empty.
         </p>
       )}
 
@@ -119,7 +114,7 @@ export function ProjectForm({
                 field={field}
                 value={answers.values[field.key] ?? ""}
                 error={errors[field.key]}
-                note={reading ? noteFor(field.key, reading) : undefined}
+                note={noteFor?.(field.key)}
                 onChange={(value) => setValue(field.key, value)}
               />
             ))}
@@ -131,35 +126,15 @@ export function ProjectForm({
         <legend>Application date</legend>
         <div className="fields">
           <FieldInput
-            field={{
-              key: "application_date",
-              label: "Date you applied or plan to apply",
-              help: "Optional. These rules only cover applications from January 21, 2026.",
-            }}
+            field={DATE_FIELD}
             type="date"
             value={answers.values.application_date ?? ""}
             error={errors.application_date}
-            note={reading ? noteFor("application_date", reading) : undefined}
+            note={noteFor?.("application_date")}
             onChange={(value) => setValue("application_date", value)}
           />
         </div>
       </fieldset>
-
-      {reading && (
-        <label className="choice confirm">
-          <input
-            type="checkbox"
-            checked={confirmed === reading}
-            aria-invalid={askToConfirm && confirmed !== reading}
-            aria-describedby="confirm-error"
-            onChange={(event) => setConfirmed(event.target.checked ? reading : null)}
-          />
-          I compared these answers with my PDF and corrected any mistakes
-        </label>
-      )}
-      <p id="confirm-error" role="status" className="field-error">
-        {askToConfirm && confirmed !== reading && "Tick the box above before checking."}
-      </p>
 
       {errors.form && (
         <p role="alert" tabIndex={-1} className="form-error">
@@ -174,13 +149,6 @@ export function ProjectForm({
       </p>
     </form>
   );
-}
-
-/** Say where a value came from, so the user can compare it with the PDF. */
-function noteFor(key: string, reading: Reading) {
-  if (reading.conflicting.includes(key)) return "The PDF gives more than one value";
-  const found = reading.facts[key];
-  return found ? `Page ${found.page}: ${found.value}` : "Not found in the PDF";
 }
 
 function FieldInput({

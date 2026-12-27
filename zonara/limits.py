@@ -31,7 +31,7 @@ class Limits:
         if self.counts[visitor] > self.requests_per_minute:
             return await _refuse(send, 429, "Too many requests. Wait a minute and try again.")
 
-        if scope["path"] == "/read":  # it limits the PDF while receiving it
+        if scope["path"] in ("/read", "/plan"):  # they limit the PDF while receiving it
             return await self.app(scope, receive, send)
 
         # Count the body here, because a length header can be missing or wrong.

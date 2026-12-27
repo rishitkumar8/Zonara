@@ -9,8 +9,8 @@ shows the change that would fix each problem, and quotes the city rule behind ea
 **Try it:** https://zonara-six.vercel.app. The first change can take about a minute to
 check, because the free server sleeps when nobody is using it.
 
-**Status:** stage 4 of 9 is online, and stage 5 has started. The planner and the form for typed numbers
-both work. The code around PDF reading is ready, but no AI model is connected yet, so the upload stays hidden.
+**Status:** the planner and the form for typed numbers are online. This code can also read a plan PDF:
+it shows each number beside the place it came from, and the user corrects it before any rule is checked.
 
 ![The Zonara planner, with a cottage that is too close to the rear lot line](docs/planner.png)
 
@@ -31,10 +31,12 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `zonara/checks.py` | The ten checks, in plain Python with no AI |
 | `zonara/models.py` | The facts a project needs, and the report format |
 | `zonara/api.py` | The web API around the checks |
-| `zonara/reading.py` | Turns a PDF into page images, and cleans up what the AI reads |
+| `zonara/reading.py` | An earlier way to read plans with a hosted AI model. It is switched off, and the upload does not use it |
 | `zonara/scoring.py` | Scores a reading against the test set |
 | `web/app/planner/` | The site plan, the 3D view and the one-click fixes |
 | `web/app/numbers/` | The form for typed numbers, and the printable report |
+| `web/app/plans/` | The PDF upload, and the page where the user reviews and corrects each number |
+| `zonara/upload.py` | Checks an uploaded PDF, reads it, and cuts out a picture of each place a number came from |
 | `web/app/reviewer-notes.json` | How many permits had a comment on each rule, and what reviewers asked for |
 | `zonara/limits.py` | Limits how much one visitor can send to the API |
 | `web/e2e/` | Browser tests |
@@ -46,6 +48,7 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `testset/` | 60 made-up applications as data and PDFs, with known answers |
 | `scripts/check_answers.py` | Compares the known answers with the checks |
 | `scripts/make_pdfs.py` | Draws the application PDFs |
+| `scripts/make_test_pdfs.py` | Makes the PDFs for [testing the upload by hand](docs/upload-tests.md) |
 | `dataset/` | Makes and checks 2,000 applications for training our own plan reader, and more for validation and practice |
 | `docs/hosting.md` | Which free hosts could run the API |
 | `zonara/plan_schema.py` | What the plan reader looks for, and how each answer is recorded |
@@ -60,7 +63,7 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 
 ## Run it
 
-You need Python 3.11 or newer, and Node.js 20.9 or newer for the web demo.
+You need Python 3.12 or newer, and Node.js 20.9 or newer for the web demo.
 
 Run the tests, and check a project from the terminal:
 
@@ -69,8 +72,8 @@ Run the tests, and check a project from the terminal:
     python -m zonara samples/cottage.json
     python scripts/check_answers.py
 
-Run the web tests, which need Node.js 22.18 or newer. The browser tests use the planner and the form
-on a desktop and a phone screen, and check accessibility:
+Run the web tests, which need Node.js 22.18 or newer. The browser tests use every page on a
+desktop and a phone screen, and check accessibility:
 
     cd web
     npm install
@@ -92,6 +95,33 @@ address. The API can also run in Docker:
 
     docker build -t zonara-api .
     docker run -p 8000:8000 zonara-api
+
+Then open http://localhost:3000/plans to upload a PDF. `python scripts/make_test_pdfs.py test-pdfs`
+makes files to try, and [this page](docs/upload-tests.md) says what each one should do.
+
+## Reading a PDF
+
+1. The browser sends the PDF to the API. The API does not trust the browser: it checks the type, the size
+   (4 MB), the pages (10) and the text again.
+2. The reader finds 16 values. For each one it keeps the words, the page and the place on the page.
+3. The user compares each value with a picture of that place, and changes what is wrong. The page keeps
+   showing what Zonara read beside each change.
+4. The confirmed numbers go to the ten checks. Code decides pass or fail, never the reader.
+
+The PDF is not saved, and neither are the changes. They are gone when the page is closed or reloaded.
+
+**Which reader:** the one with fixed word patterns, version 1. On the 190 validation PDFs that contain text
+it got 99.8% of the fields right with no false values. The model we trained got 64.8% with 26 false values
+([comparison](docs/comparison.md)). The choice is one line in `zonara/upload.py`, and the page names the
+reader under "How did Zonara read this?". The fixed patterns do not give a confidence, so none is shown.
+
+**Known limits**
+
+- It reads text only. A scan or a drawing without text is refused, with a suggestion to type the numbers.
+- It was only tested on made-up PDFs, which use words that it knows. Expect it to miss more in real plans.
+- It can take a number from the wrong building, such as the house next door. That is why every value needs
+  a look from the user.
+- It does not measure drawings.
 
 ## Test set
 

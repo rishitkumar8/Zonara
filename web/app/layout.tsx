@@ -21,6 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </Link>
           <nav>
             <Link href="/">Planner</Link>
+            <Link href="/plans">Read a PDF</Link>
             <Link href="/numbers">Check my numbers</Link>
             <a href="https://github.com/rishitkumar8/Zonara">GitHub</a>
           </nav>

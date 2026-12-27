@@ -1,14 +1,22 @@
 """The web API around the ten checks. Start it with: uvicorn zonara.api:app"""
 
+import asyncio
+import logging
 from datetime import date
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
 
 from .checks import check_project, load_rulebook
 from .limits import Limits
 from .models import Project, Report
 from .reading import MAX_BYTES, CleanReading, Reader, UnreadablePdf, clean, pdf_to_images
+from .upload import PlanReading, Problem, Refused, read_upload
+
+READ_SECONDS = 20
+
+log = logging.getLogger("zonara")
 
 RULEBOOK = load_rulebook()
 
@@ -42,6 +50,35 @@ def check(project: Project) -> CheckResponse:
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     return CheckResponse(**report.model_dump(), rules_saved_on=RULEBOOK["frozen_on"])
+
+
+@app.post("/plan")
+async def plan(request: Request, response: Response) -> PlanReading:
+    """Find the values in a plan PDF sent as the request body, each with its place on the page.
+    Nothing is saved. The user compares every value with the PDF before any check."""
+    response.headers["cache-control"] = "no-store"
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_BYTES:
+            raise Refused(Problem.TOO_LARGE)
+    try:
+        async with asyncio.timeout(READ_SECONDS):
+            return await run_in_threadpool(read_upload, bytes(data))
+    except TimeoutError as error:
+        raise Refused(Problem.TOO_SLOW) from error
+    except Refused:
+        raise
+    except Exception as error:
+        # The message of an unknown error can quote the PDF, so only its type is logged.
+        log.error("plan reading failed: %s", type(error).__name__)
+        raise Refused(Problem.FAILED) from None
+
+
+@app.exception_handler(Refused)
+async def refuse(request: Request, error: Refused) -> JSONResponse:
+    content = {"detail": error.message, "problem": error.problem}
+    return JSONResponse(content, error.status, {"cache-control": "no-store"})
 
 
 @app.post("/read")

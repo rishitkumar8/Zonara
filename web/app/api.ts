@@ -1,6 +1,14 @@
 import fieldGroups from "./fields.json";
 
-export type Field = { key: string; label: string; unit?: string; help?: string; yesNo?: boolean };
+export type Field = {
+  key: string;
+  label: string;
+  unit?: string;
+  help?: string;
+  yesNo?: boolean;
+  /** A count, with its smallest possible value. */
+  from?: number;
+};
 export type FieldGroup = { title: string; fields: Field[] };
 
 export const FIELD_GROUPS: FieldGroup[] = fieldGroups;
@@ -42,14 +50,13 @@ export type Answers = {
 /** Messages by field key. "form" holds anything that is not about one field. */
 export type Errors = Record<string, string>;
 
-export type Outcome = { report: Report } | { errors: Errors };
-
-/** What the AI found in a PDF. The user confirms it before any check. */
-export type Reading = {
-  facts: Record<string, { value: string; page: number }>;
-  conflicting: string[];
-  special_cases: string[] | null;
+export const DATE_FIELD: Field = {
+  key: "application_date",
+  label: "Date you applied or plan to apply",
+  help: "Optional. These rules only cover applications from January 21, 2026.",
 };
+
+export type Outcome = { report: Report } | { errors: Errors };
 
 type ApiError = {
   type: string;
@@ -80,38 +87,6 @@ export async function checkFacts(facts: object, signal?: AbortSignal): Promise<O
   }
   return { errors: { form: NO_ANSWER } };
 }
-
-export async function readPdf(file: File): Promise<{ reading: Reading } | { error: string }> {
-  try {
-    const response = await fetch("/api/read", {
-      method: "POST",
-      headers: { "Content-Type": "application/pdf" },
-      body: file,
-    });
-    if (response.ok) return { reading: await response.json() };
-    if (response.status === 422) return { error: (await response.json()).detail };
-  } catch {
-    // Same as above.
-  }
-  return { error: "The PDF could not be read. Try again, or type the numbers instead." };
-}
-
-/** Put the values from a PDF into the form. */
-export function toAnswers({ facts, special_cases }: Reading): Answers {
-  const values = Object.fromEntries(
-    Object.entries(facts).map(([key, { value }]) => [
-      key,
-      key === "rear_on_alley" ? (YES_NO[value.toLowerCase()] ?? "") : value,
-    ]),
-  );
-  return {
-    values,
-    specialCases: special_cases ?? [],
-    noSpecialCases: special_cases?.length === 0,
-  };
-}
-
-const YES_NO: Record<string, string> = { true: "yes", yes: "yes", false: "no", no: "no" };
 
 /** Leave blank answers out, so the API reports them as missing. */
 function toFacts({ values, specialCases, noSpecialCases }: Answers) {

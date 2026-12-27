@@ -1,0 +1,126 @@
+"""Make the PDFs for the manual tests in docs/upload-tests.md.
+
+    python scripts/make_test_pdfs.py test-pdfs
+
+Everything in them is made up. Files 1 to 4 can be read. Files 5 to 11 must be refused, each for
+another reason.
+"""
+
+import argparse
+import io
+from pathlib import Path
+
+from PIL import Image
+from pypdf import PdfReader, PdfWriter
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen.canvas import Canvas
+
+NOTE = "MADE-UP PLAN FOR TESTING SOFTWARE. NOT A REAL PROJECT."
+
+CLEAR = [
+    ("Date prepared", "March 3, 2026"),
+    ("Lot size", "5,000 SF"),
+    ("Existing houses", "1"),
+    ("Total ADUs after construction", "1"),
+    ("DADU bedrooms", "2"),
+    ("DADU floor area", "800 SF"),
+    ("Total GFA on site", "2,400 SF"),
+    ("Lot coverage", "1,700 SF"),
+    ("DADU height", "18'-6\""),
+    ("Roof slope", "6:12"),
+    ("Front setback", "62 ft"),
+    ("Side setback, average", "6 ft"),
+    ("Side setback, narrowest", "5 ft"),
+    ("Rear setback", "7 ft"),
+    ("Rear lot line on an alley", "No"),
+    ("Separation between buildings", "11 ft"),
+]
+TWO_VALUES = [
+    ("Lot size", "4,800 SF"),
+    ("DADU height", "17 ft"),
+    ("Rear setback", "5 ft"),
+    ("Setback", "6 ft"),
+    ("DADU floor area", "760 to 820 SF"),
+    ("Front setback", "about 58 ft"),
+]
+# A person sees that 30 ft is the neighbor's cottage, and that the new one is 17 ft high. The reader
+# only knows the words "cottage height".
+WRONG = [
+    ("Lot size", "6,100 SF"),
+    ("Cottage height on the property next door", "30 ft"),
+    ("Top of the little house", "17 ft"),
+    ("DADU bedrooms", "1"),
+    ("Rear setback", "6 ft"),
+]
+OTHER_WORDS = [
+    ("How big is our plot?", "5,500 SF"),
+    ("Top of the little house", "16 ft"),
+    ("From the back fence", "8 ft"),
+    ("Places to sleep", "2"),
+]
+
+
+def pdf(rows=(), notes=(), pages=1) -> bytes:
+    file = io.BytesIO()
+    canvas = Canvas(file, pagesize=(612, 792), invariant=1)
+    for number in range(1, pages + 1):
+        canvas.setFont("Helvetica-Bold", 10)
+        canvas.drawString(60, 740, NOTE)
+        canvas.setFont("Helvetica", 11)
+        for row, (label, value) in enumerate(rows):
+            canvas.drawString(60, 700 - 26 * row, label)
+            canvas.drawString(340, 700 - 26 * row, value)
+        for row, note in enumerate(notes):
+            canvas.drawString(60, 240 - 20 * row, note)
+        canvas.drawString(60, 40, f"Page {number} of {pages}")
+        canvas.showPage()
+    canvas.save()
+    return file.getvalue()
+
+
+def scan() -> bytes:
+    """A page that is only a picture."""
+    file = io.BytesIO()
+    canvas = Canvas(file, pagesize=(612, 792), invariant=1)
+    canvas.drawImage(ImageReader(Image.new("L", (400, 500), 200)), 100, 150)
+    canvas.save()
+    return file.getvalue()
+
+
+def locked() -> bytes:
+    writer = PdfWriter(clone_from=PdfReader(io.BytesIO(pdf(CLEAR))))
+    writer.encrypt("test", algorithm="RC4-128")
+    file = io.BytesIO()
+    writer.write(file)
+    return file.getvalue()
+
+
+def files() -> dict[str, bytes]:
+    clear = pdf(CLEAR, ["No critical areas, shoreline or protected trees on this lot."])
+    return {
+        "1-clear.pdf": clear,
+        "2-two-values.pdf": pdf(TWO_VALUES, ["The rear setback is 7 ft."]),
+        "3-wrong-height.pdf": pdf(WRONG),
+        "4-other-words.pdf": pdf(OTHER_WORDS),
+        "5-scan.pdf": scan(),
+        "6-empty.pdf": b"",
+        "7-fake.pdf": b"This is a text file with the wrong name.\n" * 20,
+        "8-huge.pdf": clear + b"\n%" + b"0" * (30 * 1024 * 1024),
+        "9-password-is-test.pdf": locked(),
+        "10-damaged.pdf": clear[:400],
+        "11-eleven-pages.pdf": pdf(CLEAR, pages=11),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("folder", type=Path)
+    folder = parser.parse_args().folder
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, data in files().items():
+        (folder / name).write_bytes(data)
+        print(f"{name}: {len(data):,} bytes")
+
+
+if __name__ == "__main__":
+    main()

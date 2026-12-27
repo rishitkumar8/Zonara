@@ -301,6 +301,25 @@ button.link {
   --soft: var(--review-soft);
 }
 
+[data-review="check"],
+[data-review="unclear"],
+[data-review="unreadable"] {
+  --tone: var(--missing);
+  --soft: var(--missing-soft);
+}
+
+[data-review="missing"],
+[data-review="absent"] {
+  --tone: var(--muted);
+  --soft: var(--ground);
+}
+
+[data-review="changed"] {
+  --tone: var(--review);
+  --soft: var(--review-soft);
+}
+
+[data-review="found"],
 [data-status="pass"] {
   --tone: var(--pass);
   --soft: var(--pass-soft);
@@ -320,6 +339,128 @@ button.link {
 .button {
   display: inline-block;
   text-decoration: none;
+}
+
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-left: 5px solid var(--review);
+  border-radius: 6px;
+  background: var(--review-soft);
+}
+
+.reading {
+  font-weight: 600;
+}
+
+.closing-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+/* The review of a PDF. A line at the side and a word in the badge both show the state. */
+.review-group {
+  margin: 2rem 0;
+}
+
+.review-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-group > ul > li,
+.review-note {
+  margin-bottom: 0.75rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--tone, var(--line));
+  border-radius: 8px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+.review-group p {
+  margin: 0.25rem 0;
+}
+
+.review-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.review-head h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.review-value {
+  font: 700 1.5rem/1.2 var(--display);
+}
+
+.review-original {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--field-line);
+}
+
+.evidence li {
+  margin-top: 0.75rem;
+}
+
+.evidence img {
+  display: block;
+  width: 100%;
+  max-width: 34rem;
+  height: auto;
+  margin: 0.5rem 0;
+  border: 1px solid var(--line);
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.review-actions .link {
+  min-height: 2.75rem;
+}
+
+.review-editor {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.review-editor label {
+  font-weight: 600;
+}
+
+.review-input {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  max-width: 22rem;
+}
+
+.review-input select[aria-label="Unit"] {
+  width: 7rem;
 }
 
 /* The planner sits on a cutting mat, like a drawing on a desk. */

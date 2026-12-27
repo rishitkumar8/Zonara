@@ -1,0 +1,208 @@
+"""Read an uploaded plan: check the file, find the values, and cut out a picture of each place.
+
+The PDF stays in memory and is never written to a disk. Nothing here decides whether a plan meets a
+rule, and a person confirms every value before any rule is checked.
+"""
+
+import base64
+import io
+import time
+from ctypes import byref, c_int
+from enum import StrEnum
+
+import pypdfium2 as pdfium
+import pypdfium2.raw as raw
+from PIL import ImageDraw, ImageOps
+from pydantic import BaseModel
+
+from .pattern_reader import NAME, read_with_patterns
+from .pdf_text import MAX_CHARACTERS, read_text
+from .plan_schema import Box
+from .prediction import Prediction
+from .reading import MAX_BYTES, MAX_PAGES, UnreadablePdf, _pdfium_lock
+
+# On the 190 validation PDFs with text, the fixed patterns gave no false value and the trained model
+# gave 26. See docs/comparison.md. Change the reader here, and write down why.
+READER_NAME, read_segments = NAME, read_with_patterns
+
+MAX_PICTURES = 60  # a plan can repeat a value many times, and the reply has to stay small
+PICTURE_SECONDS = 4  # later places are shown as words only
+PICTURE_WIDTH = 900  # pixels
+
+
+class Problem(StrEnum):
+    EMPTY = "empty"
+    TOO_LARGE = "too_large"
+    NOT_A_PDF = "not_a_pdf"
+    DAMAGED = "damaged"
+    PASSWORD = "password"
+    TOO_MANY_PAGES = "too_many_pages"
+    TOO_MUCH_TEXT = "too_much_text"
+    NO_TEXT = "no_text"
+    TOO_SLOW = "too_slow"
+    FAILED = "failed"
+
+
+# The HTTP status, and what the user sees.
+EXPLAINED: dict[Problem, tuple[int, str]] = {
+    Problem.EMPTY: (422, "This file is empty. Choose another PDF."),
+    Problem.TOO_LARGE: (
+        413,
+        f"This file is larger than {MAX_BYTES // 1024**2} MB. Choose a smaller PDF.",
+    ),
+    Problem.NOT_A_PDF: (415, "This file is not a PDF. Save your plan as a PDF and try again."),
+    Problem.DAMAGED: (422, "This PDF is damaged and could not be opened. Export it again."),
+    Problem.PASSWORD: (422, "This PDF needs a password. Save a copy without one and try again."),
+    Problem.TOO_MANY_PAGES: (
+        422,
+        f"This PDF has too many pages. Zonara reads up to {MAX_PAGES}.",
+    ),
+    Problem.TOO_MUCH_TEXT: (
+        422,
+        "This PDF has too much text to read. Upload only the pages with the numbers.",
+    ),
+    Problem.NO_TEXT: (
+        422,
+        "This PDF has no text that Zonara can read. It may be a scan or a picture. You can type the"
+        " numbers instead.",
+    ),
+    Problem.TOO_SLOW: (504, "This PDF took too long to read. Try one with fewer pages."),
+    Problem.FAILED: (500, "Something went wrong while reading this PDF. Type the numbers instead."),
+}
+
+
+class Refused(Exception):
+    """The file cannot be read. The message is safe to show, and says nothing about the server."""
+
+    def __init__(self, problem: Problem):
+        self.problem = problem
+        self.status, self.message = EXPLAINED[problem]
+        super().__init__(self.message)
+
+
+class PlanReading(BaseModel):
+    prediction: Prediction
+    # For each field, one picture for each mention, in the same order. None means words only.
+    pictures: dict[str, list[str | None]]
+
+
+def read_upload(data: bytes) -> PlanReading:
+    check_file(data)
+    _check_inside(data)
+    try:
+        segments, pages = read_text(data)
+    except UnreadablePdf as error:  # everything else was checked above
+        raise Refused(Problem.NO_TEXT) from error
+    output = read_segments(segments)
+    prediction = Prediction(
+        reader=READER_NAME, pages=pages, fields=output.fields, special_cases=output.special_cases
+    )
+    return PlanReading(prediction=prediction, pictures=_pictures(data, prediction))
+
+
+def check_file(data: bytes) -> None:
+    """The checks that do not open the file. The name of a file proves nothing, so look inside."""
+    if not data:
+        raise Refused(Problem.EMPTY)
+    if len(data) > MAX_BYTES:
+        raise Refused(Problem.TOO_LARGE)
+    if b"%PDF-" not in data[:1024]:
+        raise Refused(Problem.NOT_A_PDF)
+
+
+def _check_inside(data: bytes) -> None:
+    with _pdfium_lock:
+        try:
+            pdf = pdfium.PdfDocument(data)
+        except pdfium.PdfiumError as error:
+            password = error.err_code == raw.FPDF_ERR_PASSWORD
+            raise Refused(Problem.PASSWORD if password else Problem.DAMAGED) from error
+        try:
+            if len(pdf) > MAX_PAGES:
+                raise Refused(Problem.TOO_MANY_PAGES)
+            characters = 0
+            for page in pdf:
+                characters += page.get_textpage().count_chars()
+                if characters > MAX_CHARACTERS:
+                    raise Refused(Problem.TOO_MUCH_TEXT)
+        except pdfium.PdfiumError as error:
+            raise Refused(Problem.DAMAGED) from error
+        finally:
+            pdf.close()
+    if not characters:
+        raise Refused(Problem.NO_TEXT)
+
+
+# Pictures of the page, so that the user can see where a value came from
+
+
+def _pictures(data: bytes, prediction: Prediction) -> dict[str, list[str | None]]:
+    stop = time.monotonic() + PICTURE_SECONDS
+    left = MAX_PICTURES
+    found: dict[str, list[str | None]] = {}
+    with _pdfium_lock:
+        pdf = pdfium.PdfDocument(data)
+        try:
+            for name, field in prediction.fields.items():
+                found[name] = []
+                for mention in field.reading.mentions if field.reading else []:
+                    picture = None
+                    if left and mention.boxes and time.monotonic() < stop:
+                        picture = _picture(pdf[mention.page - 1], mention.boxes[0])
+                        left -= 1
+                    found[name].append(picture)
+        finally:
+            pdf.close()
+    return found
+
+
+def _picture(page: pdfium.PdfPage, box: Box) -> str | None:
+    """The part of the page around a value, with a frame around the value itself."""
+    width, height = page.get_size()
+    left, top, right, bottom = _on_screen(page, box)
+    size = max(bottom - top, 1)
+    # Most labels stand to the left of their value.
+    view = (
+        max(left - 28 * size, 0),
+        max(top - 3 * size, 0),
+        min(right + 5 * size, width),
+        min(bottom + 3 * size, height),
+    )
+    if view[0] >= view[2] or view[1] >= view[3]:
+        return None  # the text is outside the visible page
+    scale = min(PICTURE_WIDTH / (view[2] - view[0]), 6)
+    try:
+        bitmap = page.render(
+            scale=scale, crop=(view[0], height - view[3], width - view[2], view[1]), grayscale=True
+        )
+    except (pdfium.PdfiumError, ValueError):
+        return None
+    image = bitmap.to_pil().convert("RGB")
+    frame = [
+        (left - view[0]) * scale - 5,
+        (top - view[1]) * scale - 3,
+        (right - view[0]) * scale + 5,
+        (bottom - view[1]) * scale + 3,
+    ]
+    ImageDraw.Draw(image).rectangle(frame, outline=(179, 40, 15), width=3)
+    # Cut off an empty margin, so that the words are larger on a phone.
+    ink = ImageOps.invert(image.convert("L")).point(lambda shade: 255 * (shade > 60)).getbbox()
+    if ink:
+        image = image.crop((max(ink[0] - 20, 0), 0, min(ink[2] + 20, image.width), image.height))
+    png = io.BytesIO()
+    image.quantize(32).save(png, "PNG")
+    return "data:image/png;base64," + base64.b64encode(png.getvalue()).decode()
+
+
+def _on_screen(page: pdfium.PdfPage, box: Box) -> tuple[float, float, float, float]:
+    """Text boxes count from the bottom left of the unturned sheet. Pictures count from the top left
+    of the page as people see it."""
+    fine = 100  # the library only returns whole numbers
+    width, height = (round(side * fine) for side in page.get_size())
+    corners = []
+    for x, y in ((box[0], box[1]), (box[2], box[3])):
+        across, down = c_int(), c_int()
+        raw.FPDF_PageToDevice(page, 0, 0, width, height, 0, x, y, byref(across), byref(down))
+        corners.append((across.value / fine, down.value / fine))
+    (x1, y1), (x2, y2) = corners
+    return min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)

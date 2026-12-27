@@ -92,10 +92,10 @@ export default function Home() {
             </dd>
           </div>
           <div>
-            <dt>Next: reading PDF plans</dt>
+            <dt>Reads your plan PDF</dt>
             <dd>
-              AI will read the numbers from a plan, and you will confirm them before anything is
-              checked. This is not available yet.
+              Zonara finds numbers in a PDF and shows where each one came from. It misses many, so
+              you check and correct them before anything is compared with the rules.
             </dd>
           </div>
         </dl>
@@ -103,10 +103,18 @@ export default function Home() {
 
       <section className="closing">
         <h2>Already have finished plans?</h2>
-        <p>Type the numbers from your plans and get a report you can print.</p>
-        <Link href="/numbers" className="button primary">
-          Check my numbers
-        </Link>
+        <p>
+          Let Zonara find the numbers in your PDF, or type them yourself. Then get a report you can
+          print.
+        </p>
+        <div className="closing-links">
+          <Link href="/plans" className="button primary">
+            Read my PDF
+          </Link>
+          <Link href="/numbers" className="button">
+            Type my numbers
+          </Link>
+        </div>
       </section>
     </main>
   );
