@@ -1,0 +1,762 @@
+{
+ "patterns": {
+  "reader": "fixed patterns 1",
+  "reader_sha256": "5736e3a6a2661d8bfc9e3c04a70cdf2307c588bd1dbc0792b7a3d72259e8f370",
+  "answers_sha256": "51aca8b292802b81f66699486418b3304eb12da75e3d12f8cb9eafd6baa4c236",
+  "documents": 200,
+  "failed_pdfs": 10,
+  "all": {
+   "right_result": {
+    "count": 3035,
+    "of": 3200,
+    "share": 0.9484
+   },
+   "exact_match": {
+    "count": 2674,
+    "of": 2806,
+    "share": 0.953
+   },
+   "same_value": {
+    "count": 2674,
+    "of": 2806,
+    "share": 0.953
+   },
+   "precision": {
+    "count": 2674,
+    "of": 2674,
+    "share": 1.0
+   },
+   "recall": {
+    "count": 2674,
+    "of": 2806,
+    "share": 0.953
+   },
+   "f1": 0.9759,
+   "missing_field_detection": {
+    "count": 319,
+    "of": 345,
+    "share": 0.9246
+   },
+   "false_values": {
+    "count": 0,
+    "of": 345,
+    "share": 0.0
+   },
+   "unclear_fields_flagged": {
+    "count": 42,
+    "of": 49,
+    "share": 0.8571
+   },
+   "said_ambiguous": 33,
+   "results": {
+    "correct value": 2674,
+    "missed": 132,
+    "correctly not found": 319,
+    "false alarm": 26,
+    "correctly unclear": 42,
+    "unclear not noticed": 7
+   }
+  },
+  "readable": {
+   "right_result": {
+    "count": 3034,
+    "of": 3040,
+    "share": 0.998
+   },
+   "exact_match": {
+    "count": 2674,
+    "of": 2676,
+    "share": 0.9993
+   },
+   "same_value": {
+    "count": 2674,
+    "of": 2676,
+    "share": 0.9993
+   },
+   "precision": {
+    "count": 2674,
+    "of": 2674,
+    "share": 1.0
+   },
+   "recall": {
+    "count": 2674,
+    "of": 2676,
+    "share": 0.9993
+   },
+   "f1": 0.9996,
+   "missing_field_detection": {
+    "count": 319,
+    "of": 320,
+    "share": 0.9969
+   },
+   "false_values": {
+    "count": 0,
+    "of": 320,
+    "share": 0.0
+   },
+   "unclear_fields_flagged": {
+    "count": 41,
+    "of": 44,
+    "share": 0.9318
+   },
+   "said_ambiguous": 33,
+   "results": {
+    "correct value": 2674,
+    "missed": 2,
+    "correctly not found": 319,
+    "false alarm": 1,
+    "correctly unclear": 41,
+    "unclear not noticed": 3
+   }
+  },
+  "by_field": {
+   "application_date": {
+    "count": 164,
+    "of": 173,
+    "share": 0.948
+   },
+   "lot_sqft": {
+    "count": 167,
+    "of": 176,
+    "share": 0.9489
+   },
+   "main_homes": {
+    "count": 171,
+    "of": 179,
+    "share": 0.9553
+   },
+   "adus": {
+    "count": 162,
+    "of": 172,
+    "share": 0.9419
+   },
+   "bedrooms": {
+    "count": 159,
+    "of": 168,
+    "share": 0.9464
+   },
+   "cottage_sqft": {
+    "count": 170,
+    "of": 179,
+    "share": 0.9497
+   },
+   "total_floor_sqft": {
+    "count": 167,
+    "of": 174,
+    "share": 0.9598
+   },
+   "covered_sqft": {
+    "count": 172,
+    "of": 179,
+    "share": 0.9609
+   },
+   "height_ft": {
+    "count": 169,
+    "of": 178,
+    "share": 0.9494
+   },
+   "roof_rise_per_12": {
+    "count": 169,
+    "of": 177,
+    "share": 0.9548
+   },
+   "front_setback_ft": {
+    "count": 171,
+    "of": 176,
+    "share": 0.9716
+   },
+   "side_setback_average_ft": {
+    "count": 155,
+    "of": 162,
+    "share": 0.9568
+   },
+   "side_setback_narrowest_ft": {
+    "count": 174,
+    "of": 182,
+    "share": 0.956
+   },
+   "rear_setback_ft": {
+    "count": 166,
+    "of": 176,
+    "share": 0.9432
+   },
+   "rear_on_alley": {
+    "count": 168,
+    "of": 178,
+    "share": 0.9438
+   },
+   "building_gap_ft": {
+    "count": 170,
+    "of": 177,
+    "share": 0.9605
+   }
+  },
+  "mistakes": 165,
+  "causes": {
+   "scan without text": {
+    "false alarm": 25,
+    "missed": 130,
+    "unclear not noticed": 4
+   },
+   "the page itself is unclear": {
+    "unclear not noticed": 3
+   },
+   "label variation: a word that the training pages never had": {
+    "missed": 2
+   },
+   "a label with no value beside it": {
+    "false alarm": 1
+   }
+  },
+  "examples": {
+   "scan without text": {
+    "document": "VA-0001",
+    "field": "cottage_sqft",
+    "result": "false alarm",
+    "truth": "not in the document",
+    "said": "unsupported: This PDF has no text inside. It may be a scan."
+   },
+   "the page itself is unclear": {
+    "document": "VA-0068",
+    "field": "bedrooms",
+    "result": "unclear not noticed",
+    "truth": "there, but unreadable",
+    "said": "not found: not in the document"
+   },
+   "label variation: a word that the training pages never had": {
+    "document": "VA-0167",
+    "field": "bedrooms",
+    "result": "missed",
+    "truth": "2 from “2”",
+    "said": "not found: not in the document"
+   },
+   "a label with no value beside it": {
+    "document": "VA-0034",
+    "field": "rear_setback_ft",
+    "result": "false alarm",
+    "truth": "not in the document",
+    "said": "unsupported: The label is there, but no value could be read beside it: Back boundary meets an alley ...................................................................................................."
+   }
+  },
+  "values": {
+   "misspelled label": {
+    "right field": 10
+   },
+   "label variation: a word that the training pages never had": {
+    "left out": 2,
+    "right field": 2472
+   },
+   "label variation: known words in a new phrase": {
+    "right field": 318
+   }
+  },
+  "phrases": [
+   {
+    "words": "land area accessory dwellings total",
+    "field": "adus",
+    "said": [
+     "left out"
+    ],
+    "new_words": [
+     "land",
+     "dwellings"
+    ],
+    "times": 1
+   },
+   {
+    "words": "slepeing rooms backyard home",
+    "field": "bedrooms",
+    "said": [
+     "left out"
+    ],
+    "new_words": [
+     "slepeing",
+     "rooms",
+     "home"
+    ],
+    "times": 1
+   }
+  ]
+ },
+ "trained": {
+  "reader": "trained model 1",
+  "reader_sha256": "60029a68cc7f4131b231e4df0dd520022618a83daf49229bf2cd4069f2324d84",
+  "answers_sha256": "51aca8b292802b81f66699486418b3304eb12da75e3d12f8cb9eafd6baa4c236",
+  "documents": 200,
+  "failed_pdfs": 10,
+  "all": {
+   "right_result": {
+    "count": 1733,
+    "of": 3200,
+    "share": 0.5416
+   },
+   "exact_match": {
+    "count": 1458,
+    "of": 2806,
+    "share": 0.5196
+   },
+   "same_value": {
+    "count": 1458,
+    "of": 2806,
+    "share": 0.5196
+   },
+   "precision": {
+    "count": 1458,
+    "of": 1478,
+    "share": 0.9865
+   },
+   "recall": {
+    "count": 1458,
+    "of": 2806,
+    "share": 0.5196
+   },
+   "f1": 0.6807,
+   "missing_field_detection": {
+    "count": 252,
+    "of": 345,
+    "share": 0.7304
+   },
+   "false_values": {
+    "count": 16,
+    "of": 345,
+    "share": 0.0464
+   },
+   "unclear_fields_flagged": {
+    "count": 23,
+    "of": 49,
+    "share": 0.4694
+   },
+   "said_ambiguous": 642,
+   "results": {
+    "correct value": 1458,
+    "missed": 781,
+    "called ambiguous": 567,
+    "correctly not found": 252,
+    "false value": 16,
+    "false alarm": 77,
+    "correctly unclear": 23,
+    "chose anyway": 4,
+    "unclear not noticed": 22
+   }
+  },
+  "readable": {
+   "right_result": {
+    "count": 1732,
+    "of": 3040,
+    "share": 0.5697
+   },
+   "exact_match": {
+    "count": 1458,
+    "of": 2676,
+    "share": 0.5448
+   },
+   "same_value": {
+    "count": 1458,
+    "of": 2676,
+    "share": 0.5448
+   },
+   "precision": {
+    "count": 1458,
+    "of": 1478,
+    "share": 0.9865
+   },
+   "recall": {
+    "count": 1458,
+    "of": 2676,
+    "share": 0.5448
+   },
+   "f1": 0.702,
+   "missing_field_detection": {
+    "count": 252,
+    "of": 320,
+    "share": 0.7875
+   },
+   "false_values": {
+    "count": 16,
+    "of": 320,
+    "share": 0.05
+   },
+   "unclear_fields_flagged": {
+    "count": 22,
+    "of": 44,
+    "share": 0.5
+   },
+   "said_ambiguous": 642,
+   "results": {
+    "correct value": 1458,
+    "missed": 651,
+    "called ambiguous": 567,
+    "correctly not found": 252,
+    "false value": 16,
+    "false alarm": 52,
+    "correctly unclear": 22,
+    "chose anyway": 4,
+    "unclear not noticed": 18
+   }
+  },
+  "by_field": {
+   "application_date": {
+    "count": 164,
+    "of": 173,
+    "share": 0.948
+   },
+   "lot_sqft": {
+    "count": 35,
+    "of": 176,
+    "share": 0.1989
+   },
+   "main_homes": {
+    "count": 129,
+    "of": 179,
+    "share": 0.7207
+   },
+   "adus": {
+    "count": 81,
+    "of": 172,
+    "share": 0.4709
+   },
+   "bedrooms": {
+    "count": 0,
+    "of": 168,
+    "share": 0.0
+   },
+   "cottage_sqft": {
+    "count": 169,
+    "of": 179,
+    "share": 0.9441
+   },
+   "total_floor_sqft": {
+    "count": 0,
+    "of": 174,
+    "share": 0.0
+   },
+   "covered_sqft": {
+    "count": 9,
+    "of": 179,
+    "share": 0.0503
+   },
+   "height_ft": {
+    "count": 0,
+    "of": 178,
+    "share": 0.0
+   },
+   "roof_rise_per_12": {
+    "count": 169,
+    "of": 177,
+    "share": 0.9548
+   },
+   "front_setback_ft": {
+    "count": 134,
+    "of": 176,
+    "share": 0.7614
+   },
+   "side_setback_average_ft": {
+    "count": 120,
+    "of": 162,
+    "share": 0.7407
+   },
+   "side_setback_narrowest_ft": {
+    "count": 0,
+    "of": 182,
+    "share": 0.0
+   },
+   "rear_setback_ft": {
+    "count": 166,
+    "of": 176,
+    "share": 0.9432
+   },
+   "rear_on_alley": {
+    "count": 168,
+    "of": 178,
+    "share": 0.9438
+   },
+   "building_gap_ft": {
+    "count": 114,
+    "of": 177,
+    "share": 0.6441
+   }
+  },
+  "mistakes": 1467,
+  "causes": {
+   "scan without text": {
+    "false alarm": 25,
+    "missed": 130,
+    "unclear not noticed": 4
+   },
+   "the page itself is unclear": {
+    "chose anyway": 4,
+    "unclear not noticed": 18
+   },
+   "misspelled label": {
+    "called ambiguous": 4,
+    "missed": 2
+   },
+   "label variation: a word that the training pages never had": {
+    "called ambiguous": 359,
+    "missed": 611
+   },
+   "label variation: known words in a new phrase": {
+    "missed": 38
+   },
+   "value of another field put here": {
+    "called ambiguous": 204,
+    "false alarm": 52,
+    "false value": 16
+   }
+  },
+  "examples": {
+   "scan without text": {
+    "document": "VA-0001",
+    "field": "cottage_sqft",
+    "result": "false alarm",
+    "truth": "not in the document",
+    "said": "unsupported: This PDF has no text inside. It may be a scan."
+   },
+   "the page itself is unclear": {
+    "document": "VA-0014",
+    "field": "lot_sqft",
+    "result": "chose anyway",
+    "truth": "conflicting: “2,752 ft²” and “2760 sf”",
+    "said": "found: 2752.0 from “2,752 ft²”"
+   },
+   "misspelled label": {
+    "document": "VA-0033",
+    "field": "total_floor_sqft",
+    "result": "called ambiguous",
+    "truth": "2668.0 from “2668 sf”",
+    "said": "ambiguous: ambiguous: “2668 sf”"
+   },
+   "label variation: a word that the training pages never had": {
+    "document": "VA-0002",
+    "field": "side_setback_narrowest_ft",
+    "result": "called ambiguous",
+    "truth": "3.0 from “3'-0\"”",
+    "said": "ambiguous: ambiguous: “3'-0\"”"
+   },
+   "label variation: known words in a new phrase": {
+    "document": "VA-0004",
+    "field": "total_floor_sqft",
+    "result": "missed",
+    "truth": "1430.0 from “1,430 square feet”",
+    "said": "not found: not in the document"
+   },
+   "value of another field put here": {
+    "document": "VA-0015",
+    "field": "main_homes",
+    "result": "false value",
+    "truth": "not in the document",
+    "said": "found: 2 from “2”"
+   }
+  },
+  "values": {
+   "misspelled label": {
+    "left out": 1,
+    "right field": 4,
+    "unsure": 4,
+    "wrong field": 1
+   },
+   "label variation: a word that the training pages never had": {
+    "left out": 221,
+    "right field": 1454,
+    "unsure": 485,
+    "wrong field": 314
+   },
+   "label variation: known words in a new phrase": {
+    "right field": 280,
+    "wrong field": 38
+   }
+  },
+  "phrases": [
+   {
+    "words": "sleeping rooms backyard home",
+    "field": "bedrooms",
+    "said": [
+     "left out"
+    ],
+    "new_words": [
+     "sleeping",
+     "rooms",
+     "home"
+    ],
+    "times": 122
+   },
+   {
+    "words": "land own covers",
+    "field": "lot_sqft",
+    "said": [
+     "covered_sqft"
+    ],
+    "new_words": [
+     "land",
+     "own"
+    ],
+    "times": 95
+   },
+   {
+    "words": "top backyard home above ground",
+    "field": "height_ft",
+    "said": [
+     "unsure:",
+     "front_setback_ft",
+     "rear_setback_ft"
+    ],
+    "new_words": [
+     "home",
+     "above",
+     "ground"
+    ],
+    "times": 90
+   },
+   {
+    "words": "closest corner comes within side boundary",
+    "field": "side_setback_narrowest_ft",
+    "said": [
+     "unsure:",
+     "side_setback_average_ft",
+     "side_setback_narrowest_ft"
+    ],
+    "new_words": [
+     "closest",
+     "corner",
+     "within",
+     "boundary"
+    ],
+    "times": 89
+   },
+   {
+    "words": "counting one accessory dwellings number",
+    "field": "adus",
+    "said": [
+     "main_homes"
+    ],
+    "new_words": [
+     "counting",
+     "dwellings"
+    ],
+    "times": 88
+   },
+   {
+    "words": "taking every building every floor reach",
+    "field": "total_floor_sqft",
+    "said": [
+     "covered_sqft"
+    ],
+    "new_words": [
+     "taking"
+    ],
+    "times": 82
+   },
+   {
+    "words": "main residence to backyard home",
+    "field": "building_gap_ft",
+    "said": [
+     "left out"
+    ],
+    "new_words": [
+     "home"
+    ],
+    "times": 58
+   },
+   {
+    "words": "all floors all buildings",
+    "field": "total_floor_sqft",
+    "said": [
+     "covered_sqft"
+    ],
+    "new_words": [
+     "floors"
+    ],
+    "times": 49
+   },
+   {
+    "words": "land area",
+    "field": "lot_sqft",
+    "said": [
+     "unsure:",
+     "lot_sqft",
+     "cottage_sqft"
+    ],
+    "new_words": [
+     "land"
+    ],
+    "times": 48
+   },
+   {
+    "words": "side boundary closest point",
+    "field": "side_setback_narrowest_ft",
+    "said": [
+     "unsure:",
+     "side_setback_average_ft",
+     "side_setback_narrowest_ft"
+    ],
+    "new_words": [
+     "boundary",
+     "closest"
+    ],
+    "times": 45
+   },
+   {
+    "words": "side boundary nearest",
+    "field": "side_setback_narrowest_ft",
+    "said": [
+     "unsure:",
+     "side_setback_average_ft",
+     "side_setback_narrowest_ft"
+    ],
+    "new_words": [
+     "boundary",
+     "nearest"
+    ],
+    "times": 45
+   },
+   {
+    "words": "backyard home bedrooms",
+    "field": "bedrooms",
+    "said": [
+     "unsure:",
+     "bedrooms"
+    ],
+    "new_words": [
+     "home"
+    ],
+    "times": 44
+   },
+   {
+    "words": "backyard home top roof",
+    "field": "height_ft",
+    "said": [
+     "unsure:",
+     "rear_setback_ft"
+    ],
+    "new_words": [
+     "home"
+    ],
+    "times": 44
+   },
+   {
+    "words": "height backyard home",
+    "field": "height_ft",
+    "said": [
+     "unsure:",
+     "height_ft"
+    ],
+    "new_words": [
+     "home"
+    ],
+    "times": 41
+   },
+   {
+    "words": "clear front boundary",
+    "field": "front_setback_ft",
+    "said": [
+     "left out"
+    ],
+    "new_words": [
+     "clear",
+     "boundary"
+    ],
+    "times": 40
+   }
+  ]
+ }
+}

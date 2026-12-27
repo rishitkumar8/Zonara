@@ -8,10 +8,12 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 from pydantic import ValidationError
 
 from dataset import make
-from training import examples, train
+from dataset.wording import VALIDATION
+from training import city_wording, examples, train
 from training.examples import BrokenLabel, Example, load_plans, make_examples
 from training.fit import Recipe, fit
 from zonara.candidates import find_candidates
@@ -155,6 +157,69 @@ def test_a_value_can_only_be_a_field_of_its_own_kind():
     for kind in Kind:
         for name in model.scores(clue("Rear yard, lot size and date", kind)):
             assert name == NOT_AN_ANSWER or FIELDS[name].kind == kind
+
+
+# The city's own words
+
+
+def test_every_city_phrase_has_a_source_and_fields_of_one_kind():
+    for phrase in city_wording.PHRASES:
+        assert phrase.source in city_wording.SOURCES
+        assert len({FIELDS[name].kind for name in phrase.fields}) == 1
+        assert words(phrase.text) and not any(letter.isdigit() for letter in phrase.text)
+    assert {name for phrase in city_wording.PHRASES for name in phrase.fields} == set(FIELDS)
+    assert all(".seattle.gov/" in url or "//seattle.gov/" in url
+               for url in city_wording.SOURCES.values())  # fmt: skip
+
+
+def test_no_city_phrase_is_a_phrase_from_the_validation_pages():
+    """Otherwise a better validation score would only show that the model saw the answers."""
+    pages = VALIDATION
+    known = {
+        words(text.replace("{}", " "))
+        for group in (pages.labels, pages.sentences)
+        for texts in group.values()
+        for text in texts
+    }
+    assert not known & {words(phrase.text) for phrase in city_wording.PHRASES}
+
+
+@pytest.mark.parametrize("phrase", city_wording.PHRASES, ids=lambda phrase: phrase.text)
+def test_the_saved_model_knows_the_words_of_the_city(phrase):
+    """Trained model 1 left out "sleeping rooms", and called principal homes unclear."""
+    model = load_model()
+    found = decide(model.scores(clue(phrase.text, FIELDS[phrase.fields[0]].kind)), model.limits)
+    assert set(found) == set(phrase.fields)
+
+
+@pytest.mark.parametrize(
+    ("before", "kind", "field"),
+    [
+        ("Sleeping rooms in the backyard home:", Kind.COUNT, "bedrooms"),
+        ("Counting this one, accessory dwellings will number", Kind.COUNT, "adus"),
+    ],
+)
+def test_two_phrases_that_the_first_model_got_wrong(before, kind, field):
+    """The commonest mistake on day 4 was a word that the training pages never had."""
+    model = load_model()
+    found = decide(model.scores(clue(before=before, sentence=before, kind=kind)), model.limits)
+    assert found == [field]
+
+
+def test_real_plans_stay_out_of_git_and_out_of_the_code():
+    """docs/real-plans.md keeps them in private/, which nothing may read or train on."""
+    ignored = subprocess.run(["git", "check-ignore", "-q", "private/real-plans/x.pdf"], cwd=ROOT)
+    assert ignored.returncode == 0
+    for folder in ("training", "dataset", "evaluation", "zonara"):
+        for path in (ROOT / folder).glob("*.py"):
+            assert "real-plans" not in path.read_text(encoding="utf-8"), path
+
+
+def test_the_record_for_a_real_plan_has_every_field_and_no_answers():
+    text = (ROOT / "docs" / "real-plan-record.yaml").read_text(encoding="utf-8")
+    record = yaml.safe_load(text)
+    assert set(record["fields"]) == set(FIELDS)
+    assert all(value is None for field in record["fields"].values() for value in field.values())
 
 
 # Deciding

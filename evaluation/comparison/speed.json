@@ -1,0 +1,16 @@
+{
+ "computer": "Linux x86_64, Python 3.13.18",
+ "pdfs": 200,
+ "load_model_ms": 10.4,
+ "model_file_kb": 697,
+ "patterns": {
+  "median_ms": 12.9,
+  "slowest_ms": 27.5,
+  "peak_memory_mb": 0.4
+ },
+ "trained": {
+  "median_ms": 14.9,
+  "slowest_ms": 30.3,
+  "peak_memory_mb": 0.5
+ }
+}

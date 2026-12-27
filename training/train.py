@@ -1,9 +1,11 @@
 """Train the plan reader and save it as zonara/plan_model.json.
 
     python -m training.train            # choose the settings on validation, then save the model
-    python -m training.train --check    # train again with the saved settings, and compare
+    python -m training.train --keep     # train with the saved settings, and save the model
+    python -m training.train --check    # train with the saved settings, and compare
 
-It learns only from the training part. The validation part only chooses between settings.
+It learns only from the training part and the city's own words in training/city_wording.py. The
+validation part only chooses between settings.
 """
 
 import argparse
@@ -30,10 +32,11 @@ from zonara.trained_reader import (
     read_with_model,
 )
 
+from . import city_wording
 from .examples import Example, Plan, load_plans
 from .fit import Recipe, Weights, fit
 
-NAME = "trained model 1"
+NAME = "trained model 2"  # 1 did not have the city's words
 LOG = ROOT / "evaluation" / "trained" / "choices.json"
 
 STRENGTHS = (3e-4, 1e-4, 3e-5)
@@ -110,6 +113,8 @@ def describe(recipe: Recipe, plans: list[Plan], left_out: dict) -> dict:
         "examples": sum(len(plan.examples) for plan in plans),
         "different_examples": len({(e.clue, e.fields) for plan in plans for e in plan.examples}),
         "examples_by_field": counts,
+        "city_phrases": len(city_wording.PHRASES),
+        "city_phrases_sha256": sha256(repr(city_wording.PHRASES).encode()),
         "strength": recipe.strength,
         "drop": recipe.drop,
         "copies": recipe.copies,
@@ -140,6 +145,7 @@ def largest_difference(one: Model, other: Model) -> float:
 def main(arguments: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="compare with the saved model")
+    parser.add_argument("--keep", action="store_true", help="do not choose the settings again")
     options = parser.parse_args(arguments)
 
     plans, left_out = load_plans("train")
@@ -148,18 +154,28 @@ def main(arguments: list[str] | None = None) -> int:
         f"{len(plans)} training applications, {len(examples)} examples, left out: {dict(left_out)}"
     )
 
-    if options.check:
+    examples += city_wording.examples(examples)
+    print(f"{len(city_wording.PHRASES)} phrases from city documents")
+
+    if options.check or options.keep:
         saved = load_model()
         chosen = {key: saved.training[key] for key in ("strength", "drop", "copies", "seed")}
         recipe = Recipe(saved.settings, **chosen)
+    if options.check:
         again = build(fit(examples, recipe), recipe, saved.limits)
         difference = largest_difference(saved, again)
-        same_data = (
-            saved.training["answers_sha256"] == describe(recipe, plans, {})["answers_sha256"]
+        now = describe(recipe, plans, left_out)
+        same_data = all(
+            saved.training.get(key) == now[key] for key in ("answers_sha256", "city_phrases_sha256")
         )
         print(f"Largest difference between two weights: {difference:.4f}")
         print("The same model." if same_data and difference <= SAME else "This is another model.")
         return 0 if same_data and difference <= SAME else 1
+
+    if options.keep:
+        save(build(fit(examples, recipe), recipe, saved.limits, describe(recipe, plans, left_out)))
+        print(f"Saved in {MODEL_FILE.name} with the same settings")
+        return 0
 
     validation, _ = load_plans("validation")
     recipe, limits, trials = choose(examples, validation)

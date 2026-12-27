@@ -31,6 +31,7 @@ from zonara.trained_reader import (
     words,
 )
 
+from . import city_wording
 from .examples import Example, Plan, load_plans
 from .fit import Recipe, fit
 from .train import answers_of, build, grade
@@ -105,6 +106,8 @@ def _hold_out(job: tuple[int, list[Example]]) -> dict[str, Counter]:
     trained = build(fit(rest, recipe), recipe, model.limits)
     results: dict[str, Counter] = {name: Counter() for name in FIELDS}
     for example in held:
+        if example.document in city_wording.SOURCES:
+            continue  # it is hidden too, but the question is about our own pages
         if example.clue.kind == NO_VALUE or len(example.fields) > 1:
             continue
         name = example.fields[0]
@@ -218,6 +221,7 @@ def main() -> int:
     plans, _ = load_plans("train")
     validation, _ = load_plans("validation")
     examples = [example for plan in plans for example in plan.examples]
+    examples += city_wording.examples(examples)
     quarter = [plans[i::4] for i in range(4)]
     with ProcessPoolExecutor(max_workers=4) as pool:
         jobs = [(name, examples, validation) for name in variants(recipe_of(model))]

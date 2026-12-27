@@ -1,0 +1,103 @@
+# A record of one real plan. Copy this file to private/real-plans/, which git ignores, and fill in
+# the copy. Never fill in this one: it is public. docs/real-plans.md explains how.
+
+plan:
+  document_id: # the number the city gives, such as "Submission 000"
+  source_url: # the page or file on seattle.gov
+  retrieved_on: # the day you opened it, such as 2026-12-28
+  published_on: # the date on the plan, if it has one
+  pages:
+  copyright_notice: # yes or no, and the page. Do not copy the notice
+  size_variant: # if the plan shows several sizes, which one this record is for
+file:
+  saved_as: # such as private/real-plans/plan-a.pdf. Empty if you only looked at it online
+  text_can_be_selected: # yes or no. "No" means a scan or a picture, which our readers cannot read
+checked:
+  by_me_on: # the day you compared every value below with the page
+
+# Never write down a name, phone number, email address, signature, home address or parcel number.
+# Leave a field empty if the plan does not say it. Never measure a value from the drawing.
+fields:
+  application_date: # Date the application was submitted (date)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  lot_sqft: # Area of the lot (sq ft)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  main_homes: # Main homes on the lot (number)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  adus: # ADUs on the lot, with the new cottage (number)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  bedrooms: # Bedrooms in the cottage (number)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  cottage_sqft: # Gross floor area of the cottage (sq ft)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  total_floor_sqft: # Floor area of all buildings together (sq ft)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  covered_sqft: # Lot area covered by all buildings (sq ft)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  height_ft: # Height of the cottage (ft)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  roof_rise_per_12: # Roof rise for every 12 of run (rise in 12)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  front_setback_ft: # Cottage to the front lot line (ft)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  side_setback_average_ft: # Cottage to the side lot line, average (ft)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  side_setback_narrowest_ft: # Cottage to the side lot line, narrowest (ft)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  rear_setback_ft: # Cottage to the rear lot line (ft)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  rear_on_alley: # Is the rear lot line on an alley (yes or no)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+  building_gap_ft: # Gap between the house and the cottage (ft)
+    value:
+    as_written: # the exact words on the page
+    page:
+    sure: # yes or no
+
+# Anything unusual, such as two different values for one field. No personal details here either.
+notes:

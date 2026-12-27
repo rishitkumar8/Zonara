@@ -49,6 +49,11 @@ jobs:
           python -m evaluation.score --reader trained --split validation
           git diff --exit-code evaluation/trained/validation
 
+      - name: Compare the two readers, and compare that with the saved result
+        run: |
+          python -m evaluation.compare
+          git diff --exit-code evaluation/comparison
+
       - name: Web tests and build
         working-directory: web
         run: |

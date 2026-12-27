@@ -1,4 +1,6 @@
 data/
+# Real plans and notes about them stay on your own computer: docs/real-plans.md
+private/
 __pycache__/
 .pytest_cache/
 .venv/

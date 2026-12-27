@@ -1,10 +1,10 @@
-# Model card: trained model 1
+# Model card: trained model 2
 
 A small model that says which value in a plan PDF belongs to which field, such as "15 ft" to the rear
 setback. We trained it ourselves on made-up applications. It calls no outside AI service.
 
 **It is not ready for homeowners, and it is not connected to the website.** On wording it has never
-seen, it finds about half of the values. It is weaker than the fixed patterns on validation.
+seen, it finds about two thirds of the values. It is weaker than the fixed patterns on validation.
 
 ## What it is for
 
@@ -38,8 +38,7 @@ the exact words, page, place and surrounding line. There is one new optional par
 - Otherwise the value is left out.
 
 **The score is not a chance of being right.** It is the weakest score among the mentions used. On
-validation, values that scored 0.6 to 0.7 were right as often as those above 0.9, and one repeated
-mistake scores 0.78.
+validation, values that scored 0.7 to 0.8 were right less often (94.4%) than those at 0.6 to 0.7 (99.2%).
 
 Special cases, such as a shoreline lot, are sentences and not values. They still use the day 2
 patterns.
@@ -50,7 +49,7 @@ Multinomial logistic regression: each word has a weight for each field, and the 
 Features are single words, pairs of words, the nearest word on each side, four-letter parts of words,
 and the column title. It was chosen because:
 
-- there are 64,557 examples, but only about 1,900 different ones, which is too few for a large model;
+- there are 64,557 examples from the made-up pages, but only about 1,900 different ones, which is too few for a large model;
 - it trains on an ordinary computer in about a minute, for free;
 - anyone can look up which words led to an answer;
 - the saved model is a text file of 0.7 MB. It runs in plain Python and cannot contain code.
@@ -61,11 +60,12 @@ and the column title. It was chosen because:
 | --- | --- |
 | Data | `data/plans/train`: 2,000 made-up applications in 5 layouts |
 | Used | 1,910. The other 90 are scans without text |
+| Extra words | 32 phrases from five City of Seattle documents, in `training/city_wording.py`. New in model 2 |
 | Settings chosen on | `data/plans/validation`: 190 readable applications in 2 other layouts |
 | Not used | The 20 practice applications and the final test |
 | Learning | 300 steps of Adam over all examples, seed 2027 |
 | Tried | 12 combinations of strength and hidden words, with 8 limits each. See `evaluation/trained/choices.json` |
-| Chosen | strength 0.0003, 80% of words hidden while learning, limits 0.5 and 0.2 |
+| Chosen for model 1 and kept | strength 0.0003, 80% of words hidden while learning, limits 0.5 and 0.2 |
 
 The choice was the most right results minus false values. Early stopping is not needed, because the
 error of this kind of model has a single lowest point.
@@ -83,6 +83,7 @@ only 3 to 5 labels and 2 or 3 sentences in the training part. Only 109 examples 
     pip install -r requirements.txt
     python -m dataset.make                  # once, to make the PDFs
     python -m training.train --check        # train with the saved settings, and compare
+    python -m training.train --keep         # train with the saved settings, and save the model
     python -m training.train                # choose the settings again, and save the model
     python -m training.diagnose             # look for shortcuts
     python -m evaluation.score --reader trained --split validation
@@ -101,32 +102,33 @@ This loads the saved model once. It never trains.
 
 One field of one application is one result. These are the 190 validation applications with text.
 
-| | Trained model 1 | Fixed patterns, final |
-| --- | --- | --- |
-| Right result | 57.0% (1,732 of 3,040) | 99.8% (3,034 of 3,040) |
-| Values found | 54.5% (1,458 of 2,676) | 99.9% (2,674 of 2,676) |
-| Given values that are right | 98.6% (1,458 of 1,478) | 100% (2,674 of 2,674) |
-| Missing fields recognised | 78.8% (252 of 320) | 99.7% (319 of 320) |
-| Said ambiguous | 642 | 33 |
+| | Trained model 2 | Trained model 1 | Fixed patterns, final |
+| --- | --- | --- | --- |
+| Right result | 64.8% (1,971 of 3,040) | 57.0% (1,732 of 3,040) | 99.8% (3,034 of 3,040) |
+| Values found | 63.3% (1,693 of 2,676) | 54.5% (1,458 of 2,676) | 99.9% (2,674 of 2,676) |
+| Given values that are right | 98.5% (1,693 of 1,719) | 98.6% (1,458 of 1,478) | 100% (2,674 of 2,674) |
+| Missing fields recognised | 79.4% (254 of 320) | 78.8% (252 of 320) | 99.7% (319 of 320) |
+| Said ambiguous | 626 | 642 | 33 |
 
-The full reports are in `evaluation/trained/validation/` and `evaluation/baseline/validation/`.
+The full reports are in `evaluation/trained/validation/`, `evaluation/trained/model-1/` and
+`evaluation/baseline/validation/`. [comparison.md](comparison.md) explains what changed and why.
 
 **This comparison is not fair to the model.** The patterns were rewritten on day 2 after reading these
 same validation pages, so 99.8% shows wording they were fixed for. On their first try, before that, they
 got 57.0%. That number counted special cases as a field, so it is only roughly comparable. The model
-never learned from validation words, but its settings were chosen there, so its number is a little too
-high as well.
+never learned from validation words, but its settings were chosen there, and the extra words of
+model 2 were added after reading its mistakes there, so its number is a little too high as well.
 
 **A fair comparison needs pages that neither reader was fitted to.** The practice applications are the
-closest we have, and they are for day 4. The final test stays closed until **day 14**.
+closest we have. The model has not been scored on them. The final test stays closed until **day 14**.
 
 ### By field
 
 | Found well (over 90%) | Partly | Hardly ever |
 | --- | --- | --- |
-| Date, cottage size, roof pitch, rear setback, alley | Homes, ADUs, front setback, average side setback, building gap, lot size | Bedrooms, height, total floor area, covered area, narrowest side setback |
+| Date, homes, ADUs, cottage size, roof pitch, rear setback, alley | Average side setback, building gap, front setback, bedrooms, lot size, narrowest side setback, covered area | Height, total floor area |
 
-### Examples
+### Examples, from model 1
 
 | On the page | Right answer | Model |
 | --- | --- | --- |
@@ -138,17 +140,20 @@ closest we have, and they are for day 4. The final test stays closed until **day
 | All floors, all buildings … 2,622 sq. ft. | Total floor area | **Wrong:** covered area. In training, "all" is mostly in "footprint of all structures" |
 | Counting this one, accessory dwellings will number 2. | ADUs | **Wrong:** main homes, score 0.78. In training, "number" is mostly in "number of principal houses" |
 
+Model 2 finds the bedrooms and ADUs in the last examples. Its new mistake is to take the sleeping rooms
+of the main house too.
+
 ## Did it learn shortcuts?
 
 `evaluation/trained/diagnosis.md` has the full tables.
 
-- **It knows the training wording by heart:** 99.6% right on training, 57.0% on validation. The gap is
+- **It knows the training wording by heart:** 99.2% right on training, 64.8% on validation. The gap is
   the main weakness. It learns words, not meanings.
-- **New wording in the training layouts:** when some training wordings are hidden, it places 78.0% of
+- **New wording in the training layouts:** when some training wordings are hidden, it places 79.8% of
   those values correctly.
-- **With no words at all**, only the kind of value, it gets 27.0%. Dates, pitches and alleys have one
+- **With no words at all**, only the kind of value, it gets 25.3%. Dates, pitches and alleys have one
   possible field each, so they are easier than they look.
-- **A shortcut was found and removed.** The first version used filler words, such as "was" for a date,
+- **A shortcut was found and removed in model 1.** The first version used filler words, such as "was" for a date,
   because the training pages say "was submitted on". Leaving out filler words lowered the validation
   score from 60.3% to 57.0%, cut false values from 67 to 20, and raised the score on hidden training
   wordings from 75.3% to 78.0%. By our own rule for choosing settings, the first version scored
