@@ -25,7 +25,8 @@ CPU_SECONDS = 10  # an ordinary plan needs under one
 class Reply(BaseModel):
     reading: PlanReading | None = None
     problem: Problem | None = None
-    error: str | None = Field(default=None, pattern=r"^\w{1,60}$")  # only the type of an unknown error
+    # Only the type of an unknown error.
+    error: str | None = Field(default=None, pattern=r"^\w{1,60}$")
     memory_mb: int | None = None  # the most that was in use
 
 

@@ -43,6 +43,7 @@ before a clock runs out. That is why the operating system holds the memory limit
 
 **Windows does not have these operating system limits.** There only our own limits and the 20 seconds work.
 Use Windows for development, not to host the API.
+Start the API there without `--reload`, which stops Python on Windows from starting the worker.
 
 An ordinary plan uses about 50 MB and 0.3 seconds, of which about 0.2 seconds is the start of the process.
 One test file is 0.1 MB and grows to more than 1 GB when it is opened. The worker ends after about a second, and the

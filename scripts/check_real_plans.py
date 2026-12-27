@@ -123,9 +123,8 @@ async def report(folder: Path) -> str:
         try:
             lines += await check(path)
         except (yaml.YAMLError, KeyError, TypeError) as error:
-            sys.exit(
-                f"{path.name} does not look like docs/real-plan-record.yaml ({type(error).__name__})."
-            )
+            kind = type(error).__name__
+            sys.exit(f"{path.name} is not like docs/real-plan-record.yaml ({kind}).")
     return "\n".join(lines)
 
 
