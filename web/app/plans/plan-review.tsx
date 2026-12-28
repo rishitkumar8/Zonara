@@ -266,7 +266,7 @@ function explain(state: State, { reading, reason }: FoundField, field: Field): s
     case "unclear":
       return names.length > 0
         ? `The label could also mean: ${names.join("; ")}. Zonara did not choose.`
-        : "The PDF gives different values. Zonara did not choose.";
+        : `${reason ?? "The PDF gives different values."} Zonara did not choose.`;
     case "unreadable":
       return reason ?? "There is a label, but no value that Zonara can read.";
     default:

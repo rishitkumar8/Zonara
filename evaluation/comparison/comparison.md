@@ -8,7 +8,7 @@ Both readers got the same 200 PDFs and the same answers (`51aca8b29280`).
 
 ## Results on the 190 PDFs with text
 
-| Measure | “fixed patterns 1” | “trained model 2” |
+| Measure | “fixed patterns 2” | “trained model 2” |
 | --- | --- | --- |
 | Right result | 99.8% (3034/3040) | 64.8% (1971/3040) |
 | Same words and value | 99.9% (2674/2676) | 63.2% (1692/2676) |
@@ -27,7 +27,7 @@ Both readers got the same 200 PDFs and the same answers (`51aca8b29280`).
 
 All PDFs, with the scans.
 
-| Field | “fixed patterns 1” | “trained model 2” |
+| Field | “fixed patterns 2” | “trained model 2” |
 | --- | --- | --- |
 | `application_date` | 94.8% (164/173) | 94.8% (164/173) |
 | `lot_sqft` | 94.9% (167/176) | 25.6% (45/176) |
@@ -50,7 +50,7 @@ All PDFs, with the scans.
 
 One mistake is one field of one PDF without a right result. Scans are counted too.
 
-| Cause | “fixed patterns 1” | “trained model 2” |
+| Cause | “fixed patterns 2” | “trained model 2” |
 | --- | --- | --- |
 | scan without text | 96.4% (159/165) | 13.0% (159/1228) |
 | the page itself is unclear | 1.8% (3/165) | 1.6% (20/1228) |
@@ -61,7 +61,7 @@ One mistake is one field of one PDF without a right result. Scans are counted to
 | unrelated number put here | 0.0% (0/165) | 8.7% (107/1228) |
 | a label with no value beside it | 0.6% (1/165) | 0.0% (0/1228) |
 
-## “fixed patterns 1”: what happens to each clear value
+## “fixed patterns 2”: what happens to each clear value
 
 | Words beside the value | Right field | Wrong field | Unsure | Left out |
 | --- | --- | --- | --- | --- |

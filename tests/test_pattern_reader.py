@@ -168,6 +168,137 @@ def test_each_value_takes_the_words_beside_it():
     assert values == {"height_ft": 18, "front_setback_ft": 60, "building_gap_ft": 12}
 
 
+# Other buildings: a neighbor, or the main house
+
+NEXT_DOOR = [(50, 700, "Cottage height on the property next door"), (340, 700, "30 ft")]
+LITTLE = [(50, 670, "Top of the little house"), (340, 670, "17 ft")]
+
+
+def table(*rows):
+    return [cell for row, (label, value) in enumerate(rows)
+            for cell in ((50, 700 - 30 * row, label), (340, 700 - 30 * row, value))]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("lines", "value"),
+    [
+        (NEXT_DOOR + LITTLE, 17),
+        (LITTLE + NEXT_DOOR, 17),
+        (table(("Top of the little house", "17 ft"), ("Height, property next door", "30 ft")), 17),
+        (["Top of the little house: 17 ft", "Cottage height on the property next door: 30 ft"], 17),
+        (["The neighbor's cottage is 28 ft tall.", "Our cottage will be 18 ft tall."], 18),
+        (["The neighbour's cottage is 28 ft tall.", "The new cottage will be 18 ft tall."], 18),
+        (table(("Existing building height", "24 ft"), ("New building height", "19 ft")), 19),
+        (table(("Existing structure height", "23 ft"), ("New structure height", "14 ft")), 14),
+        (table(("Height of adjacent residence", "31 ft"), ("DADU height", "20 ft")), 20),
+        (
+            table(
+                ("Ridge height, backyard cottage", "21 ft"),
+                ("Ridge height, principal dwelling", "29 ft"),
+            ),
+            21,
+        ),
+        (table(("Main house height", "26 ft"), ("Cottage height", "16'-6\"")), 16.5),
+        (["The cottage is 15 ft tall.", "The house across the street is 33 ft tall."], 15),
+        (["The cottage is 16 ft tall and stands 5 ft from the neighbor's lot line."], 16),
+        (table(("Cottage height", "18 ft"), ("Maximum height", "32 ft")), 18),
+        (["Neighborhood Residential zone. Cottage height: 18 ft"], 18),
+        (["Height of the rear house: 18 ft"], 18),
+    ],
+)
+def test_the_height_is_the_one_of_our_cottage(lines, value):
+    height = read(*lines).fields["height_ft"]
+    assert (height.status, height.reading.value) == (Status.FOUND, value)
+
+
+@pytest.mark.parametrize(
+    ("lines", "values"),
+    [
+        (NEXT_DOOR, [30]),
+        (["Cottage height on the property next door: 30 ft"], [30]),
+        (["The neighboring cottage is 27 ft tall."], [27]),
+        (["The two cottages, ours and the neighbor's, are 17 ft and 30 ft tall."], [17, 30]),
+        (["Next door there is a cottage that is 30 ft tall. Ours is 17 ft."], [30]),
+        (["Existing building height: 24 ft"], [24]),
+        (table(("Cottage height", "17 ft"), ("Cottage height, revised", "19 ft")), [17, 19]),
+        (
+            table(
+                ("Height of the DADU (option A)", "16 ft"),
+                ("Height of the DADU (option B)", "21 ft"),
+            ),
+            [16, 21],
+        ),
+        (["The cottage is 18 ft tall on sheet A1.", "The cottage is 20 ft tall on A3."], [18, 20]),
+    ],
+)
+def test_an_uncertain_height_is_shown_and_not_chosen(lines, values):
+    height = read(*lines).fields["height_ft"]
+    assert (height.status, height.reading.value) == (Status.AMBIGUOUS, None)
+    assert height.reason
+    assert [mention.value for mention in height.reading.mentions] == values
+
+
+@pytest.mark.parametrize(
+    ("lines", "field"),
+    [
+        (table(("Maximum height", "32 ft")), "height_ft"),
+        (["Maximum height: 32 ft"], "height_ft"),
+        (["Height limit: 32 ft"], "height_ft"),
+        (table(("Retaining wall height", "4 ft")), "height_ft"),
+        (["Main house height: 27 ft"], "height_ft"),
+    ],
+)
+def test_a_limit_or_another_object_is_not_a_height(lines, field):
+    assert read(*lines).fields[field].status == Status.NOT_FOUND
+
+
+@pytest.mark.parametrize(
+    ("field", "ours", "theirs", "value"),
+    [
+        ("lot_sqft", ("Lot area", "5,200 SF"),
+         ("Lot area of the adjacent parcel", "7,400 SF"), 5200),
+        ("cottage_sqft", ("Cottage floor area", "750 SF"),
+         ("Floor area of the cottage next door", "980 SF"), 750),
+        ("covered_sqft", ("Lot coverage", "1,500 SF"),
+         ("Lot coverage of the neighboring lot", "2,000 SF"), 1500),
+        ("roof_rise_per_12", ("Roof pitch", "4:12"),
+         ("Roof pitch, neighboring cottage", "9:12"), 4),
+        ("bedrooms", ("Cottage bedrooms", "2"), ("Bedrooms in the cottage next door", "3"), 2),
+    ],
+)  # fmt: skip
+def test_a_neighbor_never_gives_the_answer(field, ours, theirs, value):
+    both = read(*table(ours, theirs)).fields[field]
+    assert (both.status, both.reading.value) == (Status.FOUND, value)
+    alone = read(*table(theirs)).fields[field]
+    assert (alone.status, alone.reading.value) == (Status.AMBIGUOUS, None)
+
+
+@pytest.mark.parametrize(
+    ("field", "line", "value"),
+    [
+        ("side_setback_average_ft", "Averaged along the wall, the side boundary is 3 ft away.", 3),
+        ("rear_setback_ft", "Rear setback to the neighbor's lot line: 5 ft", 5),
+        ("rear_setback_ft", "Rear setback to the adjacent property: 6 ft", 6),
+    ],
+)
+def test_a_distance_to_the_neighbor_is_still_a_setback(field, line, value):
+    assert found(field, line) == value
+
+
+def test_every_value_keeps_its_evidence_also_when_it_is_uncertain():
+    lines = ["Rear setback: 5 ft", "Rear setback: 7 ft", "Lot size: 5,000 SF",
+             "Cottage height on the property next door: 30 ft"]  # fmt: skip
+    fields = read(*lines).fields
+    shown = [f for f in fields.values() if f.status in (Status.FOUND, Status.AMBIGUOUS)]
+    assert len(shown) == 3
+    for field in shown:
+        assert len(field.snippets) == len(field.reading.mentions) > 0
+        for mention, snippet in zip(field.reading.mentions, field.snippets, strict=True):
+            assert mention.text in snippet and snippet in lines
+            assert mention.page == 1 and len(mention.boxes) == 1
+    assert fields["height_ft"].snippets == [lines[3]]
+
+
 # No guesses
 
 

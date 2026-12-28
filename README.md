@@ -114,7 +114,7 @@ makes files to try, and [this page](docs/upload-tests.md) says what each one sho
 
 The PDF is not saved, and neither are the changes. They are gone when the page is closed or reloaded.
 
-**Which reader:** the one with fixed word patterns, version 1. On the 190 validation PDFs that contain text
+**Which reader:** the one with fixed word patterns, version 2. On the 190 validation PDFs that contain text
 it got 99.8% of the fields right with no false values. The model we trained got 64.8% with 26 false values
 ([comparison](docs/comparison.md)). The choice is one line in `zonara/upload.py`, and the page names the
 reader under "How did Zonara read this?". The fixed patterns do not give a confidence, so none is shown.
@@ -123,8 +123,9 @@ reader under "How did Zonara read this?". The fixed patterns do not give a confi
 
 - It reads text only. A scan or a drawing without text is refused, with a suggestion to type the numbers.
 - It was only tested on made-up PDFs, which use words that it knows. Expect it to miss more in real plans.
-- It can take a number from the wrong building, such as the house next door. That is why every value needs
-  a look from the user.
+- It can still take a number from the wrong building. It knows common words for a neighbor and for the
+  existing building, and shows such a number as "Not clear". Other words can mislead it, so every value
+  needs a look from the user.
 - It does not measure drawings.
 
 ## Test set

@@ -5,6 +5,9 @@ Day 4 compared the two plan readers, counted why they fail, and fixed the common
 **The fixed patterns stay the preferred reader for now.** On these pages they are far ahead, and they
 gave no false value. Neither reader is connected to the website.
 
+**28 December 2026:** the fixed patterns are now version 2, which leaves out neighbors and limits
+([why](baseline.md#version-2-whose-height-is-it)). Every number below stayed the same.
+
 ## What was compared
 
 - The same 200 validation PDFs and the same answers. The report names the hash of the answers. Ten PDFs
