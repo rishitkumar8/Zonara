@@ -30,6 +30,12 @@ MAX_PICTURES = 60  # a plan can repeat a value many times, and the reply has to 
 PICTURE_SECONDS = 4  # later places are shown as words only
 PICTURE_WIDTH = 900  # pixels
 
+# When a page counts as a scan. These numbers separate the made-up plans, where a page with text has
+# at least 94 letters and no picture. They have not been checked on real plans. docs/pdf-safety.md
+LITTLE_TEXT = 100  # visible letters
+LARGE_PICTURE = 0.5  # of the page
+MANY_LINES = 500  # a drawing that can have its letters saved as lines
+
 
 class Problem(StrEnum):
     EMPTY = "empty"
@@ -100,8 +106,18 @@ class Refused(Exception):
 Picture = Annotated[str, Field(pattern=r"^data:image/png;base64,[A-Za-z0-9+/]+=*$")]
 
 
+class PageState(StrEnum):
+    """Could the words on a page be read? Nothing here reads a picture of words."""
+
+    READ = "read"
+    NO_TEXT = "no_text"  # a scan, a picture, or a drawing with its letters saved as lines
+    LITTLE_TEXT = "little_text"  # the same, with a few typed words such as a page number
+    BLANK = "blank"
+
+
 class PlanReading(BaseModel):
     prediction: Prediction
+    pages: list[PageState]  # one for each page, in order
     # For each field, one picture for each mention, in the same order. None means words only.
     pictures: dict[str, list[Picture | None]]
 
@@ -109,7 +125,7 @@ class PlanReading(BaseModel):
 def read_upload(data: bytes) -> PlanReading:
     """The API calls this through zonara/isolated.py, never directly."""
     check_file(data)
-    _check_inside(data)
+    states = _check_inside(data)
     try:
         segments, pages = read_text(data)
     except UnreadablePdf as error:  # everything else was checked above
@@ -118,7 +134,8 @@ def read_upload(data: bytes) -> PlanReading:
     prediction = Prediction(
         reader=READER_NAME, pages=pages, fields=output.fields, special_cases=output.special_cases
     )
-    return PlanReading(prediction=prediction, pictures=_pictures(data, prediction))
+    pictures = _pictures(data, prediction)
+    return PlanReading(prediction=prediction, pages=states, pictures=pictures)
 
 
 def check_file(data: bytes | bytearray) -> None:
@@ -131,7 +148,7 @@ def check_file(data: bytes | bytearray) -> None:
         raise Refused(Problem.NOT_A_PDF)
 
 
-def _check_inside(data: bytes) -> None:
+def _check_inside(data: bytes) -> list[PageState]:
     with _pdfium_lock:
         try:
             pdf = pdfium.PdfDocument(data)
@@ -142,16 +159,45 @@ def _check_inside(data: bytes) -> None:
             if len(pdf) > MAX_PAGES:
                 raise Refused(Problem.TOO_MANY_PAGES)
             characters = 0
+            states = []
             for page in pdf:
-                characters += page.get_textpage().count_chars()
+                text = page.get_textpage()
+                characters += text.count_chars()
                 if characters > MAX_CHARACTERS:
                     raise Refused(Problem.TOO_MUCH_TEXT)
+                states.append(_state_of(page, text.get_text_range()))
         except pdfium.PdfiumError as error:
             raise Refused(Problem.DAMAGED) from error
         finally:
             pdf.close()
     if not characters:
         raise Refused(Problem.NO_TEXT)
+    return states
+
+
+def _state_of(page: pdfium.PdfPage, text: str) -> PageState:
+    # A font without a list of its letters gives codes that cannot be printed, and not words.
+    letters = sum(letter.isprintable() and not letter.isspace() for letter in text)
+    if letters >= LITTLE_TEXT:
+        return PageState.READ
+    left, bottom, right, top = page.get_cropbox()
+    covered = lines = 0
+    for thing in page.get_objects(max_depth=1):
+        inside = [thing.type]
+        if thing.type == raw.FPDF_PAGEOBJ_FORM:  # a group of things. Only its own place is known
+            inside = [part.type for part in page.get_objects(form=thing, level=1)]
+        lines += inside.count(raw.FPDF_PAGEOBJ_PATH) + inside.count(raw.FPDF_PAGEOBJ_SHADING)
+        if raw.FPDF_PAGEOBJ_IMAGE in inside:
+            x1, y1, x2, y2 = thing.get_bounds()
+            width, height = min(x2, right) - max(x1, left), min(y2, top) - max(y1, bottom)
+            covered += max(width, 0) * max(height, 0)
+        if not letters and (lines or covered):
+            return PageState.NO_TEXT
+        if lines >= MANY_LINES or covered >= LARGE_PICTURE * (right - left) * (top - bottom):
+            return PageState.LITTLE_TEXT
+    if letters:
+        return PageState.READ
+    return PageState.NO_TEXT if text.strip() else PageState.BLANK
 
 
 # Pictures of the page, so that the user can see where a value came from

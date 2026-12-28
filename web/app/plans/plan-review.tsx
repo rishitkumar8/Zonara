@@ -6,6 +6,7 @@ import {
   type Correction,
   type Corrections,
   type FoundField,
+  nameOf,
   type PlanReading,
   show,
   showFound,
@@ -14,6 +15,7 @@ import {
   stateOf,
   tidy,
   toAnswer,
+  unreadPages,
   unitsFor,
 } from "./review";
 
@@ -37,6 +39,12 @@ export function PlanReview({ plan, corrections, onCorrect, onRestart, onDone }: 
   const count = (...wanted: State[]) => states.filter((state) => wanted.includes(state)).length;
   const nothing = Object.values(fields).every((found) => !found.reading?.mentions.length);
 
+  const unread = unreadPages(plan);
+  const one = unread.length === 1;
+  const readable = pages - unread.length;
+  const total = `${pages} ${pages === 1 ? "page" : "pages"}`;
+  const place = 0 < readable && readable < pages ? `${readable} of ${total}` : total;
+
   function setCorrection(key: string, correction?: Correction) {
     const { [key]: _, ...others } = corrections;
     onCorrect(correction ? { ...others, [key]: correction } : others);
@@ -49,10 +57,20 @@ export function PlanReview({ plan, corrections, onCorrect, onRestart, onDone }: 
         <strong>Zonara can misread a plan.</strong> Compare every number with your PDF. These numbers
         are not verified, and this page is not city approval.
       </p>
+      {unread.length > 0 && (
+        <p className="notice" role="alert">
+          <strong>Zonara could not read {nameOf(unread)}.</strong>{" "}
+          {one ? "It looks like a scan or a picture." : "They look like scans or pictures."} Numbers
+          on {one ? "it" : "them"} may be missing below. Check {one ? "that page" : "those pages"}{" "}
+          yourself and type the numbers in.
+        </p>
+      )}
       <p role="status">
         {nothing
-          ? "Zonara did not recognise the words in this plan. Add the numbers below, or choose another PDF."
-          : `In ${pages} ${pages === 1 ? "page" : "pages"}: ${count("found")} found, ${count("check", "unclear", "unreadable")} to look at, ${count("missing")} not found, ${count("changed", "absent")} changed by you.`}
+          ? unread.length > 0
+            ? "Zonara found no numbers in the text that it could read. Add them below, or choose a PDF with text."
+            : "Zonara did not recognise the words in this plan. Add the numbers below, or choose another PDF."
+          : `In ${place}: ${count("found")} found, ${count("check", "unclear", "unreadable")} to look at, ${count("missing")} not found, ${count("changed", "absent")} changed by you.`}
       </p>
       <div className="actions">
         <button type="button" onClick={onRestart}>
