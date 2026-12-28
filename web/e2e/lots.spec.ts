@@ -51,6 +51,7 @@ test("an address is picked from a list, and its lot is drawn", async ({ page }) 
   expect(asked).toEqual([{ address_id: 601574 }]);
   await expect(map(page)).toHaveAccessibleName(/lot 2767700235 at 5614 22ND AVE NW/);
   await expect(results(page)).toContainText("28,490 sq ft");
+  await expect(results(page)).toContainText("The two areas can differ.");
   await expect(results(page)).toContainText("City of Seattle, Office of Planning");
   await expect(results(page)).toContainText("Data provided by permission of King County");
   await expect(results(page)).toContainText("not a survey or a legal boundary");

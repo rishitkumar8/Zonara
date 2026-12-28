@@ -126,3 +126,31 @@ found a lot on 28 December 2026. Whether the shape matches the city's map is for
 | Lake City | 12501 28th Ave. N.E. | Another building department outline |
 | Northgate | 10548 Fifth Ave. N.E. | Large lot that the library shares |
 | Rainier Beach | 9125 Rainier Ave. S. | Large irregular lot |
+
+### Ten homes
+
+Libraries are not ordinary lots, so ten homes were picked from a random sample of 250 home lots, spread over the
+city and over these types. **The addresses are not here, because people live there.** The computer compared each
+one with King County's own parcel layer on 28 December 2026. "Difference" compares the measured area with
+the recorded one.
+
+| Type | Same parcel number | Outlines overlap | Difference | Building department's outline |
+| --- | --- | --- | --- | --- |
+| Interior lot | Yes | 100% | under 1% | Differs |
+| Corner lot | Yes | 100% | under 1% | Same |
+| Alley behind the lot | Yes | 100% | under 1% | Same |
+| Corner lot with an alley | Yes | 99.8% | under 1% | Same |
+| Streets at both ends | Yes | 100% | 4% | Differs |
+| Irregular outline | Yes | 99.8% | 7% | Same |
+| Stored in several pieces | Yes | 99.8% | under 1% | Same |
+| Duplex | Yes | 99.7% | under 1% | Same |
+| Townhouse on a small lot | Yes | 100% | under 1% | Differs |
+| Chosen because the areas differ | Yes | 100% | 8% | Same |
+
+**A person has not checked these yet.** The lot types also come from a calculation on the map. And the city's
+parcels start with King County, so this shows that Zonara finds the right lot, and not that the county's
+outline matches the ground.
+
+**Why two areas?** One is measured on the outline. The other is a number in the county's records. In a random
+sample of 789 parcels the usual difference was 0.2%, and 5.2% of them differed by 5% or more. The data does not
+say why, so the page shows both.

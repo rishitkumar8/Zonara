@@ -222,6 +222,10 @@ function LotDetails({ lot, onBack }: { lot: Lot; onBack: () => void }) {
           <dd>{lot.listed_as ?? "Not listed"}</dd>
         </div>
       </dl>
+      <p className="help">
+        The two areas can differ. Zonara measures the outline on the city&apos;s map, and the county
+        keeps its own number.
+      </p>
       {lot.parts.length > 1 && <p>This lot has {lot.parts.length} separate parts.</p>}
       {lot.same_as_city_site === false && (
         <p className="notice">
