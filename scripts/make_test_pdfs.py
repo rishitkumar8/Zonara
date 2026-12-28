@@ -2,15 +2,15 @@
 
     python scripts/make_test_pdfs.py test-pdfs
 
-Everything in them is made up. Files 1 to 4 and 12 can be read. Files 5 to 11 must be refused, each
-for another reason.
+Everything in them is made up. Files 1 to 4 and 12 to 14 can be read, but 13 and 14 have pages that
+are only pictures. Files 5 to 11 must be refused, each for another reason.
 """
 
 import argparse
 import io
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 from pypdf import PdfReader, PdfWriter
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
@@ -92,6 +92,45 @@ def scan() -> bytes:
     return file.getvalue()
 
 
+def scanned_page(canvas: Canvas, rows) -> None:
+    """A page that is one picture. A person can read the words in it, and Zonara cannot."""
+    picture = Image.new("L", (1224, 1584), 250)
+    draw = ImageDraw.Draw(picture)
+    for row, (label, value) in enumerate([(NOTE, ""), *rows]):
+        draw.text((120, 120 + 60 * row), label, fill=40, font_size=24)
+        draw.text((820, 120 + 60 * row), value, fill=40, font_size=24)
+    canvas.drawImage(ImageReader(picture), 0, 0, 612, 792)
+
+
+def text_and_scans() -> bytes:
+    """Pages 1 and 3 have text. Pages 2 and 4 are scans."""
+    file = io.BytesIO()
+    canvas = Canvas(file, pagesize=(612, 792), invariant=1)
+    typed = [("Lot size", "5,000 SF"), ("Rear setback", "7 ft")], [("Roof slope", "6:12")]
+    pictured = [("DADU height", "18 ft")], [("Front setback", "62 ft")]
+    for text, picture in zip(typed, pictured, strict=True):
+        canvas.setFont("Helvetica", 11)
+        canvas.drawString(60, 740, NOTE)
+        canvas.drawString(60, 60, "This page was typed. The next page of this file is a scan of paper.")
+        for row, (label, value) in enumerate(text):
+            canvas.drawString(60, 700 - 26 * row, label)
+            canvas.drawString(340, 700 - 26 * row, value)
+        canvas.showPage()
+        scanned_page(canvas, picture)
+        canvas.showPage()
+    canvas.save()
+    return file.getvalue()
+
+
+def scan_with_page_number() -> bytes:
+    file = io.BytesIO()
+    canvas = Canvas(file, pagesize=(612, 792), invariant=1)
+    scanned_page(canvas, CLEAR)
+    canvas.drawString(280, 20, "Page 1 of 1")
+    canvas.save()
+    return file.getvalue()
+
+
 def locked() -> bytes:
     writer = PdfWriter(clone_from=PdfReader(io.BytesIO(pdf(CLEAR))))
     writer.encrypt("test", algorithm="RC4-128")
@@ -115,6 +154,8 @@ def files() -> dict[str, bytes]:
         "10-damaged.pdf": clear[:400],
         "11-eleven-pages.pdf": pdf(CLEAR, pages=11),
         "12-next-door-only.pdf": pdf(ONLY_NEXT_DOOR),
+        "13-text-and-scans.pdf": text_and_scans(),
+        "14-scan-with-page-number.pdf": scan_with_page_number(),
     }
 
 

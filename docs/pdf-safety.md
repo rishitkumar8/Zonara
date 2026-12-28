@@ -49,6 +49,35 @@ An ordinary plan uses about 50 MB and 0.3 seconds, of which about 0.2 seconds is
 One test file is 0.1 MB and grows to more than 1 GB when it is opened. The worker ends after about a second, and the
 API keeps answering.
 
+## Pages that are only pictures
+
+Zonara cannot read words in a picture. It has no OCR. The worker looks at each page and gives it a state:
+
+| State | When | What the user sees |
+| --- | --- | --- |
+| `read` | None of the others | Nothing |
+| `no_text` | No readable letters, but a picture, lines or letters without names | A warning with the page number |
+| `little_text` | Fewer than 100 visible letters, and pictures over half of the page or 500 lines | The same warning |
+| `blank` | No letters, pictures or lines | Nothing |
+
+If no page has any text, the whole PDF is refused, as before. The check runs in the worker, under the same
+limits on memory and time. A page with 100,000 lines stays inside them.
+
+**Where the numbers come from.** In the 2,220 made-up plans every page with text has at least 94 letters and no
+picture, and every scan has none. The numbers have **not been checked on real plans**. To try one privately, on
+your own computer:
+
+    python scripts/check_pages.py path/to/plan.pdf
+
+It prints counts for each page, and no words from the plan.
+
+**What it misses**
+
+- A scan with 100 or more typed letters on it, such as several stamps, counts as read.
+- A page with text and one scanned detail counts as read.
+- Hidden text from another OCR program counts as text, also when that program made mistakes.
+- A cover page with a large photo and a short title gets a warning that it does not need.
+
 ## When something goes wrong
 
 | What happens | How the API knows | Status |

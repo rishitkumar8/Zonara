@@ -7,7 +7,7 @@ Make the files first. Everything in them is made up:
 Start the API and the website as the [README](../README.md#run-it) describes, and open
 http://localhost:3000/plans. Do it once on a computer and once in a narrow window or on a phone.
 
-## Six PDFs: check and correct
+## Eight PDFs: check and correct
 
 | | File | What you should see |
 | --- | --- | --- |
@@ -17,6 +17,8 @@ http://localhost:3000/plans. Do it once on a computer and once in a narrow windo
 | 4 | `4-other-words.pdf` | "No numbers found in this PDF". The numbers are there, in words that Zonara does not know. It leaves them empty and does not guess |
 | 5 | `5-scan.pdf` | A message that the PDF has no text and may be a scan |
 | 12 | `12-next-door-only.pdf` | Cottage height is "Not clear": "This may be about another building. Zonara did not choose." The words and the picture show 30 ft for the property next door |
+| 13 | `13-text-and-scans.pdf` | "Zonara could not read pages 2 and 4", and "In 2 of 4 pages: 3 found". Lot size, rear setback and roof pitch are there. The height is on page 2, so it is "Not found" |
+| 14 | `14-scan-with-page-number.pdf` | "No numbers found in this PDF", and "Zonara could not read page 1" |
 
 ### Correct a number
 

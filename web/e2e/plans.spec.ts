@@ -125,6 +125,30 @@ test("the reviewed numbers go to the check only after a confirmation", async ({ 
   await expect(page.locator(".verdict h2")).toHaveText("More information needed");
 });
 
+test("scanned pages are named, and the other pages are still read", async ({ page }) => {
+  await upload(page, "13-text-and-scans.pdf");
+  const warning = page.locator("main").getByRole("alert").first();
+  await expect(warning).toContainText("Zonara could not read pages 2 and 4.");
+  await expect(page.getByRole("status")).toContainText("In 2 of 4 pages: 3 found");
+  await expect(item(page, "lot_sqft").locator(".review-value")).toHaveText("5,000 sq ft");
+  await expect(item(page, "height_ft").locator(".badge")).toHaveText("Not found");
+  await expectAccessible(page);
+});
+
+test("a scan with only a page number is not called a plan with other words", async ({ page }) => {
+  await upload(page, "14-scan-with-page-number.pdf");
+  await expect(page.getByRole("heading", { name: "No numbers found in this PDF" })).toBeVisible();
+  await expect(page.locator("main")).toContainText("Zonara could not read page 1. It looks like a scan");
+  await expect(page.getByRole("status")).toContainText("no numbers in the text that it could read");
+  await expect(page.locator("main")).not.toContainText("did not recognise the words");
+});
+
+test("a plan with text on every page has no warning about scans", async ({ page }) => {
+  await upload(page, "1-clear.pdf");
+  await expect(page.getByRole("status")).toContainText("In 1 page: 16 found");
+  await expect(page.locator("main")).not.toContainText("could not read");
+});
+
 test("a plan with other words gives empty fields, and no guesses", async ({ page }) => {
   await upload(page, "4-other-words.pdf");
   await expect(page.getByRole("heading", { name: "No numbers found in this PDF" })).toBeVisible();
