@@ -72,6 +72,7 @@ After switching:
 
 1. Measure the first request after a quiet half hour on two more days.
 2. Check the processor time used in the Vercel dashboard after a week.
-3. Before the upload is turned on, read ten sample PDFs through `/read`, with one close to 4 MB.
+3. Before the upload is turned on, read ten sample PDFs, with one close to 4 MB. Done on 28 December 2026 on a
+   private preview: [results](pdf-safety.md#where-it-runs).
 
 To go back, point `API_URL` in the web project at Render again and redeploy.

@@ -24,7 +24,8 @@ from .worker import Reply
 
 log = logging.getLogger("zonara")
 log.setLevel(logging.INFO)
-log.addHandler(logging.StreamHandler())
+if not log.hasHandlers():  # Vercel already prints every line
+    log.addHandler(logging.StreamHandler())
 
 RULEBOOK = load_rulebook()
 

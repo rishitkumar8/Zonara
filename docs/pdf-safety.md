@@ -59,7 +59,7 @@ API keeps answering.
 | The worker crashes or runs out of memory | Its exit status | 422 |
 | The worker sends nonsense, or too much | The reply does not match the format | 422 |
 | All workers are busy | Nobody finished in 10 seconds | 503 |
-| The user leaves or presses Cancel | The connection closes, and the worker is killed | none |
+| The user leaves or presses Cancel | The connection closes, and the worker is killed. Not on Vercel | none |
 
 After each of these, the worker is killed if needed and collected, so none stays behind.
 
@@ -81,7 +81,18 @@ memory. The reply has the same ID in `x-request-id`. The log never has words, va
 
 ## Where it runs
 
-Checked on Linux with Python 3.13. Vercel and Render are not checked yet.
+| | Checked | Result |
+| --- | --- | --- |
+| Linux, Python 3.13 | 28 December 2026, all tests | Every limit works |
+| The Docker container | 28 December 2026, on GitHub | It reads a plan, and refuses a fake one |
+| Vercel, Python 3.12, a private preview | 28 December 2026, 31 uploads of made-up files | The memory and processor limits work. See below |
+| Render, 512 MB | Not checked | Two workers at their limit would not fit. Set `MAX_WORKERS` to 1 before using it |
+
+On Vercel, a readable plan took 0.4 to 0.7 seconds from outside, and one of nearly 4 MB took 1.2. The file that
+grows to more than 1 GB was stopped after 0.9 seconds, and the slow one after 10. Six uploads at once gave six right answers.
+
+**Vercel does not tell the API when a visitor leaves.** There the work goes on until it ends or a limit
+stops it, so 10 seconds of processor time at most. Elsewhere the worker is killed at once.
 
 ## Run the tests
 
