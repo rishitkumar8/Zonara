@@ -217,9 +217,15 @@ def test_the_height_is_the_one_of_our_cottage(lines, value):
         (NEXT_DOOR, [30]),
         (["Cottage height on the property next door: 30 ft"], [30]),
         (["The neighboring cottage is 27 ft tall."], [27]),
+        (["The cottage on the parcel to the west is 27 ft tall."], [27]),
         (["The two cottages, ours and the neighbor's, are 17 ft and 30 ft tall."], [17, 30]),
         (["Next door there is a cottage that is 30 ft tall. Ours is 17 ft."], [30]),
         (["Existing building height: 24 ft"], [24]),
+        (table(("Main bldg height", "26 ft")), [26]),
+        (table(("Primary unit height", "26 ft")), [26]),
+        (table(("SFR ridge height", "26 ft")), [26]),
+        (table(("Cottage height, lot to the north", "28 ft")), [28]),
+        (table(("Abutter's cottage height", "28 ft")), [28]),
         (table(("Cottage height", "17 ft"), ("Cottage height, revised", "19 ft")), [17, 19]),
         (
             table(
@@ -244,6 +250,7 @@ def test_an_uncertain_height_is_shown_and_not_chosen(lines, values):
         (table(("Maximum height", "32 ft")), "height_ft"),
         (["Maximum height: 32 ft"], "height_ft"),
         (["Height limit: 32 ft"], "height_ft"),
+        (table(("Max. allowed height, cottage", "32 ft")), "height_ft"),
         (table(("Retaining wall height", "4 ft")), "height_ft"),
         (["Main house height: 27 ft"], "height_ft"),
     ],

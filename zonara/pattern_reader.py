@@ -49,14 +49,17 @@ OTHER_THINGS = (
 )
 # Another property. The word "neighborhood" is not here, because it is in the name of a zone.
 NEIGHBOR = (
-    r"\bnext[ -]door\b|\bneighbou?r(?:s|ing)?\b|\bacross the (?:street|alley|road)\b"
+    r"\bnext[ -]door\b|\bneighbou?r(?:s|ing)?\b|\babutters?\b"
+    r"|\bacross the (?:street|alley|road)\b"
+    r"|\b(?:lot|property|parcel|house|home|building|cottage) (?:to|on) the (?:north|south|east|west)\b"
     r"|\b(?:adjacent|adjoining|abutting|nearby|surrounding) (?:\w+ )?"
     r"(?:lots?|propert(?:y|ies)|parcels?|houses?|homes?|buildings?|cottages?|residences?|dadus?)\b"
 )
 # The building that is there today, without the word "house". HOUSE covers the others.
 EXISTING = (
-    r"\b(?:main|existing|principal|primary|original) (?:\w+ )?(?:building|structure|dwelling)\b"
-    r"|\b(?:building|structure),? \(?existing\b"
+    r"\b(?:main|existing|principal|primary|original) (?:\w+ )?"
+    r"(?:building|bldg|structure|dwelling|unit)\b"
+    r"|\b(?:building|bldg|structure),? \(?existing\b|\bsfr\b"
 )
 # Fields that a neighbor has too. Not setbacks: "5 ft to the neighbor's lot line" is about our lot.
 ABOUT_A_PROPERTY = {
@@ -169,8 +172,8 @@ A_LIMIT = re.compile(
 )
 # "Maximum height" alone is the rule. "Max. ridge height, new unit" describes the plan.
 A_LIMIT_ALONE = re.compile(
-    r"(?:max\.?|maximum|allowed|permitted) (?:building |structure )?height"
-    r"|(?:building )?height limit",
+    r"(?:max\.?|maximum) (?:building |structure )?height|(?:building )?height limit"
+    r"|(?:.* )?(?:allowed|allowable|permitted) (?:\w+ )?height\b.*",
     re.IGNORECASE,
 )
 A_COMPARISON = re.compile(

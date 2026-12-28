@@ -130,7 +130,15 @@ Two warnings for the next change:
   setback, and a trial lost 75 of them.
 - Do not add "neighborhood" to the words for a neighbor. "Neighborhood Residential" is the name of a zone.
 
-Still missed: "At its highest point the new cottage reaches 18 ft", and "Roof peak, detached ADU".
+**Still wrong.** Before the last rules were added, 12 new wordings were tried that nobody had planned for. Ten
+gave a wrong height as "found". Rules now cover seven of the ten. These three are still read as our height:
+
+- "Height of cottage at 1234 Pine St (not this lot): 30 ft"
+- "Previous cottage height (demolished): 14 ft"
+- "Typical cottage height in Seattle: 24 ft"
+
+Still missed: "At its highest point the new cottage reaches 18 ft", and "Roof peak, detached ADU". A list of
+words will never be complete, so the user must compare every value.
 
 ## Known limits
 
