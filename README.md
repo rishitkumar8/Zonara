@@ -121,7 +121,9 @@ reader under "How did Zonara read this?". The fixed patterns do not give a confi
 
 **Known limits**
 
-- It reads text only. A scan or a drawing without text is refused, with a suggestion to type the numbers.
+- It reads text only, and has no text recognition (OCR) for pictures. A PDF without any text is refused, with a
+  suggestion to type the numbers. If only some pages look like scans, the others are read and a warning
+  [names the pages](docs/pdf-safety.md#pages-that-are-only-pictures) that were not.
 - It was only tested on made-up PDFs, which use words that it knows. Expect it to miss more in real plans.
 - It can still take a number from the wrong building. It knows common words for a neighbor and for the
   existing building, and shows such a number as "Not clear". Other words can mislead it, so every value
