@@ -123,7 +123,7 @@ def cause(field: str, state: State, values: list[Value], known: Known) -> str:
 
 
 def values_of(plan: Plan, decision: Decide) -> list[Value]:
-    candidates = find_candidates(plan.segments)
+    candidates = find_candidates(plan.segments, centered_labels=False)
     examples = [e for e in plan.examples if e.clue.kind != NO_VALUE]
     return [
         Value(candidate, example.fields, *decision(candidate))

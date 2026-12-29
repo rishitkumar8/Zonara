@@ -7,29 +7,34 @@ Make the files first. Everything in them is made up:
 Start the API and the website as the [README](../README.md#run-it) describes, and open
 http://localhost:3000/plans. Do it once on a computer and once in a narrow window or on a phone.
 
-## Five PDFs: check and correct
+## Eight PDFs: check and correct
 
 | | File | What you should see |
 | --- | --- | --- |
 | 1 | `1-clear.pdf` | 16 numbers, all "Found". Cottage height says 18.5 ft, "Page 1: DADU height: 18'-6"", and a picture with a red frame around 18'-6" |
 | 2 | `2-two-values.pdf` | "To the rear lot line" is "Not clear": it shows 5 ft and 7 ft, and Zonara does not choose. The floor area is a range. "Front" says "About 58 ft" |
-| 3 | `3-wrong-height.pdf` | **A wrong number.** Cottage height says 30 ft. The words beside it are about the property next door |
+| 3 | `3-wrong-height.pdf` | Cottage height says 17 ft, from "Top of the little house". It must not say 30 ft, which is the height of the cottage next door. Version 1 of the reader made that mistake |
 | 4 | `4-other-words.pdf` | "No numbers found in this PDF". The numbers are there, in words that Zonara does not know. It leaves them empty and does not guess |
 | 5 | `5-scan.pdf` | A message that the PDF has no text and may be a scan |
+| 12 | `12-next-door-only.pdf` | Cottage height is "Not clear": "This may be about another building. Zonara did not choose." The words and the picture show 30 ft for the property next door |
+| 13 | `13-text-and-scans.pdf` | "Zonara could not read pages 2 and 4", and "In 2 of 4 pages: 3 found". Lot size, rear setback and roof pitch are there. The height is on page 2, so it is "Not found" |
+| 14 | `14-scan-with-page-number.pdf` | "No numbers found in this PDF", and "Zonara could not read page 1" |
+| 15 | `15-some-letters-lost.pdf` | "Zonara could not read page 2", and "Zonara could not read some letters on page 1". Lot size is there |
+| 16 | `16-all-letters-lost.pdf` | Refused: "It may be a scan" |
 
-### Correct the wrong number
+### Correct a number
 
 Use `3-wrong-height.pdf`.
 
-1. Find "Cottage height". Read the words and look at the picture. They show why 30 ft is wrong.
-2. Open the PDF and find the new cottage's own height: "Top of the little house", 17 ft.
-3. Press **Change**, type `tall` and press **Save**. You should see an error, and 30 ft should not change.
-4. Type `17`, keep the unit on ft, and press **Save**.
-5. Check three things. The large number is 17 ft. The label says **Changed by you**. Below it is still
-   **Zonara read: 30 ft**, with the same words and picture. That is how you tell its answer from yours.
-6. Press **Undo my change**. 30 ft and "Found" come back. Then change it to 17 again.
+1. Find "Cottage height". Read the words and look at the picture. They show where 17 ft comes from.
+2. Open the PDF. The 30 ft in it belongs to the cottage next door. Imagine that the plan changed to 18 ft.
+3. Press **Change**, type `tall` and press **Save**. You should see an error, and 17 ft should not change.
+4. Type `18`, keep the unit on ft, and press **Save**.
+5. Check three things. The large number is 18 ft. The label says **Changed by you**. Below it is still
+   **Zonara read: 17 ft**, with the same words and picture. That is how you tell its answer from yours.
+6. Press **Undo my change**. 17 ft and "Found" come back. Then change it to 18 again.
 7. Tick the box at the bottom and press **Use these numbers**. In the form, the note under the height says
-   "Changed by you. Zonara read “30 ft” on page 1". Notes on the other numbers say "From your PDF".
+   "Changed by you. Zonara read “17 ft” on page 1". Notes on the other numbers say "From your PDF".
 8. Reload the page. The PDF, the numbers and your change are gone, because nothing is saved.
 
 ## Files that must be refused

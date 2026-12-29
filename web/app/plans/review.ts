@@ -29,6 +29,8 @@ export type FoundField = {
 
 /** What the API read. The review never changes it. */
 export type PlanReading = {
+  // One for each page. An API from before this check leaves it out.
+  pages?: ("read" | "no_text" | "little_text" | "some_letters" | "blank")[];
   prediction: {
     reader: string;
     pages: number;
@@ -46,6 +48,24 @@ export type PlanReading = {
 export type Typed = { value: string; typed: string };
 export type Correction = Typed | "absent";
 export type Corrections = Record<string, Correction>;
+
+/** The numbers of the pages that look like scans, pictures or drawings without text. */
+export function unreadPages({ pages = [] }: PlanReading): number[] {
+  return pages.flatMap((state, index) =>
+    state === "no_text" || state === "little_text" ? [index + 1] : [],
+  );
+}
+
+/** The numbers of the pages with words, where some other letters cannot be read. */
+export function partlyReadPages({ pages = [] }: PlanReading): number[] {
+  return pages.flatMap((state, index) => (state === "some_letters" ? [index + 1] : []));
+}
+
+/** "page 2", or "pages 2, 4 and 5". */
+export function nameOf(pages: number[]): string {
+  if (pages.length === 1) return `page ${pages[0]}`;
+  return `pages ${pages.slice(0, -1).join(", ")} and ${pages.at(-1)}`;
+}
 
 export const STATES = {
   found: "Found",

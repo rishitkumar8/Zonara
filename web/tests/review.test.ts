@@ -8,6 +8,8 @@ import {
   correct,
   type FoundField,
   type Mention,
+  nameOf,
+  partlyReadPages,
   type PlanReading,
   problemWith,
   readPlan,
@@ -15,6 +17,7 @@ import {
   sourceNote,
   stateOf,
   tidy,
+  unreadPages,
 } from "../app/plans/review.ts";
 
 const groups = JSON.parse(readFileSync(new URL("../app/fields.json", import.meta.url), "utf8"));
@@ -90,6 +93,22 @@ for (const [key, text] of [
     assert.ok("error" in correct(field(key) ?? date, text));
   });
 }
+
+test("the pages that could not be read are named", () => {
+  assert.deepEqual(unreadPages(plan), []); // an older API does not send the pages
+  assert.deepEqual(unreadPages({ ...plan, pages: ["read", "blank"] }), []);
+  assert.deepEqual(unreadPages({ ...plan, pages: ["read", "no_text", "blank", "little_text"] }), [2, 4]);
+  assert.equal(nameOf([2]), "page 2");
+  assert.equal(nameOf([2, 4]), "pages 2 and 4");
+  assert.equal(nameOf([1, 2, 10]), "pages 1, 2 and 10");
+});
+
+test("a page with some unreadable letters has its own warning", () => {
+  const pages: PlanReading["pages"] = ["read", "some_letters", "no_text", "some_letters"];
+  assert.deepEqual(partlyReadPages({ ...plan, pages }), [2, 4]);
+  assert.deepEqual(unreadPages({ ...plan, pages }), [3]);
+  assert.deepEqual(partlyReadPages(plan), []);
+});
 
 test("a correction never changes what was read", () => {
   const before = structuredClone(plan);

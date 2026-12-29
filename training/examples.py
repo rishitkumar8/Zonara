@@ -77,7 +77,8 @@ def _prepare(document: Document, path: Path) -> Plan | str:
 
 
 def make_examples(document: Document, segments: list[Segment]) -> Iterator[Example]:
-    sentences, candidates = find_sentences(segments), find_candidates(segments)
+    sentences = find_sentences(segments)
+    candidates = find_candidates(segments, centered_labels=False)
     fields: dict[int, tuple[str, ...]] = {}
     unreadable: dict[str, str] = {}
     for name, reading in document.fields.items():

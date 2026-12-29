@@ -2,15 +2,15 @@
 
     python scripts/make_test_pdfs.py test-pdfs
 
-Everything in them is made up. Files 1 to 4 can be read. Files 5 to 11 must be refused, each for
-another reason.
+Everything in them is made up. Files 1 to 4 and 12 to 15 can be read, but 13 and 14 have pages that
+are only pictures, and 15 has letters without names. Files 5 to 11 and 16 must be refused.
 """
 
 import argparse
 import io
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 from pypdf import PdfReader, PdfWriter
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
@@ -43,18 +43,23 @@ TWO_VALUES = [
     ("DADU floor area", "760 to 820 SF"),
     ("Front setback", "about 58 ft"),
 ]
-# A person sees that 30 ft is the neighbor's cottage, and that the new one is 17 ft high. The reader
-# only knows the words "cottage height".
-WRONG = [
+# 30 ft is the neighbor's cottage, and the new one is 17 ft high. Version 1 of the reader chose 30 ft.
+NEXT_DOOR = [
     ("Lot size", "6,100 SF"),
     ("Cottage height on the property next door", "30 ft"),
     ("Top of the little house", "17 ft"),
     ("DADU bedrooms", "1"),
     ("Rear setback", "6 ft"),
 ]
+# Nothing says how high the new cottage is, so the reader must not choose.
+ONLY_NEXT_DOOR = [
+    ("Lot size", "6,100 SF"),
+    ("Cottage height on the property next door", "30 ft"),
+    ("Rear setback", "6 ft"),
+]
 OTHER_WORDS = [
     ("How big is our plot?", "5,500 SF"),
-    ("Top of the little house", "16 ft"),
+    ("Peak of the little place", "16 ft"),
     ("From the back fence", "8 ft"),
     ("Places to sleep", "2"),
 ]
@@ -87,6 +92,61 @@ def scan() -> bytes:
     return file.getvalue()
 
 
+def scanned_page(canvas: Canvas, rows) -> None:
+    """A page that is one picture. A person can read the words in it, and Zonara cannot."""
+    picture = Image.new("L", (1224, 1584), 250)
+    draw = ImageDraw.Draw(picture)
+    for row, (label, value) in enumerate([(NOTE, ""), *rows]):
+        draw.text((120, 120 + 60 * row), label, fill=40, font_size=24)
+        draw.text((820, 120 + 60 * row), value, fill=40, font_size=24)
+    canvas.drawImage(ImageReader(picture), 0, 0, 612, 792)
+
+
+def text_and_scans() -> bytes:
+    """Pages 1 and 3 have text. Pages 2 and 4 are scans."""
+    file = io.BytesIO()
+    canvas = Canvas(file, pagesize=(612, 792), invariant=1)
+    typed = [("Lot size", "5,000 SF"), ("Rear setback", "7 ft")], [("Roof slope", "6:12")]
+    pictured = [("DADU height", "18 ft")], [("Front setback", "62 ft")]
+    for text, picture in zip(typed, pictured, strict=True):
+        canvas.setFont("Helvetica", 11)
+        canvas.drawString(60, 740, NOTE)
+        canvas.drawString(60, 60, "This page was typed. The next page of this file is a scan of paper.")
+        for row, (label, value) in enumerate(text):
+            canvas.drawString(60, 700 - 26 * row, label)
+            canvas.drawString(340, 700 - 26 * row, value)
+        canvas.showPage()
+        scanned_page(canvas, picture)
+        canvas.showPage()
+    canvas.save()
+    return file.getvalue()
+
+
+def scan_with_page_number() -> bytes:
+    file = io.BytesIO()
+    canvas = Canvas(file, pagesize=(612, 792), invariant=1)
+    scanned_page(canvas, CLEAR)
+    canvas.drawString(280, 20, "Page 1 of 1")
+    canvas.save()
+    return file.getvalue()
+
+
+def letters_without_names(*pages: tuple[list[tuple[str, str]], int]) -> bytes:
+    """Each page has rows of text, and a number of letters that only come out as codes."""
+    file = io.BytesIO()
+    canvas = Canvas(file, pagesize=(612, 792), invariant=1, pageCompression=0)
+    for rows, codes in pages:
+        canvas.setFont("Helvetica", 11)
+        for row, (label, value) in enumerate(rows):
+            canvas.drawString(60, 700 - 26 * row, label)
+            canvas.drawString(340, 700 - 26 * row, value)
+        canvas.drawString(60, 200, "Q" * codes)
+        canvas.showPage()
+    canvas.save()
+    # The same length, so that the PDF stays correct.
+    return file.getvalue().replace(b"Q" * 10, b"\x04\x05\x06\x07\x0e" * 2)
+
+
 def locked() -> bytes:
     writer = PdfWriter(clone_from=PdfReader(io.BytesIO(pdf(CLEAR))))
     writer.encrypt("test", algorithm="RC4-128")
@@ -100,7 +160,7 @@ def files() -> dict[str, bytes]:
     return {
         "1-clear.pdf": clear,
         "2-two-values.pdf": pdf(TWO_VALUES, ["The rear setback is 7 ft."]),
-        "3-wrong-height.pdf": pdf(WRONG),
+        "3-wrong-height.pdf": pdf(NEXT_DOOR),
         "4-other-words.pdf": pdf(OTHER_WORDS),
         "5-scan.pdf": scan(),
         "6-empty.pdf": b"",
@@ -109,6 +169,11 @@ def files() -> dict[str, bytes]:
         "9-password-is-test.pdf": locked(),
         "10-damaged.pdf": clear[:400],
         "11-eleven-pages.pdf": pdf(CLEAR, pages=11),
+        "12-next-door-only.pdf": pdf(ONLY_NEXT_DOOR),
+        "13-text-and-scans.pdf": text_and_scans(),
+        "14-scan-with-page-number.pdf": scan_with_page_number(),
+        "15-some-letters-lost.pdf": letters_without_names((CLEAR[:6], 40), ([], 60)),
+        "16-all-letters-lost.pdf": letters_without_names(([], 40), ([], 60)),
     }
 
 

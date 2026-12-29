@@ -42,11 +42,12 @@ test("each number is shown with its words, page and picture", async ({ page }) =
   await expectAccessible(page);
 });
 
-test("a wrong number can be corrected, and the original stays", async ({ page }) => {
+test("a number can be corrected, and the original stays", async ({ page }) => {
   await upload(page, "3-wrong-height.pdf");
   const height = item(page, "height_ft");
-  await expect(height.locator(".review-value")).toHaveText("30 ft");
-  await expect(height).toContainText("Cottage height on the property next door");
+  await expect(height.locator(".review-value")).toHaveText("17 ft");
+  await expect(height.getByRole("listitem")).toHaveCount(1);
+  await expect(height).toContainText("Page 1: Top of the little house: 17 ft");
 
   await height.getByRole("button", { name: /^Change/ }).click();
   await expect(height.getByRole("textbox")).toBeFocused();
@@ -60,18 +61,32 @@ test("a wrong number can be corrected, and the original stays", async ({ page })
   await height.getByRole("button", { name: "Save" }).click();
   await expect(height.locator(".badge")).toHaveText("Changed by you");
   await expect(height.locator(".review-value")).toHaveText("18 ft");
-  await expect(height.locator(".review-original")).toHaveText("Zonara read: 30 ft");
+  await expect(height.locator(".review-original")).toHaveText("Zonara read: 17 ft");
   await expect(height.getByRole("button", { name: /^Change/ })).toBeFocused();
   await expectAccessible(page);
 
   await height.getByRole("button", { name: "Undo my change" }).click();
   await expect(height.locator(".badge")).toHaveText("Found");
-  await expect(height.locator(".review-value")).toHaveText("30 ft");
+  await expect(height.locator(".review-value")).toHaveText("17 ft");
 
   await height.getByRole("button", { name: /^Change/ }).click();
   await height.getByRole("button", { name: "Leave this empty" }).click();
   await expect(height.locator(".badge")).toHaveText("Left empty by you");
-  await expect(height.locator(".review-original")).toHaveText("Zonara read: 30 ft");
+  await expect(height.locator(".review-original")).toHaveText("Zonara read: 17 ft");
+});
+
+test("a height of the property next door is shown, and never chosen", async ({ page }) => {
+  await upload(page, "12-next-door-only.pdf");
+  const height = item(page, "height_ft");
+  await expect(height.locator(".badge")).toHaveText("Not clear");
+  await expect(height.locator(".review-value")).toHaveCount(0);
+  await expect(height).toContainText("This may be about another building. Zonara did not choose.");
+  await expect(height).toContainText("Cottage height on the property next door: 30 ft");
+  await expect(height.getByRole("img")).toBeVisible();
+  await expectAccessible(page);
+  await page.getByLabel(/I compared these numbers/).check();
+  await page.getByRole("button", { name: "Use these numbers" }).click();
+  await expect(page.locator("#height_ft")).toHaveValue("");
 });
 
 test("different values are shown, and the user chooses", async ({ page }) => {
@@ -101,13 +116,46 @@ test("the reviewed numbers go to the check only after a confirmation", async ({ 
 
   await expect(page.locator("#height_ft")).toHaveValue("18.5");
   await expect(page.locator("#height_ft-note")).toHaveText(
-    "Changed by you. Zonara read “30 ft” on page 1",
+    "Changed by you. Zonara read “17 ft” on page 1",
   );
   await expect(page.locator("#lot_sqft-note")).toContainText("From your PDF");
   await expect(page.getByLabel("None of these apply")).not.toBeChecked();
   await expectAccessible(page);
   await page.getByRole("button", { name: "Check my project" }).click();
   await expect(page.locator(".verdict h2")).toHaveText("More information needed");
+});
+
+test("scanned pages are named, and the other pages are still read", async ({ page }) => {
+  await upload(page, "13-text-and-scans.pdf");
+  const warning = page.locator("main").getByRole("alert").first();
+  await expect(warning).toContainText("Zonara could not read pages 2 and 4.");
+  await expect(page.getByRole("status")).toContainText("In 2 of 4 pages: 3 found");
+  await expect(item(page, "lot_sqft").locator(".review-value")).toHaveText("5,000 sq ft");
+  await expect(item(page, "height_ft").locator(".badge")).toHaveText("Not found");
+  await expectAccessible(page);
+});
+
+test("a scan with only a page number is not called a plan with other words", async ({ page }) => {
+  await upload(page, "14-scan-with-page-number.pdf");
+  await expect(page.getByRole("heading", { name: "No numbers found in this PDF" })).toBeVisible();
+  await expect(page.locator("main")).toContainText("Zonara could not read page 1. It looks like a scan");
+  await expect(page.getByRole("status")).toContainText("no numbers in the text that it could read");
+  await expect(page.locator("main")).not.toContainText("did not recognise the words");
+});
+
+test("letters that cannot be read are named, and the others are still read", async ({ page }) => {
+  await upload(page, "15-some-letters-lost.pdf");
+  const main = page.locator("main");
+  await expect(main).toContainText("Zonara could not read page 2.");
+  await expect(main).toContainText("Zonara could not read some letters on page 1.");
+  await expect(item(page, "lot_sqft").locator(".review-value")).toHaveText("5,000 sq ft");
+  await expectAccessible(page);
+});
+
+test("a plan with text on every page has no warning about scans", async ({ page }) => {
+  await upload(page, "1-clear.pdf");
+  await expect(page.getByRole("status")).toContainText("In 1 page: 16 found");
+  await expect(page.locator("main")).not.toContainText("could not read");
 });
 
 test("a plan with other words gives empty fields, and no guesses", async ({ page }) => {
@@ -123,6 +171,7 @@ test("a plan with other words gives empty fields, and no guesses", async ({ page
 
 for (const [name, message] of [
   ["5-scan.pdf", "It may be a scan"],
+  ["16-all-letters-lost.pdf", "It may be a scan"],
   ["6-empty.pdf", "This file is empty"],
   ["7-fake.pdf", "This file is not a PDF"],
   ["8-huge.pdf", "larger than 4 MB"],

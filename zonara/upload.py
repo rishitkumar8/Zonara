@@ -7,6 +7,7 @@ rule, and a person confirms every value before any rule is checked.
 import base64
 import io
 import time
+import unicodedata
 from ctypes import byref, c_int
 from enum import StrEnum
 from typing import Annotated
@@ -17,7 +18,7 @@ from PIL import ImageDraw, ImageOps
 from pydantic import BaseModel, Field
 
 from .pattern_reader import NAME, read_with_patterns
-from .pdf_text import MAX_CHARACTERS, read_text
+from .pdf_text import MAX_CHARACTERS, is_mostly_codes, read_text
 from .plan_schema import Box
 from .prediction import Prediction
 from .reading import MAX_BYTES, MAX_PAGES, UnreadablePdf, _pdfium_lock
@@ -29,6 +30,13 @@ READER_NAME, read_segments = NAME, read_with_patterns
 MAX_PICTURES = 60  # a plan can repeat a value many times, and the reply has to stay small
 PICTURE_SECONDS = 4  # later places are shown as words only
 PICTURE_WIDTH = 900  # pixels
+
+# When a page counts as a scan. These numbers separate the made-up plans, where a page with text has
+# at least 94 letters and no picture. On real plans only the counts are known. docs/pdf-safety.md
+LITTLE_TEXT = 100  # visible letters
+LARGE_PICTURE = 0.5  # of the page
+MANY_LINES = 500  # a drawing that can have its letters saved as lines
+MANY_CODES = 20  # letters that cannot be read. The dimensions of a drawing can be among them
 
 
 class Problem(StrEnum):
@@ -100,25 +108,42 @@ class Refused(Exception):
 Picture = Annotated[str, Field(pattern=r"^data:image/png;base64,[A-Za-z0-9+/]+=*$")]
 
 
+class PageState(StrEnum):
+    """Could the words on a page be read? Nothing here reads a picture of words."""
+
+    READ = "read"
+    NO_TEXT = "no_text"  # a scan, a picture, or a drawing with its letters saved as lines
+    LITTLE_TEXT = "little_text"  # the same, with a few typed words such as a page number
+    SOME_LETTERS = "some_letters"  # words, and also letters that come out as codes
+    BLANK = "blank"
+
+
 class PlanReading(BaseModel):
     prediction: Prediction
+    pages: list[PageState]  # one for each page, in order
     # For each field, one picture for each mention, in the same order. None means words only.
     pictures: dict[str, list[Picture | None]]
+
+    def has_words(self) -> bool:
+        """Can at least one page be read? If not, the worker refuses the PDF."""
+        return any(state not in (PageState.NO_TEXT, PageState.BLANK) for state in self.pages)
 
 
 def read_upload(data: bytes) -> PlanReading:
     """The API calls this through zonara/isolated.py, never directly."""
     check_file(data)
-    _check_inside(data)
+    states = _check_inside(data)
     try:
         segments, pages = read_text(data)
-    except UnreadablePdf as error:  # everything else was checked above
-        raise Refused(Problem.NO_TEXT) from error
+    except UnreadablePdf:  # only letters without a meaning. Everything else was checked above
+        segments, pages = [], len(states)
+        states = [s if s == PageState.BLANK else PageState.NO_TEXT for s in states]
     output = read_segments(segments)
     prediction = Prediction(
         reader=READER_NAME, pages=pages, fields=output.fields, special_cases=output.special_cases
     )
-    return PlanReading(prediction=prediction, pictures=_pictures(data, prediction))
+    pictures = _pictures(data, prediction)
+    return PlanReading(prediction=prediction, pages=states, pictures=pictures)
 
 
 def check_file(data: bytes | bytearray) -> None:
@@ -131,7 +156,7 @@ def check_file(data: bytes | bytearray) -> None:
         raise Refused(Problem.NOT_A_PDF)
 
 
-def _check_inside(data: bytes) -> None:
+def _check_inside(data: bytes) -> list[PageState]:
     with _pdfium_lock:
         try:
             pdf = pdfium.PdfDocument(data)
@@ -142,16 +167,47 @@ def _check_inside(data: bytes) -> None:
             if len(pdf) > MAX_PAGES:
                 raise Refused(Problem.TOO_MANY_PAGES)
             characters = 0
+            states = []
             for page in pdf:
-                characters += page.get_textpage().count_chars()
+                text = page.get_textpage()
+                characters += text.count_chars()
                 if characters > MAX_CHARACTERS:
                     raise Refused(Problem.TOO_MUCH_TEXT)
+                states.append(_state_of(page, text.get_text_range()))
         except pdfium.PdfiumError as error:
             raise Refused(Problem.DAMAGED) from error
         finally:
             pdf.close()
     if not characters:
         raise Refused(Problem.NO_TEXT)
+    return states
+
+
+def _state_of(page: pdfium.PdfPage, text: str) -> PageState:
+    # A font without a list of its letters gives codes that cannot be printed, and not words.
+    if is_mostly_codes(text):
+        return PageState.NO_TEXT
+    letters = sum(letter.isprintable() and not letter.isspace() for letter in text)
+    codes = sum(unicodedata.category(letter) == "Cc" and not letter.isspace() for letter in text)
+    with_words = PageState.SOME_LETTERS if codes >= MANY_CODES else PageState.READ
+    if letters >= LITTLE_TEXT:
+        return with_words
+    left, bottom, right, top = page.get_cropbox()
+    covered = lines = 0
+    for thing in page.get_objects(max_depth=1):
+        inside = [thing.type]
+        if thing.type == raw.FPDF_PAGEOBJ_FORM:  # a group of things. Only its own place is known
+            inside = [part.type for part in page.get_objects(form=thing, level=1)]
+        lines += inside.count(raw.FPDF_PAGEOBJ_PATH) + inside.count(raw.FPDF_PAGEOBJ_SHADING)
+        if raw.FPDF_PAGEOBJ_IMAGE in inside:
+            x1, y1, x2, y2 = thing.get_bounds()
+            width, height = min(x2, right) - max(x1, left), min(y2, top) - max(y1, bottom)
+            covered += max(width, 0) * max(height, 0)
+        if not letters and (lines or covered):
+            return PageState.NO_TEXT
+        if lines >= MANY_LINES or covered >= LARGE_PICTURE * (right - left) * (top - bottom):
+            return PageState.LITTLE_TEXT
+    return with_words if letters else PageState.BLANK
 
 
 # Pictures of the page, so that the user can see where a value came from
@@ -181,14 +237,14 @@ def _picture(page: pdfium.PdfPage, box: Box) -> str | None:
     """The part of the page around a value, with a frame around the value itself."""
     width, height = page.get_size()
     left, top, right, bottom = _on_screen(page, box)
-    size = max(bottom - top, 1)
-    # Most labels stand to the left of their value.
-    view = (
-        max(left - 28 * size, 0),
-        max(top - 3 * size, 0),
-        min(right + 5 * size, width),
-        min(bottom + 3 * size, height),
-    )
+    # Most labels stand to the left of their value, or before it when the words run up or down.
+    size = max(min(bottom - top, right - left), 1)
+    before, beside, after = 28 * size, 3 * size, 5 * size
+    if bottom - top > 1.5 * (right - left):
+        view = (left - 2 * beside, top - before / 2, right + 2 * beside, bottom + before / 2)
+    else:
+        view = (left - before, top - beside, right + after, bottom + beside)
+    view = (max(view[0], 0), max(view[1], 0), min(view[2], width), min(view[3], height))
     if view[0] >= view[2] or view[1] >= view[3]:
         return None  # the text is outside the visible page
     scale = min(PICTURE_WIDTH / (view[2] - view[0]), 6)

@@ -184,14 +184,17 @@ class Converted(BaseModel):
 
 
 NUMBER = r"\d[\d,]*(?:\.\d+)?|\.\d+"
+FRACTIONS = {"¼": "1/4", "½": "1/2", "¾": "3/4", "⅛": "1/8", "⅜": "3/8", "⅝": "5/8", "⅞": "7/8"}
+# Inches are often written with a fraction: 7 1/4, 7-1/4 or 7¼.
+MIXED_NUMBER = rf"\d+(?:[ -]\d+[/⁄]\d+| ?[{''.join(FRACTIONS)}])|{NUMBER}"
 APPROXIMATE = re.compile(
     r"^(?:about|approx\.?|approximately|roughly|around|~|\+/-|±)\s*|\s*(?:±|\+/-)$", re.I
 )
 UNITS = {
     "sq ft": r"(?:sf|sq\.? ?ft\.?|square feet|ft²)",
     "acre": r"(?:acres?|ac\.?)",
-    "ft": r"(?:'|ft\.?|feet)",
-    "in": r"(?:\"|in\.?|inches)",
+    "ft": r"(?:['’′]|ft\.?|feet)",
+    "in": r"(?:[\"”″]|in\.?|inches)",
 }
 DATE_FORMATS = ("%B %d, %Y", "%b %d, %Y", "%m/%d/%Y", "%Y-%m-%d", "%d %B %Y")
 
@@ -221,14 +224,15 @@ def convert(kind: Kind, text: str) -> Converted:
 def _measure(kind: Kind, words: str) -> tuple[float, str]:
     if kind == Kind.LENGTH:
         both = re.fullmatch(
-            rf"({NUMBER}) ?{UNITS['ft']}[ -]*({NUMBER}) ?{UNITS['in']}", words, re.I
+            rf"({NUMBER}) ?{UNITS['ft']}[ -]*({MIXED_NUMBER}) ?{UNITS['in']}", words, re.I
         )
         if both:
-            return float(_number(both[1]) + _number(both[2]) / 12), "ft and in"
+            return float(_number(both[1]) + _mixed(both[2]) / 12), "ft and in"
     for unit in ("ft", "in") if kind == Kind.LENGTH else ("sq ft", "acre"):
-        match = re.fullmatch(rf"({NUMBER}) ?{UNITS[unit]}", words, re.I)
+        pattern = MIXED_NUMBER if unit == "in" else NUMBER
+        match = re.fullmatch(rf"({pattern}) ?{UNITS[unit]}", words, re.I)
         if match:
-            number = _number(match[1])
+            number = _mixed(match[1])
             number = number / 12 if unit == "in" else number
             return float(number * SQFT_PER_ACRE if unit == "acre" else number), unit
     raise CannotConvert(words)
@@ -236,6 +240,19 @@ def _measure(kind: Kind, words: str) -> tuple[float, str]:
 
 def _number(text: str) -> Decimal:
     return Decimal(text.replace(",", ""))
+
+
+def _mixed(text: str) -> Decimal:
+    """7 1/4, 7-1/4 and 7¼ are all 7.25."""
+    for sign, words in FRACTIONS.items():
+        text = text.replace(sign, " " + words)
+    parts = re.fullmatch(r"(\d+)[ -]+(\d+)[/⁄](\d+)", text)
+    if not parts:
+        return _number(text)
+    whole, above, below = (Decimal(part) for part in parts.groups())
+    if not 0 < above < below:
+        raise CannotConvert(text)
+    return whole + above / below
 
 
 def _simple(kind: Kind, words: str):
