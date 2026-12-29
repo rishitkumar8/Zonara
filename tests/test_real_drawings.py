@@ -190,6 +190,16 @@ def test_a_fraction_with_one_number_above_the_other():
         "REQUIRED REAR YARD = 22.18'",
         "HEIGHT LIMIT 23'-0\"",
         "ADU LEVEL 1",
+        "AVG GRADE 9'-6\"",
+        "ACCESS OF 140 FT OR LESS FROM THE FRONT",
+        "LOT SIZE >/= 5,000 SF",
+        "(E) RESIDENCE HEIGHT 24'-0\"",
+        "THE BUILDING SHALL BE 10 FT FROM THE SIDE LOT LINE",
+        "SURFACES AWAY FROM THE BUILDING SLOPE FOR A MINIMUM OF 10 FEET FROM THE FRONT",
+        "(2) WINDOWS IN BEDROOMS ARE EXITS",
+        "ALL ADU WORK FOLLOWS TITLES 15",
+        "DADU: 200 SF GARAGE",
+        '30" CLEAR SPACE TO THE SIDE LINE',
     ],
 )
 def test_a_detail_of_a_drawing_is_not_an_answer(line):

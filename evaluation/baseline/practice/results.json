@@ -1,6 +1,6 @@
 {
   "reader": "fixed patterns 3",
-  "reader_sha256": "0e6b6de6654fcbd13ec11e2c7ca743f4bb3966641cb13fabd9e0c2af91b4a560",
+  "reader_sha256": "ae5e5ac2a414e20a7decb29283ce6e4105bafaca32c40982e12ee97811505e26",
   "split": "practice",
   "documents": 20,
   "failed_pdfs": {

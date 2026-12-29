@@ -30,19 +30,46 @@ PLACE = re.compile(r"setback|\byard\b|\bside\b|\bline\b|boundary|\bfront\b|\brea
 # The end of a line in the middle of a sentence, and not a label.
 CUT_OFF = re.compile(r"\b(?:of|the|and|with|by|for|at|a|or|on|in|from)$", re.I)
 A_NAME = re.compile(
-    r"\b(?:level|lvl|floor|sheet|option|phase|type|unit|bed|bedroom|no\.?) ?$", re.I
+    r"\b(?:level|lvl|floor|sheet|option|phase|type|unit|bed|bedroom|no\.?"
+    r"|titles?|chapters?|sections?|tables?|codes?|notes?|details?) ?$",
+    re.I,
 )
+# A sentence that tells the builder or the owner what to do, and does not describe this plan.
+INSTRUCTION = re.compile(
+    r"\b(?:shall|must|comply|considering)\b|\b(?:minimum|maximum|min\.?|max\.?) of\b", re.I
+)
+COMPARED = re.compile(r"[<>≤≥][ /=]*$")
+OR_LESS = re.compile(r"^ ?or (?:less|more|greater|fewer|larger|smaller)\b", re.I)
+# "Average grade" names the ground, and not the height of a building.
+THE_GROUND = re.compile(
+    r"(?:(?:avg\.?|average|mean|existing|finished|natural) )*grade(?: (?:level|plane|line))?", re.I
+)
+EXISTING = re.compile(r"^\(e\)", re.I)  # how drawings mark what is there today
+CLEAR_SPACE = re.compile(r"\bclear (?:space|width|opening)|\bclearance\b", re.I)
+A_GARAGE = re.compile(r"^ ?(?:level \d+ )?garage\b", re.I)
 
 
 def is_a_detail(candidate: Candidate) -> bool:
-    words = candidate.label or f"{candidate.before} {candidate.after}"
-    if CUT_OFF.search(candidate.label):
+    label, before, after = candidate.label, candidate.before, candidate.after
+    words = label or f"{before} {after}"
+    if CUT_OFF.search(label) or EXISTING.search(label or candidate.sentence):
+        return True
+    if COMPARED.search(before) or OR_LESS.search(after):
+        return True
+    if candidate.kind != Kind.DATE and INSTRUCTION.search(label or candidate.sentence):
         return True
     if candidate.kind == Kind.LENGTH:
-        return _has_an_odd_size(candidate, words) or _is_a_part_or_rule(words)
+        return (
+            bool(THE_GROUND.fullmatch(words.strip(" :=")) or CLEAR_SPACE.search(words))
+            or _has_an_odd_size(candidate, words)
+            or _is_a_part_or_rule(words)
+        )
+    if candidate.kind == Kind.AREA:
+        return bool(A_GARAGE.search(after))
     if candidate.kind == Kind.COUNT:
-        # "Level 1" and "Bed 2" are names, and not numbers of things.
-        return bool(A_NAME.search(candidate.label or candidate.before))
+        # "Level 1" and "Bed 2" are names, and "(2) windows" counts something else.
+        in_brackets = before.endswith("(") and after.startswith(")")
+        return in_brackets or bool(A_NAME.search(label or before))
     return False
 
 
