@@ -1,0 +1,6 @@
+[
+  {"name": "Seattle City Hall", "typed": "600 Fourth Avenue", "pin": "0942000810", "area_sqft": 59542},
+  {"name": "Central Library", "typed": "1000 4th Ave", "pin": "0942000275", "area_sqft": 59374},
+  {"name": "Ballard Library", "typed": "5614 22nd Ave NW, Seattle, WA 98107", "pin": "2767700235", "area_sqft": 28490},
+  {"name": "University of Washington, Boat Street", "typed": "1431 NE Boat St", "pin": "1142004650", "area_sqft": 98243}
+]

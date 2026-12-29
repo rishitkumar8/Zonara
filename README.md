@@ -11,6 +11,7 @@ check, because the free server sleeps when nobody is using it.
 
 **Status:** the planner and the form for typed numbers are online. This code can also read a plan PDF:
 it shows each number beside the place it came from, and the user corrects it before any rule is checked.
+It can also find a Seattle address and draw the real shape of its lot.
 
 ![The Zonara planner, with a cottage that is too close to the rear lot line](docs/planner.png)
 
@@ -37,6 +38,10 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `web/app/numbers/` | The form for typed numbers, and the printable report |
 | `web/app/plans/` | The PDF upload, and the page where the user reviews and corrects each number |
 | `zonara/upload.py` | Checks an uploaded PDF, reads it, and cuts out a picture of each place a number came from |
+| `web/app/lots/` | The address search and the map of the lot |
+| `zonara/addresses.py`, `zonara/lots.py` | Find an address in the city's list, and the lot under it. [Sources, terms and limits](docs/city-data.md) |
+| `zonara/city_map.py`, `zonara/keep.py` | Ask the city's map service, and keep answers for an hour |
+| `scripts/check_city_service.py` | Checks the live city service by hand |
 | `web/app/reviewer-notes.json` | How many permits had a comment on each rule, and what reviewers asked for |
 | `zonara/limits.py` | Limits how much one visitor can send to the API |
 | `web/e2e/` | Browser tests |
@@ -136,6 +141,27 @@ reader under "How did Zonara read this?". The fixed patterns do not give a confi
   needs a look from the user.
 - It does not measure drawings.
 
+## Finding a lot
+
+```mermaid
+flowchart LR
+  B[Browser] -->|address| A[Zonara API]
+  A -->|search| C[(City of Seattle<br>map service)]
+  C -->|addresses, outlines| A
+  A -->|list, then one lot| B
+  A --- K[(Answers kept<br>for an hour)]
+```
+
+Open http://localhost:3000/lots and type an address. The user always picks the match, also when there is only
+one. Zonara then asks the city which lot contains that address, joins its pieces and draws the outline to scale.
+
+- The shape is a **tax lot**. It is not a survey, and not the area where someone may build. No zoning rule is
+  checked here, and the planner does not use the shape yet.
+- It covers Seattle only, and needs the city's service to be up.
+- The automated tests use saved replies. `python scripts/check_city_service.py` checks the live service.
+
+[Where the data comes from, its terms, and how the match works](docs/city-data.md).
+
 ## Test set
 
 | | Practice | Locked |
@@ -159,6 +185,9 @@ The answers and the checks have the same author, so they could share a misreadin
 are simpler than real plans, so accuracy on them will not show how well Zonara reads real ones.
 
 ## Data
+
+Addresses and lots come from the City of Seattle (Enterprise Data, and Office of Planning and Community
+Development). Data provided by permission of King County.
 
 Reviewer comments come from Seattle's [Plan Comments dataset](https://catalog.data.gov/dataset/plan-comments).
 They date from 2022 to September 2025, before the current rules, so they show which mistakes are
