@@ -22,7 +22,13 @@ from zonara.prediction import FieldPrediction, Prediction, Status
 
 ROOT = Path(__file__).parent.parent
 DATA = ROOT / "data" / "plans"
-READER_FILES = ("pdf_text.py", "candidates.py", "pattern_reader.py", "plan_schema.py")
+READER_FILES = (
+    "pdf_text.py",
+    "candidates.py",
+    "drawing_details.py",
+    "pattern_reader.py",
+    "plan_schema.py",
+)
 MODEL_FILES = (*READER_FILES, "trained_reader.py", "plan_model.json")
 
 HAS_ANSWER = (State.STATED, State.APPROXIMATE, State.RANGE)

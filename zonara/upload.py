@@ -181,14 +181,14 @@ def _picture(page: pdfium.PdfPage, box: Box) -> str | None:
     """The part of the page around a value, with a frame around the value itself."""
     width, height = page.get_size()
     left, top, right, bottom = _on_screen(page, box)
-    size = max(bottom - top, 1)
-    # Most labels stand to the left of their value.
-    view = (
-        max(left - 28 * size, 0),
-        max(top - 3 * size, 0),
-        min(right + 5 * size, width),
-        min(bottom + 3 * size, height),
-    )
+    # Most labels stand to the left of their value, or before it when the words run up or down.
+    size = max(min(bottom - top, right - left), 1)
+    before, beside, after = 28 * size, 3 * size, 5 * size
+    if bottom - top > 1.5 * (right - left):
+        view = (left - 2 * beside, top - before / 2, right + 2 * beside, bottom + before / 2)
+    else:
+        view = (left - before, top - beside, right + after, bottom + beside)
+    view = (max(view[0], 0), max(view[1], 0), min(view[2], width), min(view[3], height))
     if view[0] >= view[2] or view[1] >= view[3]:
         return None  # the text is outside the visible page
     scale = min(PICTURE_WIDTH / (view[2] - view[0]), 6)

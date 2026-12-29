@@ -11,13 +11,8 @@ import re
 from collections import defaultdict
 from typing import Any
 
-from .candidates import (
-    BLANK,
-    Candidate,
-    Sentence,
-    find_candidates,
-    find_sentences,
-)
+from .candidates import BLANK, Candidate, Sentence, find_candidates, find_sentences
+from .drawing_details import is_a_detail
 from .pdf_text import Segment
 from .plan_schema import FIELDS, CaseMention, Kind, Mention, Reading, State
 from .prediction import (
@@ -30,7 +25,7 @@ from .prediction import (
     read_plan,
 )
 
-NAME = "fixed patterns 1"
+NAME = "fixed patterns 3"  # version 2 is in another pull request
 
 NEW = (
     r"\bdadu\b|cottage|backyard|\bnew\b|proposed (?:unit|building|home|house|structure)"
@@ -218,7 +213,7 @@ def read_with_patterns(segments: list[Segment]) -> ReaderOutput:
 
 def fields_for(candidate: Candidate) -> tuple[str, ...]:
     """The fields that a value can belong to. An empty result means that it is not an answer."""
-    if is_limit(candidate):
+    if is_limit(candidate) or is_a_detail(candidate):
         return ()
     if candidate.label:
         return _match(candidate.kind, _tidy(candidate.label))

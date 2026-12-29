@@ -4,22 +4,27 @@ A reader then decides which field each candidate belongs to, or that it is not a
 """
 
 import re
+from collections import defaultdict
 from dataclasses import dataclass, field
 from itertools import pairwise
 
+from .pdf_text import Rows as AllRows
 from .pdf_text import Segment
-from .plan_schema import NUMBER, UNITS, Box, CannotConvert, Converted, Kind, convert
+from .plan_schema import MIXED_NUMBER, NUMBER, UNITS, Box, CannotConvert, Converted, Kind, convert
 
+FAR = 40  # times the height of the text
 BLANK = "▯"  # stands for a gap in a sentence, where something cannot be read
 
 ABOUT = r"(?:(?:about|approx\.?|approximately|roughly|around) |~ ?)?"
 PLUS_MINUS = r"(?: ?±)?"
 TO = r"(?: to | ?– ?)"
 AREA_UNIT = f"(?:{UNITS['sq ft']}|{UNITS['acre']})"
-INCHES = rf"(?:{NUMBER}) ?{UNITS['in']}(?![a-z])"
+INCHES = rf"(?:{MIXED_NUMBER}) ?{UNITS['in']}(?![a-z])"
 ONE_LENGTH = rf"(?:(?:{NUMBER}) ?{UNITS['ft']}(?![a-z])(?:[ -]*{INCHES})?|{INCHES})"
 MONTH = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?"
 START = r"(?<![\w.,#$/-])"
+# The scale of a drawing, such as 1/4" = 1'-0" or 1" = 10'. It is not a measurement of anything.
+SCALE = r"(?:\d+ )?(?:\d+/)?\d+ ?[\"”″] ?= ?\d+ ?['’′](?: ?- ?\d+ ?[\"”″])?"
 
 # The first pattern that matches at a place wins, so the order matters.
 PATTERN = re.compile(
@@ -28,6 +33,7 @@ PATTERN = re.compile(
             rf"(?P<date>\b{MONTH} \d{{1,2}}, \d{{4}}\b|\b\d{{1,2}} {MONTH} \d{{4}}\b"
             r"|\b\d{1,2}/\d{1,2}/\d{4}\b|\b\d{4}-\d{2}-\d{2}\b)",
             rf"(?P<pitch>{START}\d{{1,2}}(?:\.\d+)?(?: ?[:/] ?| in )12\b(?! ?(?:sq|ft|feet)))",
+            rf"(?P<scale>{SCALE})",
             # Phone numbers, fractions, parcel numbers, "2nd" and percentages are not answers.
             r"(?P<skip>\(\d{3}\) ?\d{3}-\d+|\d+/\d+|\d+-\d{3,}|\d+(?:st|nd|rd|th|%)\b)",
             rf"(?P<area>{START}{ABOUT}(?:(?:{NUMBER})(?: ?{AREA_UNIT})?{TO})?"
@@ -108,6 +114,20 @@ class Sentence:
         return self.block.place(self.start, self.start + 1)[0]
 
 
+class Rows(AllRows):
+    """The segments by height, and the column titles of each page."""
+
+    def __init__(self, segments: list[Segment]):
+        super().__init__(segments)
+        self._titles: dict[tuple[int, int], list[Segment]] = defaultdict(list)
+        for segment in segments:
+            if COLUMN_TITLE.fullmatch(segment.text):
+                self._titles[segment.side].append(segment)
+
+    def titles(self, segment: Segment) -> list[Segment]:
+        return self._titles.get(segment.side, [])
+
+
 def find_sentences(segments: list[Segment]) -> list[Sentence]:
     """Every sentence and every label."""
     found = []
@@ -133,8 +153,11 @@ def _is_sentence_end(before: str, after: str) -> bool:
     return not ABBREVIATION.search(before)
 
 
-def find_candidates(segments: list[Segment]) -> list[Candidate]:
+def find_candidates(segments: list[Segment], centered_labels: bool = True) -> list[Candidate]:
+    """centered_labels also finds labels that line up with the middle or the right of a value, as
+    on a drawing. The trained model never saw those, so it is used without them."""
     found = []
+    rows = Rows(segments)
     for sentence in find_sentences(segments):
         text = sentence.text
         values = []
@@ -160,8 +183,8 @@ def find_candidates(segments: list[Segment]) -> list[Candidate]:
                     sentence=text,
                     before=between[index][0],
                     after=between[index][1],
-                    label="" if has_words(text) else label_for(segment, segments),
-                    column=_column(segment, left, segments),
+                    label="" if has_words(text) else _label_for(segment, rows, centered_labels),
+                    column=_column(segment, left, rows),
                 )
             )
     return found
@@ -200,9 +223,10 @@ def _blocks(segments: list[Segment]) -> list[Block]:
     """Join the lines of a paragraph, because a sentence can continue on the next line."""
     on_the_left: set[int] = set()  # segments with another one to the right, as in a table
     on_the_right: set[int] = set()
+    rows = Rows(segments)
     for index, one in enumerate(segments):
-        for other in segments[index + 1 :]:
-            if one.same_row(other) and not _in_one_sentence(one, other):
+        for later, other in rows.near(one):
+            if later > index and one.same_row(other) and not _in_one_sentence(one, other):
                 left, right = sorted((one, other), key=lambda segment: segment.left)
                 if not LIST_NUMBER.fullmatch(left.text):
                     on_the_left.add(id(left))
@@ -222,7 +246,7 @@ def _blocks(segments: list[Segment]) -> list[Block]:
         else:
             found.append(Block([segment]))
         previous = segment
-    return [block for block in found if not _only_numbers_a_note(block, segments)]
+    return [block for block in found if not _only_numbers_a_note(block, rows)]
 
 
 def _in_one_sentence(one: Segment, other: Segment) -> bool:
@@ -239,7 +263,7 @@ def _next_line(block: Block, previous: Segment, segment: Segment) -> bool:
     first = next(part for part in block.parts if part)
     gap = previous.bottom - segment.top
     return (
-        previous.page == segment.page
+        previous.side == segment.side
         and abs(first.left - segment.left) < 3
         and abs(previous.height - segment.height) < 1
         and -2 < gap < segment.height * 0.75
@@ -256,50 +280,65 @@ def _next_line(block: Block, previous: Segment, segment: Segment) -> bool:
     )
 
 
-def _only_numbers_a_note(block: Block, segments: list[Segment]) -> bool:
+def _only_numbers_a_note(block: Block, rows: Rows) -> bool:
     """Is this the number of a note, such as "3." with a sentence beside it?"""
     segment = block.parts[0]
     if len(block.parts) > 1 or segment is None or not LIST_NUMBER.fullmatch(segment.text):
         return False
     return any(
         segment.same_row(other) and 0 < other.left - segment.right < 30 and has_words(other.text)
-        for other in segments
+        for _, other in rows.near(segment)
     )
 
 
-def _column(segment: Segment, start: int, segments: list[Segment]) -> str:
+def _column(segment: Segment, start: int, rows: Rows) -> str:
     left = segment.edges[start][0]
     titles = [
         other
-        for other in segments
-        if other.page == segment.page
-        and COLUMN_TITLE.fullmatch(other.text)
-        and other.bottom > segment.top - 3
-        and abs(other.left - left) < 5
+        for other in rows.titles(segment)
+        if other.bottom > segment.top - 3 and abs(other.left - left) < 5
     ]
     return min(titles, key=lambda title: title.bottom).text if titles else ""
 
 
 def label_for(segment: Segment, segments: list[Segment]) -> str:
     """The label just above or below in the same column, and otherwise to the left in the row."""
-    page = [
+    return _label_for(segment, Rows(segments), centered=False)
+
+
+def _label_for(segment: Segment, rows: Rows, centered: bool) -> str:
+    around = [
         other
-        for other in segments
-        if other.page == segment.page
-        and has_words(other.text)
+        for _, other in rows.near(segment, 1.4 * segment.height)
+        if has_words(other.text)
         and not COLUMN_TITLE.fullmatch(other.text)
         and not ENDS_WITH_VALUE.search(other.text)  # a label that already has its value
     ]
-    left = [other for other in page if other.same_row(segment) and other.right <= segment.left + 1]
-    if left and _column(segment, 0, segments):
+    left = [
+        other for other in around if other.same_row(segment) and other.right <= segment.left + 1
+    ]
+    if left and _column(segment, 0, rows):
         return min(left, key=lambda other: other.left).text  # the first cell of a table row
     near = []
-    for other in page:
+    for other in around:
         below = other.top < segment.top
         distance = max(other.bottom - segment.top, segment.bottom - other.top)
-        if abs(other.left - segment.left) < 4 and -3 < distance < 1.4 * segment.height:
+        if _lined_up(other, segment, centered) and -3 < distance < 1.4 * segment.height:
             # In a tight list of labels and values, a label above fits better than one below.
             near.append((distance + (0.3 * segment.height if below else 0), other.text))
     if near:
         return min(near)[1]
-    return max(left, key=lambda other: other.right).text if left else ""
+    if not left:
+        return ""
+    # On a large sheet, words far to the left belong to another drawing.
+    nearest = max(left, key=lambda other: other.right)
+    return nearest.text if segment.left - nearest.right < FAR * segment.height else ""
+
+
+def _lined_up(label: Segment, value: Segment, centered: bool) -> bool:
+    most = 0.6 * value.height if centered else 0
+    return (
+        abs(label.left - value.left) < 4
+        or abs(label.right - value.right) < most
+        or abs(label.left + label.right - value.left - value.right) / 2 < most
+    )

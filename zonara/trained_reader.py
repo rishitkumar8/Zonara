@@ -165,7 +165,8 @@ def load_model(path: Path = MODEL_FILE) -> Model:
 
 
 def read_with_model(segments: list[Segment], model: Model) -> ReaderOutput:
-    sentences, candidates = find_sentences(segments), find_candidates(segments)
+    sentences = find_sentences(segments)
+    candidates = find_candidates(segments, centered_labels=False)
     clear: dict[str, list[Candidate]] = defaultdict(list)
     vague: list[tuple[Candidate, list[str]]] = []
     clear_scores: dict[str, list[float]] = defaultdict(list)
