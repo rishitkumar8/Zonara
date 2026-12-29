@@ -7,13 +7,16 @@ of its own. If a file crashes the reader or asks for too much, only that process
 
 ```mermaid
 flowchart LR
-  B[Browser<br>checks type and size] --> A[API<br>checks again, gives a request ID]
+  B[Browser<br>checks type and size,<br>removes pictures over 4 MB] --> A[API<br>checks again, gives a request ID]
   A -->|PDF through a pipe| W[Worker process<br>limits first, then reads]
   W -->|JSON through a pipe| A
   A -->|checks the JSON| B
 ```
 
-1. `web/app/plans/review.ts` stops empty, large and wrong files early. This only saves time for the user.
+1. `web/app/plans/review.ts` stops empty, huge and wrong files early. This only saves time for the user.
+   A file over 4 MB is opened in the user's own browser, in a worker beside the page. `shrink.ts` replaces
+   each picture with one transparent dot and leaves out unused data. The worker is stopped after 30 seconds.
+   The copy gets no special trust: from here on it is treated like any other file.
 2. `zonara/api.py` counts the bytes as they arrive and stops at 4 MB. It checks for the PDF signature.
 3. `zonara/isolated.py` starts `zonara/worker.py`. No shell is used, and nothing from the user is in the
    command. The PDF goes in through a pipe, without its name.
@@ -28,7 +31,8 @@ No temporary file is made anywhere, so there is none to clean up.
 | Limit | Value | Who enforces it | What the user reads |
 | --- | --- | --- | --- |
 | Size of the file | 4 MB | Our code, while receiving | "larger than 4 MB" |
-| Pages | 10 | Our code, in the worker | "too many pages" |
+| Size before the browser removes pictures | 50 MB | Our code, in the browser only | "larger than 50 MB" |
+| Pages | 20 | Our code, in the worker | "too many pages" |
 | Text | 50,000 letters | Our code, in the worker | "too much text" |
 | Memory | 400 MB for each worker | **The operating system** (Linux) | "had to stop reading" or "too complex" |
 | Processor time | 10 seconds | **The operating system** (Linux, macOS) | "took too long" |
@@ -46,8 +50,8 @@ Use Windows for development, not to host the API.
 Start the API there without `--reload`, which stops Python on Windows from starting the worker.
 
 An ordinary plan uses about 50 MB and 0.3 seconds, of which about 0.2 seconds is the start of the process.
-The drawings of 41 architects took up to 5.1 seconds and 163 MB, with the limits on size and pages lifted for
-the test ([details](real-plan-reading.md)).
+The drawings of 41 architects took up to 5.1 seconds and 117 MB on a test computer, after the browser step. On
+Vercel the slowest one takes about 6.6 seconds, added up from two parts of it ([details](real-plan-reading.md)).
 One test file is 0.1 MB and grows to more than 1 GB when it is opened. The worker ends after about a second, and the
 API keeps answering.
 

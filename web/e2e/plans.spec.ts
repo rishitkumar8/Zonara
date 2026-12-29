@@ -174,10 +174,10 @@ for (const [name, message] of [
   ["16-all-letters-lost.pdf", "It may be a scan"],
   ["6-empty.pdf", "This file is empty"],
   ["7-fake.pdf", "This file is not a PDF"],
-  ["8-huge.pdf", "larger than 4 MB"],
   ["9-password-is-test.pdf", "needs a password"],
   ["10-damaged.pdf", "damaged"],
-  ["11-eleven-pages.pdf", "too many pages"],
+  ["17-twenty-one-pages.pdf", "too many pages"],
+  ["18-large-without-pictures.pdf", "larger than 4 MB, even without its pictures"],
 ]) {
   test(`${name} is refused with a reason, and another file can follow`, async ({ page }) => {
     await upload(page, name);
@@ -185,6 +185,34 @@ for (const [name, message] of [
     await expectAccessible(page);
     await page.getByLabel("Plan or application (PDF)").setInputFiles(join(folder, "1-clear.pdf"));
     await expect(page.getByRole("heading", { name: "Check what Zonara read" })).toBeVisible();
+  });
+}
+
+test("a large file loses its pictures in the browser, and is read as before", async ({ page }) => {
+  let workers = 0;
+  page.on("worker", () => workers++);
+  await upload(page, "1-clear.pdf"); // small enough, so it is sent as it is
+  await expect(page.getByRole("heading", { name: "Check what Zonara read" })).toBeVisible();
+  expect(workers).toBe(0);
+
+  const sent = page.waitForRequest("**/api/plan");
+  await upload(page, "19-large-pictures.pdf");
+  await expect(page.getByRole("heading", { name: "Check what Zonara read" })).toBeVisible();
+  expect(workers).toBe(1);
+  expect(Number((await (await sent).allHeaders())["content-length"])).toBeLessThan(100_000);
+  await expect(page.locator(".badge", { hasText: /^Found$/ })).toHaveCount(16);
+  await expect(item(page, "height_ft")).toContainText("Page 1: DADU height: 18'-6\"");
+  await expect(item(page, "height_ft").getByRole("img")).toBeVisible();
+  // The scan is still recognised, although its picture was not sent.
+  await expect(page.getByText("could not read page 2")).toBeVisible();
+  await expectAccessible(page);
+});
+
+for (const name of ["8-huge.pdf", "11-eleven-pages.pdf"]) {
+  test(`${name} is read, because it is small enough or can be made so`, async ({ page }) => {
+    await upload(page, name);
+    await expect(page.getByRole("heading", { name: "Check what Zonara read" })).toBeVisible();
+    await expect(item(page, "height_ft")).toContainText("18.5 ft");
   });
 }
 

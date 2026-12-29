@@ -163,8 +163,8 @@ function reply(status: number, body: string) {
 test("bad files are stopped before they are sent", async () => {
   assert.match((await problemWith(new File([], "a.pdf"))) ?? "", /empty/);
   assert.match((await problemWith(new File(["hello"], "a.pdf"))) ?? "", /not a PDF/);
-  const large = new File(["%PDF-", new Uint8Array(4 * 1024 ** 2)], "a.pdf");
-  assert.match((await problemWith(large)) ?? "", /larger than 4 MB/);
+  const huge = new File(["%PDF-", new Uint8Array(50 * 1024 ** 2)], "a.pdf");
+  assert.match((await problemWith(huge)) ?? "", /larger than 50 MB/);
   assert.equal(await problemWith(pdf), null);
 });
 
@@ -200,6 +200,29 @@ test("a lost connection and a slow answer give a message", async () => {
   const outcome = await readPlan(pdf);
   AbortSignal.timeout = timeout;
   assert.match(JSON.stringify(outcome), /took too long/);
+});
+
+test("only a large file is made smaller, and only the smaller copy is sent", async () => {
+  let sent: BodyInit | null | undefined;
+  globalThis.fetch = async (_, options) => {
+    sent = options?.body;
+    return new Response("{}");
+  };
+  const unwanted = async () => assert.fail("a small file must stay as it is");
+  await readPlan(pdf, undefined, unwanted);
+  assert.equal(sent, pdf);
+
+  const large = new File(["%PDF-", new Uint8Array(4 * 1024 ** 2)], "a.pdf");
+  const copy = new Blob(["%PDF-1.7 smaller"]);
+  assert.ok("plan" in (await readPlan(large, undefined, async () => copy)));
+  assert.equal(sent, copy);
+
+  sent = undefined;
+  const error = async (smaller: Blob | null) =>
+    JSON.stringify(await readPlan(large, undefined, async () => smaller));
+  assert.match(await error(null), /could not make it smaller/);
+  assert.match(await error(large), /even without its pictures/);
+  assert.equal(sent, undefined);
 });
 
 test("the name of the file is not sent", async () => {

@@ -3,8 +3,8 @@
 The first reader was made with made-up letters and tables. Real drawings took too long to read, or gave nothing.
 This page explains why, what changed, and how well it works now.
 
-**In short:** 17 of 41 public drawings could be read before, and 21 can be read now. The other 20 are over the
-limits of 4 MB and 10 pages. Reading is fast now. It is **not** accurate enough
+**In short:** 17 of 41 public drawings could be read at first, then 21, and 40 since
+[large and long plans](#large-and-long-plans) are accepted. Reading is fast now. It is **not** accurate enough
 to use a value without checking it.
 
 ## Why it was slow
@@ -51,11 +51,13 @@ in California.
 Only the third set says something about new plans. It has 12 plans, from the same city and year as most of the
 others. The true values were written down by the author of the reader, and no second person has checked them.
 
-`python scripts/score_drawings.py FOLDER --save` measures it again. The PDFs are not in this repository.
+`python scripts/score_drawings.py FOLDER --save` measures it again. The PDFs are not in this repository. Files
+over 4 MB first go through the same step as in the browser, so it needs Node.js and `npm ci` in `web/`.
 
 ## Results
 
-"Website" uses the real limits. "Lifted" ignores the size and page limits, and allows 60 seconds, to see how the
+These results are from before large and long plans were accepted. "Website" uses the limits of that time, 4 MB and
+10 pages. "Lifted" ignores the size and page limits, and allows 60 seconds, to see how the
 reading itself works.
 
 | Set | Limits | Plans read, before → after | Right values | Wrong values | Debatable |
@@ -93,10 +95,34 @@ version 2, and two corrections that were found when they were joined. Lifted lim
 
 Both corrections were made after the third set was scored, and did not change its result.
 
+## Large and long plans
+
+20 of the 41 plans used to be refused: 14 for their size, 2 for their pages and 4 for both. Vercel's free plan
+accepts [at most 4.5 MB](https://vercel.com/docs/functions/limitations) in a request, so the size limit of 4 MB
+cannot simply be raised.
+
+Photos and renderings make these files large, and Zonara cannot read pictures. So for a file over 4 MB, the
+browser makes a copy in which each picture is one transparent dot (`web/app/plans/shrink.ts`). Nothing else on
+the page changes. No plan is larger than 3.2 MB then. The page limit went from 10 to 20, because the longest plan
+has 17 pages and the slowest needs about 6.6 of the 10 seconds on Vercel.
+
+| Website, version 4 | Plans read | Right | Wrong | Debatable | Unclear | Missed |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4 MB and 10 pages, as sent | 21 | 11 | 6 | 1 | 14 | 100 |
+| Pictures removed over 4 MB, and 20 pages | 40 | 35 | 8 | 14 | 47 | 42 |
+
+- **The reader is not more accurate.** More plans reach it. For each of the 40 plans, the values and the warnings
+  about scans are the same as for the original file.
+- One plan (h093) is still refused, for its 73,000 letters. With that limit lifted it gave one right value and
+  four wrong ones.
+- The picture beside a value shows the words and lines, without photos. White words on a dark photo could become
+  hard to see there. That did not happen in these plans, and the page also shows the words as text.
+- A large file that is damaged or needs a password is refused in the browser.
+- The library that opens the PDF in the browser is [@cantoo/pdf-lib](https://www.npmjs.com/package/@cantoo/pdf-lib)
+  (MIT). It is about 230 KB to download, and only when a file is over 4 MB. It never runs on the server.
+
 ## What is still wrong
 
-- **20 of the 41 plans are refused** before they are read, because of their size or number of pages.
-  Vercel accepts at most 4.5 MB, so the size limit cannot simply be raised.
 - A required setback in a table headed only "setback" is shown as the setback of the plan.
 - "A roof height that allows it to be used on sites of 30 feet" gave a height of 30 feet.
 - "STREET" beside 5'-0" on a sheet with two layouts gave a front setback of 5 feet.

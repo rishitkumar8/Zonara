@@ -50,7 +50,8 @@ export function PlanUpload({ onRead }: { onRead: (plan: PlanReading) => void }) 
         <div className="field">
           <label htmlFor="pdf">Plan or application (PDF)</label>
           <p id="pdf-help" className="help">
-            Up to {MAX_PAGES} pages and {MAX_MB} MB, without a password. Scans and photos do not work
+            Up to {MAX_PAGES} pages, without a password. If the file is larger than {MAX_MB} MB, your
+            browser first removes its pictures, which Zonara cannot read. Scans and photos do not work
             yet.
           </p>
           <input

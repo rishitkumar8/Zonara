@@ -7,6 +7,9 @@ evaluation/drawings/truth.json has the address of each PDF and its true values. 
 their designers, so they are not in this repository. Each one is read twice in a process of its own
 with 400 MB of memory: once with the limits of the website, and once without the limits on size and
 pages and with 60 seconds instead of 10, to see what is inside. docs/real-plan-reading.md
+
+As on the website, a file over the size limit first loses its pictures. That needs Node.js and the
+packages of web/.
 """
 
 import argparse
@@ -17,6 +20,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT))
+from zonara.reading import MAX_BYTES  # noqa: E402
+
+SHRINK = ["node", "--no-warnings", str(ROOT / "web" / "scripts" / "shrink.ts")]
 FILES = ROOT / "evaluation" / "drawings"
 READ = """
 import json, resource, sys
@@ -44,7 +51,10 @@ print(json.dumps({
 
 def read(path: Path, limits: str) -> dict:
     command = [sys.executable, "-c", READ, limits]
-    done = subprocess.run(command, input=path.read_bytes(), capture_output=True, cwd=ROOT)
+    data = path.read_bytes()
+    if limits == "live" and len(data) > MAX_BYTES:
+        data = subprocess.run(SHRINK, input=data, stdout=subprocess.PIPE, check=True).stdout
+    done = subprocess.run(command, input=data, capture_output=True, cwd=ROOT)
     if done.returncode:  # stopped by the operating system
         return {"problem": "too_slow" if done.returncode == -24 else "failed"}
     return json.loads(done.stdout)

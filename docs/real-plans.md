@@ -70,7 +70,9 @@ Copy [real-plan-record.yaml](real-plan-record.yaml) once for each plan:
 You do not send the plans to anyone, not even in a chat with Claude.
 
 1. Save each PDF in `private/real-plans/` on your own computer, as `plan-a.pdf`, `plan-b.pdf` and
-   `plan-c.pdf`. If one is larger than 4 MB or 10 pages, print only the useful pages to a new PDF.
+   `plan-c.pdf`. If one has more than 20 pages, print only the useful pages to a new PDF.
+   If one is larger than 4 MB, make a smaller copy as the website does, in the folder `web/`:
+   `node scripts/shrink.ts < large.pdf > plan-a.pdf`.
 2. Fill in one record for each plan, as above. Put `sure: yes` only where you compared the page yourself,
    and fill in `by_me_on` when you have finished.
 3. Run this on your own computer. It needs no internet connection:
