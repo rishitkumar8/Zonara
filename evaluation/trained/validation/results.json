@@ -1,6 +1,6 @@
 {
   "reader": "trained model 2",
-  "reader_sha256": "a8cd665f5722aea026ccb3f754d228a5c1be855e7200b52a63d3fa71b59c21a7",
+  "reader_sha256": "9f90666eb878d8478e121a4427fde2c453f5fdd64853bb2abb80b36fd00b7e90",
   "split": "validation",
   "documents": 200,
   "failed_pdfs": {

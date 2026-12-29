@@ -11,7 +11,13 @@ import re
 from collections import defaultdict
 from typing import Any
 
-from .candidates import BLANK, Candidate, Sentence, find_candidates, find_sentences
+from .candidates import (
+    BLANK,
+    Candidate,
+    Sentence,
+    find_candidates,
+    find_sentences,
+)
 from .drawing_details import is_a_detail
 from .pdf_text import Segment
 from .plan_schema import FIELDS, CaseMention, Kind, Mention, Reading, State

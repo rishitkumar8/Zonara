@@ -101,6 +101,7 @@ development feedback and not a fair test. Write the change in this table:
 | Date | Change | Practice score afterwards |
 | --- | --- | --- |
 | 24 December 2026 | None. This is the first score | 99 of 263 |
+| 29 December 2026 | Version 3, for [real drawings](real-plan-reading.md): sideways text, fractions, labels that are centered. The practice PDFs were scored several times during this work, so this is not a fair test | 104 of 263 |
 
 One change was tried and **not kept**, to measure a cause: letting a value stand up to 20 points to
 the right of the label above it. It finds 200 of 263 values. That number is development feedback.
