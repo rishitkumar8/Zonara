@@ -2,8 +2,8 @@
 
     python scripts/make_test_pdfs.py test-pdfs
 
-Everything in them is made up. Files 1 to 4 can be read. Files 5 to 11 must be refused, each for
-another reason.
+Everything in them is made up. Files 1 to 4 and 12 can be read. Files 5 to 11 must be refused, each
+for another reason.
 """
 
 import argparse
@@ -43,18 +43,23 @@ TWO_VALUES = [
     ("DADU floor area", "760 to 820 SF"),
     ("Front setback", "about 58 ft"),
 ]
-# A person sees that 30 ft is the neighbor's cottage, and that the new one is 17 ft high. The reader
-# only knows the words "cottage height".
-WRONG = [
+# 30 ft is the neighbor's cottage, and the new one is 17 ft high. Version 1 of the reader chose 30 ft.
+NEXT_DOOR = [
     ("Lot size", "6,100 SF"),
     ("Cottage height on the property next door", "30 ft"),
     ("Top of the little house", "17 ft"),
     ("DADU bedrooms", "1"),
     ("Rear setback", "6 ft"),
 ]
+# Nothing says how high the new cottage is, so the reader must not choose.
+ONLY_NEXT_DOOR = [
+    ("Lot size", "6,100 SF"),
+    ("Cottage height on the property next door", "30 ft"),
+    ("Rear setback", "6 ft"),
+]
 OTHER_WORDS = [
     ("How big is our plot?", "5,500 SF"),
-    ("Top of the little house", "16 ft"),
+    ("Peak of the little place", "16 ft"),
     ("From the back fence", "8 ft"),
     ("Places to sleep", "2"),
 ]
@@ -100,7 +105,7 @@ def files() -> dict[str, bytes]:
     return {
         "1-clear.pdf": clear,
         "2-two-values.pdf": pdf(TWO_VALUES, ["The rear setback is 7 ft."]),
-        "3-wrong-height.pdf": pdf(WRONG),
+        "3-wrong-height.pdf": pdf(NEXT_DOOR),
         "4-other-words.pdf": pdf(OTHER_WORDS),
         "5-scan.pdf": scan(),
         "6-empty.pdf": b"",
@@ -109,6 +114,7 @@ def files() -> dict[str, bytes]:
         "9-password-is-test.pdf": locked(),
         "10-damaged.pdf": clear[:400],
         "11-eleven-pages.pdf": pdf(CLEAR, pages=11),
+        "12-next-door-only.pdf": pdf(ONLY_NEXT_DOOR),
     }
 
 

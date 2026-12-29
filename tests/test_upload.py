@@ -181,8 +181,14 @@ def test_a_value_that_is_repeated_too_often_still_gives_a_small_reply(monkeypatc
 
 def test_the_files_for_the_manual_test_do_what_its_page_says():
     files = make_test_pdfs.files()
-    wrong = read_upload(files["3-wrong-height.pdf"]).prediction.fields["height_ft"]
-    assert (wrong.reading.value, wrong.status) == (30, "found")
+    height = read_upload(files["3-wrong-height.pdf"]).prediction.fields["height_ft"]
+    assert (height.reading.value, height.status) == (17, "found")
+    assert height.snippets == ["Top of the little house | 17 ft"]
+    unsure = read_upload(files["12-next-door-only.pdf"]).prediction.fields["height_ft"]
+    assert (unsure.reading.value, unsure.status) == (None, "ambiguous")
+    assert [mention.value for mention in unsure.reading.mentions] == [30]
+    other = read_upload(files["4-other-words.pdf"]).prediction.fields.values()
+    assert {field.status for field in other} == {"not found"}
     two = read_upload(files["2-two-values.pdf"]).prediction.fields["rear_setback_ft"]
     assert two.status == "ambiguous" and [m.value for m in two.reading.mentions] == [5, 7]
     clear = read_upload(files["1-clear.pdf"]).prediction.fields

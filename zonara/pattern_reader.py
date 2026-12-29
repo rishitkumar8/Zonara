@@ -9,10 +9,12 @@ practice PDFs: see docs/baseline.md.
 
 import re
 from collections import defaultdict
+from collections.abc import Sequence
 from typing import Any
 
 from .candidates import (
     BLANK,
+    PATTERN,
     Candidate,
     Sentence,
     find_candidates,
@@ -30,19 +32,40 @@ from .prediction import (
     read_plan,
 )
 
-NAME = "fixed patterns 1"
+NAME = "fixed patterns 2"
 
 NEW = (
     r"\bdadu\b|cottage|backyard|\bnew\b|proposed (?:unit|building|home|house|structure)"
     r"|accessory (?:dwelling|unit|building|structure)|detached (?:unit|dwelling|adu)"
     r"|(?:guest|carriage|laneway) house"
+    r"|\b(?:little|small|tiny|second|rear|back|garden) (?:house|home)\b"
 )
 HOUSE = r"\b(?:house|home|residence|main dwelling)(?:'s)?\b"
 HOUSE_FIRST = rf"(?:the |our )?(?:main |existing |principal |primary )?{HOUSE}(?! (?:and|to)\b)"
 OTHER_THINGS = (
     r"\b(?:sheds?|garage|carport|fence|decks?|driveway|parking|eaves?|porch(?:es)?|patio|paving"
-    r"|lawn|garden|trees?|sewer|ceiling|scale|parcel no|built|amps?|street width|alley width)\b"
+    r"|lawn|garden(?! (?:house|home))|trees?|retaining walls?"
+    r"|sewer|ceiling|scale|parcel no|built|amps?|street width|alley width)\b"
 )
+# Another property. The word "neighborhood" is not here, because it is in the name of a zone.
+NEIGHBOR = (
+    r"\bnext[ -]door\b|\bneighbou?r(?:s|ing)?\b|\babutters?\b"
+    r"|\bacross the (?:street|alley|road)\b"
+    r"|\b(?:lot|property|parcel|house|home|building|cottage) (?:to|on) the (?:north|south|east|west)\b"
+    r"|\b(?:adjacent|adjoining|abutting|nearby|surrounding) (?:\w+ )?"
+    r"(?:lots?|propert(?:y|ies)|parcels?|houses?|homes?|buildings?|cottages?|residences?|dadus?)\b"
+)
+# The building that is there today, without the word "house". HOUSE covers the others.
+EXISTING = (
+    r"\b(?:main|existing|principal|primary|original) (?:\w+ )?"
+    r"(?:building|bldg|structure|dwelling|unit)\b"
+    r"|\b(?:building|bldg|structure),? \(?existing\b|\bsfr\b"
+)
+# Fields that a neighbor has too. Not setbacks: "5 ft to the neighbor's lot line" is about our lot.
+ABOUT_A_PROPERTY = {
+    "lot_sqft", "cottage_sqft", "total_floor_sqft", "covered_sqft", "height_ft", "roof_rise_per_12",
+    "bedrooms",
+}  # fmt: skip
 TOGETHER = r"total|combined|together|\ball\b|every|\bsum\b|whole|\bboth\b|entire"
 
 SETBACKS = (
@@ -126,6 +149,7 @@ RULES: dict[Kind, list[tuple[str, str | None, tuple[str, ...]]]] = {
     ],
     Kind.YES_NO: [(r"\balley\b", None, ("rear_on_alley",))],
 }  # fmt: skip
+ANOTHER_BUILDING = "This may be about another building."
 ABOUT_THE_HOUSE = {"cottage_sqft", "height_ft", "roof_rise_per_12", "bedrooms", *SETBACKS}
 
 # Words that show what is missing when a label has no value. "NEW DADU" alone is only a title.
@@ -145,6 +169,12 @@ UNFINISHED = re.compile(
 
 A_LIMIT = re.compile(
     r"^\W*(?:max|min|maximum|minimum|allowed|required|limit|permitted)\b", re.IGNORECASE
+)
+# "Maximum height" alone is the rule. "Max. ridge height, new unit" describes the plan.
+A_LIMIT_ALONE = re.compile(
+    r"(?:max\.?|maximum) (?:building |structure )?height|(?:building )?height limit"
+    r"|(?:.* )?(?:allowed|allowable|permitted) (?:\w+ )?height\b.*",
+    re.IGNORECASE,
 )
 A_COMPARISON = re.compile(
     r"\b(?:than|past|over|under|at least|at most|up to|exceeds?|allowed|required|limit|code)$",
@@ -194,10 +224,14 @@ def read_with_patterns(segments: list[Segment]) -> ReaderOutput:
     sentences = find_sentences(segments)
     clear: dict[str, list[Candidate]] = defaultdict(list)
     vague: list[tuple[Candidate, tuple[str, ...]]] = []
+    doubtful: dict[str, list[Candidate]] = defaultdict(list)
     candidates = find_candidates(segments)
     for candidate in candidates:
         fields = fields_for(candidate)
-        if len(fields) == 1:
+        if is_about_another_building(candidate, fields):
+            for field in fields:
+                doubtful[field].append(candidate)
+        elif len(fields) == 1:
             clear[fields[0]].append(candidate)
         elif fields:
             vague.append((candidate, fields))
@@ -210,7 +244,10 @@ def read_with_patterns(segments: list[Segment]) -> ReaderOutput:
     unreadable = _labels_without_a_value(sentences, candidates)
     return ReaderOutput(
         fields={
-            field: _predict(clear[field], unclear[field], unreadable.get(field)) for field in FIELDS
+            field: _predict(
+                clear[field], unclear[field], unreadable.get(field), doubtful.get(field, [])
+            )
+            for field in FIELDS
         },
         special_cases=_special_cases(sentences),
     )
@@ -236,13 +273,41 @@ def fields_for(candidate: Candidate) -> tuple[str, ...]:
     return _match(candidate.kind, _tidy(candidate.sentence)) or fields
 
 
+def is_about_another_building(candidate: Candidate, fields: tuple[str, ...]) -> bool:
+    """Is this about a neighbor, or about the building that is there today?
+
+    Such a value is never the answer. It is only shown for a person to judge, when nothing better is
+    found.
+    """
+    if not ABOUT_A_PROPERTY.intersection(fields):
+        return False
+    sentence = _tidy(candidate.sentence)
+    words = _tidy(candidate.label or f"{candidate.before} {candidate.after}")
+    if not candidate.label and not _match(candidate.kind, words):
+        words = sentence  # the words beside the value do not say what it is
+    if re.search(NEIGHBOR, words):
+        return True
+    # "Ours and the neighbor's are 17 ft and 30 ft tall" does not say which value is ours.
+    several = len(PATTERN.findall(sentence)) > 1
+    if several and re.search(NEIGHBOR, sentence) and not re.search(NEW, words):
+        return True
+    is_main = re.search(EXISTING, words) and not re.search(NEW, words)
+    return bool(is_main and ABOUT_THE_HOUSE.intersection(fields))
+
+
 def is_limit(candidate: Candidate) -> bool:
     """Is this what the rules allow, or what is there today, and not what is planned?"""
     return bool(
         OTHER_COLUMN.search(candidate.column)
         or A_LIMIT.search(candidate.after)
         or A_COMPARISON.search(candidate.before)
+        or _is_limit_alone(candidate)
     )
+
+
+def _is_limit_alone(candidate: Candidate) -> bool:
+    words = (candidate.label or candidate.before).strip(" .:=")
+    return bool(A_LIMIT_ALONE.fullmatch(words))
 
 
 def _match(kind: Kind, words: str) -> tuple[str, ...]:
@@ -273,7 +338,10 @@ def _correct(word: str) -> str:
 
 
 def _predict(
-    clear: list[Candidate], unclear: list[tuple[Candidate, list[str]]], unreadable: str | None
+    clear: list[Candidate],
+    unclear: list[tuple[Candidate, list[str]]],
+    unreadable: str | None,
+    doubtful: Sequence[Candidate] = (),
 ) -> FieldPrediction:
     if clear:
         return _from_clear(clear)
@@ -291,6 +359,13 @@ def _predict(
         return FieldPrediction(
             status=Status.UNSUPPORTED,
             reason=f"The label is there, but no value could be read beside it: {unreadable}",
+        )
+    if doubtful:
+        return FieldPrediction(
+            status=Status.AMBIGUOUS,
+            reading=Reading(state=State.AMBIGUOUS, mentions=[_mention(c) for c in doubtful]),
+            snippets=[_snippet(candidate) for candidate in doubtful],
+            reason=ANOTHER_BUILDING,
         )
     return FieldPrediction(status=Status.NOT_FOUND, reading=Reading(state=State.ABSENT))
 
@@ -350,7 +425,11 @@ def _labels_without_a_value(
     This only matters for a field that is not found anywhere else.
     """
     answered = {
-        words for c in candidates if not is_limit(c) for words in (c.sentence, c.label) if words
+        words
+        for c in candidates
+        if not is_limit(c) or _is_limit_alone(c)
+        for words in (c.sentence, c.label)
+        if words
     }
     found: dict[str, str] = {}
     for sentence in sentences:

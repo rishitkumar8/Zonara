@@ -34,6 +34,8 @@ To read one PDF in Python: `zonara.pattern_reader.read_pdf(data)`.
 3. `zonara/pattern_reader.py` compares those words with a list of patterns for each field. It drops
    limits ("5 ft min"), other columns ("Allowed", "House today") and other things (the main house, a
    fence, a shed).
+   A value of a neighbor, or of the building that is there today, is never the answer. If nothing better
+   is found, the field is "ambiguous" and shows that value with its words.
 4. `zonara/prediction.py` holds the result. Every reader returns this format, so a trained model can
    replace step 3. The format is saved in `evaluation/prediction_v1.json`.
 
@@ -101,9 +103,42 @@ development feedback and not a fair test. Write the change in this table:
 | Date | Change | Practice score afterwards |
 | --- | --- | --- |
 | 24 December 2026 | None. This is the first score | 99 of 263 |
+| 28 December 2026 | Version 2 of the reader. It leaves out neighbors, the existing building and limits, and knows names such as "little house". It was not written from the practice mistakes | 99 of 263 |
 
 One change was tried and **not kept**, to measure a cause: letting a value stand up to 20 points to
 the right of the label above it. It finds 200 of 263 values. That number is development feedback.
+
+## Version 2: whose height is it?
+
+Version 1 read "Cottage height on the property next door: 30 ft" and left out "Top of the little house:
+17 ft". It matched "cottage" and "height", did not know "next door", and took every "house" for the main
+house. The order and the distance on the page made no difference.
+
+| | Version 1 | Version 2 |
+| --- | --- | --- |
+| Training, values found | 26,476 of 27,709 | The same |
+| Validation, values found | 2,674 of 2,806 | The same |
+| Practice, values found | 99 of 263 | The same |
+
+The made-up plans have no neighbors in these words, so these scores only show that nothing got worse. The
+rules and their tests in `tests/test_pattern_reader.py` were written together. **They are not independent
+evidence** of how often the reader is right on wording that nobody planned for.
+
+Two warnings for the next change:
+
+- The plain word "wall" must not be left out. "Averaged along the wall, the side boundary is 3 ft away" is a
+  setback, and a trial lost 75 of them.
+- Do not add "neighborhood" to the words for a neighbor. "Neighborhood Residential" is the name of a zone.
+
+**Still wrong.** Before the last rules were added, 12 new wordings were tried that nobody had planned for. Ten
+gave a wrong height as "found". Rules now cover seven of the ten. These three are still read as our height:
+
+- "Height of cottage at 1234 Pine St (not this lot): 30 ft"
+- "Previous cottage height (demolished): 14 ft"
+- "Typical cottage height in Seattle: 24 ft"
+
+Still missed: "At its highest point the new cottage reaches 18 ft", and "Roof peak, detached ADU". A list of
+words will never be complete, so the user must compare every value.
 
 ## Known limits
 
