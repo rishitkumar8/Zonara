@@ -51,7 +51,7 @@ Start the API there without `--reload`, which stops Python on Windows from start
 
 An ordinary plan uses about 50 MB and 0.3 seconds, of which about 0.2 seconds is the start of the process.
 The drawings of 41 architects took up to 5.1 seconds and 117 MB on a test computer, after the browser step. On
-Vercel the slowest one takes about 6.6 seconds, added up from two parts of it ([details](real-plan-reading.md)).
+Vercel the slowest one took 5.8 seconds ([details](real-plan-reading.md)).
 One test file is 0.1 MB and grows to more than 1 GB when it is opened. The worker ends after about a second, and the
 API keeps answering.
 

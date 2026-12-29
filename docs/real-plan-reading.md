@@ -104,12 +104,14 @@ cannot simply be raised.
 Photos and renderings make these files large, and Zonara cannot read pictures. So for a file over 4 MB, the
 browser makes a copy in which each picture is one transparent dot (`web/app/plans/shrink.ts`). Nothing else on
 the page changes. No plan is larger than 3.2 MB then. The page limit went from 10 to 20, because the longest plan
-has 17 pages and the slowest needs about 6.6 of the 10 seconds on Vercel.
+has 17 pages and the slowest took 5.8 seconds on Vercel, where 10 seconds of processor time are allowed.
 
 | Website, version 4 | Plans read | Right | Wrong | Debatable | Unclear | Missed |
 | --- | --- | --- | --- | --- | --- | --- |
 | 4 MB and 10 pages, as sent | 21 | 11 | 6 | 1 | 14 | 100 |
 | Pictures removed over 4 MB, and 20 pages | 40 | 35 | 8 | 14 | 47 | 42 |
+
+`evaluation/drawings/results-before-larger-plans.json` keeps the results of the first row for comparison.
 
 - **The reader is not more accurate.** More plans reach it. For each of the 40 plans, the values and the warnings
   about scans are the same as for the original file.
