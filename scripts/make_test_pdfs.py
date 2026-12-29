@@ -2,12 +2,14 @@
 
     python scripts/make_test_pdfs.py test-pdfs
 
-Everything in them is made up. Files 1 to 4 and 12 to 15 can be read, but 13 and 14 have pages that
-are only pictures, and 15 has letters without names. Files 5 to 11 and 16 must be refused.
+Everything in them is made up. Files 1 to 4, 11 to 15 and 19 can be read, but 13, 14 and 19 have pages
+that are only pictures, and 15 has letters without names. The browser can also make 8 small enough,
+and the API must refuse it. Files 5 to 7, 9, 10 and 16 to 18 must be refused.
 """
 
 import argparse
 import io
+import random
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -147,6 +149,38 @@ def letters_without_names(*pages: tuple[list[tuple[str, str]], int]) -> bytes:
     return file.getvalue().replace(b"Q" * 10, b"\x04\x05\x06\x07\x0e" * 2)
 
 
+def noise(width: int, height: int) -> ImageReader:
+    """A picture that cannot be compressed, like a detailed photo. It is the same every time."""
+    pixels = random.Random(1).randbytes(width * height * 3)
+    return ImageReader(Image.frombytes("RGB", (width, height), pixels))
+
+
+def large_pictures() -> bytes:
+    """Over 4 MB because of a photo beside the text of page 1, and a scan on page 2."""
+    file = io.BytesIO()
+    canvas = Canvas(file, pagesize=(612, 792), invariant=1)
+    photo = noise(1200, 1200)
+    canvas.drawString(60, 740, NOTE)
+    for row, (label, value) in enumerate(CLEAR):
+        canvas.drawString(60, 700 - 26 * row, label)
+        canvas.drawString(340, 700 - 26 * row, value)
+    canvas.drawImage(photo, 60, 60, 200, 200)
+    canvas.showPage()
+    canvas.drawImage(photo, 0, 0, 612, 792)
+    canvas.save()
+    return file.getvalue()
+
+
+def large_without_pictures() -> bytes:
+    """Over 4 MB on the page itself, so removing pictures does not help."""
+    file = io.BytesIO()
+    canvas = Canvas(file, pagesize=(612, 792), invariant=1, pageCompression=0)
+    canvas.drawString(60, 740, NOTE)
+    canvas.addLiteral("% " + random.Random(1).randbytes(2_500_000).hex())
+    canvas.save()
+    return file.getvalue()
+
+
 def locked() -> bytes:
     writer = PdfWriter(clone_from=PdfReader(io.BytesIO(pdf(CLEAR))))
     writer.encrypt("test", algorithm="RC4-128")
@@ -174,6 +208,9 @@ def files() -> dict[str, bytes]:
         "14-scan-with-page-number.pdf": scan_with_page_number(),
         "15-some-letters-lost.pdf": letters_without_names((CLEAR[:6], 40), ([], 60)),
         "16-all-letters-lost.pdf": letters_without_names(([], 40), ([], 60)),
+        "17-twenty-one-pages.pdf": pdf(CLEAR, pages=21),
+        "18-large-without-pictures.pdf": large_without_pictures(),
+        "19-large-pictures.pdf": large_pictures(),
     }
 
 

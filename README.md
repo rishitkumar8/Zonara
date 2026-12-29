@@ -104,14 +104,16 @@ makes files to try, and [this page](docs/upload-tests.md) says what each one sho
 
 ## Reading a PDF
 
-1. The browser sends the PDF to the API. The API does not trust the browser: it checks the type, the size
-   (4 MB), the pages (10) and the text again.
+1. If the PDF is larger than 4 MB, the browser first makes a copy without its pictures, which Zonara cannot
+   read anyway. The words, the lines and their places stay the same. [Why](docs/real-plan-reading.md#large-and-long-plans)
+2. The browser sends the PDF to the API. The API does not trust the browser: it checks the type, the size
+   (4 MB), the pages (20) and the text again.
    Then a separate process opens the PDF, with limits on memory and time. A bad file can only stop that
    process. [How this works, and what it does not protect against](docs/pdf-safety.md).
-2. The reader finds 16 values. For each one it keeps the words, the page and the place on the page.
-3. The user compares each value with a picture of that place, and changes what is wrong. The page keeps
+3. The reader finds 16 values. For each one it keeps the words, the page and the place on the page.
+4. The user compares each value with a picture of that place, and changes what is wrong. The page keeps
    showing what Zonara read beside each change.
-4. The confirmed numbers go to the ten checks. Code decides pass or fail, never the reader.
+5. The confirmed numbers go to the ten checks. Code decides pass or fail, never the reader.
 
 The PDF is not saved, and neither are the changes. They are gone when the page is closed or reloaded.
 
@@ -127,7 +129,8 @@ reader under "How did Zonara read this?". The fixed patterns do not give a confi
   [names the pages](docs/pdf-safety.md#pages-that-are-only-pictures) that were not.
 - On 12 real drawings that it had not seen, it gave 8 right values and 2 wrong ones, and found about a quarter
   of the values that are printed. Every value must be checked. [Results](docs/real-plan-reading.md).
-- The PDFs of architects are often larger than 4 MB or longer than 10 pages. Those are refused.
+- A PDF with more than 20 pages, more than 50,000 letters, or more than 4 MB without its pictures is refused.
+  Of 41 public drawings, one is, for its number of letters.
 - It can still take a number from the wrong building. It knows common words for a neighbor and for the
   existing building, and shows such a number as "Not clear". Other words can mislead it, so every value
   needs a look from the user.

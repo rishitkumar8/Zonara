@@ -1,8 +1,11 @@
 import type { Answers, Field } from "../api.ts";
+import { type Shrink, shrinkInWorker } from "./shrink-in-worker.ts";
 
 // The same limits as zonara/reading.py. The server checks them again.
 export const MAX_MB = 4;
-export const MAX_PAGES = 10;
+export const MAX_PAGES = 20;
+// A larger file first loses its pictures in the browser. A phone needs memory for that.
+export const MAX_MB_TO_SHRINK = 50;
 
 /** One place in the PDF that gives a value. */
 export type Mention = {
@@ -221,8 +224,8 @@ export function sourceNote(
 /** Check a file before sending it. The server checks everything again. */
 export async function problemWith(file: File): Promise<string | null> {
   if (file.size === 0) return "This file is empty. Choose another PDF.";
-  if (file.size > MAX_MB * 1024 ** 2) {
-    return `This file is larger than ${MAX_MB} MB. Choose a smaller PDF.`;
+  if (file.size > MAX_MB_TO_SHRINK * 1024 ** 2) {
+    return `This file is larger than ${MAX_MB_TO_SHRINK} MB. Choose a smaller PDF.`;
   }
   const start = new TextDecoder("latin1").decode(await file.slice(0, 1024).arrayBuffer());
   return start.includes("%PDF-")
@@ -232,20 +235,35 @@ export async function problemWith(file: File): Promise<string | null> {
 
 const NOT_READ = "The PDF could not be read. Try again in a minute, or type the numbers instead.";
 const TOO_SLOW = "Reading took too long. Try again, or type the numbers instead.";
+const NOT_SHRUNK =
+  `This file is larger than ${MAX_MB} MB, and your browser could not make it smaller. It may be` +
+  " damaged or need a password. Export it again, or type the numbers instead.";
+const STILL_LARGE =
+  `This file is larger than ${MAX_MB} MB, even without its pictures. Upload only the pages with the` +
+  " numbers, or type the numbers instead.";
 export const WAIT_SECONDS = 60; // a sleeping free server needs up to a minute
 
 export async function readPlan(
   file: File,
   cancel?: AbortSignal,
+  shrink: Shrink = shrinkInWorker,
 ): Promise<{ plan: PlanReading } | { error: string }> {
-  const slow = AbortSignal.timeout(WAIT_SECONDS * 1000);
+  let slow: AbortSignal | undefined;
   try {
     const problem = await problemWith(file);
     if (problem) return { error: problem };
+    let sent: Blob = file; // only the contents. The name of the file is not sent
+    if (file.size > MAX_MB * 1024 ** 2) {
+      const smaller = await shrink(file, cancel);
+      if (!smaller) return { error: NOT_SHRUNK };
+      if (smaller.size > MAX_MB * 1024 ** 2) return { error: STILL_LARGE };
+      sent = smaller;
+    }
+    slow = AbortSignal.timeout(WAIT_SECONDS * 1000);
     const response = await fetch("/api/plan", {
       method: "POST",
       headers: { "Content-Type": "application/pdf" },
-      body: file, // only the contents. The name of the file is not sent
+      body: sent,
       signal: cancel ? AbortSignal.any([slow, cancel]) : slow,
     });
     const body = await response.json();
@@ -254,7 +272,7 @@ export async function readPlan(
     if (body.problem || response.status === 429) return { error: body.detail };
   } catch {
     // The network failed, the reply was not JSON, or it took too long.
-    if (slow.aborted) return { error: TOO_SLOW };
+    if (slow?.aborted) return { error: TOO_SLOW };
   }
   return { error: NOT_READ };
 }

@@ -7,7 +7,7 @@ Make the files first. Everything in them is made up:
 Start the API and the website as the [README](../README.md#run-it) describes, and open
 http://localhost:3000/plans. Do it once on a computer and once in a narrow window or on a phone.
 
-## Eight PDFs: check and correct
+## PDFs that can be read: check and correct
 
 | | File | What you should see |
 | --- | --- | --- |
@@ -21,6 +21,9 @@ http://localhost:3000/plans. Do it once on a computer and once in a narrow windo
 | 14 | `14-scan-with-page-number.pdf` | "No numbers found in this PDF", and "Zonara could not read page 1" |
 | 15 | `15-some-letters-lost.pdf` | "Zonara could not read page 2", and "Zonara could not read some letters on page 1". Lot size is there |
 | 16 | `16-all-letters-lost.pdf` | Refused: "It may be a scan" |
+| 8 | `8-huge.pdf` | The same 16 numbers as file 1. It has about 31 MB, but nearly all of it is filler, which the browser leaves out |
+| 11 | `11-eleven-pages.pdf` | 16 numbers. Up to 20 pages are allowed |
+| 19 | `19-large-pictures.pdf` | The same 16 numbers as file 1, and "Zonara could not read page 2". It has 5 MB of pictures. They are missing from the small pictures beside the numbers, and the words are not |
 
 ### Correct a number
 
@@ -43,20 +46,21 @@ Use `3-wrong-height.pdf`.
 | --- | --- | --- | --- |
 | 6 | `6-empty.pdf` | 0 bytes | "This file is empty" |
 | 7 | `7-fake.pdf` | A text file with a new name | "This file is not a PDF" |
-| 8 | `8-huge.pdf` | About 31 MB | "This file is larger than 4 MB" |
 | 9 | `9-password-is-test.pdf` | Locked with a password | "This PDF needs a password" |
 | 10 | `10-damaged.pdf` | The second half is missing | "This PDF is damaged" |
-| 11 | `11-eleven-pages.pdf` | One page too many | "This PDF has too many pages" |
+| 17 | `17-twenty-one-pages.pdf` | One page too many | "This PDF has too many pages" |
+| 18 | `18-large-without-pictures.pdf` | 5 MB on the page itself | "larger than 4 MB, even without its pictures" |
 
 After each one, upload `1-clear.pdf`. It must work, because one bad file must not stop the next.
 
 ### Huge, empty and fake: step by step
 
-1. Open `/plans` and upload `8-huge.pdf`. The answer comes at once, because your browser stops it before
-   sending. The upload box stays ready.
+1. Open `/plans` and upload `18-large-without-pictures.pdf`. Your browser stops it before sending. The upload
+   box stays ready.
 2. Upload `1-clear.pdf`. You should see 16 numbers.
 3. Do the same with `6-empty.pdf` and then `7-fake.pdf`, each followed by `1-clear.pdf`.
-4. Now go around the browser, as an attacker would. In a second terminal, while the API runs:
+4. Now go around the browser, as an attacker would. The API must refuse `8-huge.pdf`, because nothing made it
+   smaller. In a second terminal, while the API runs:
 
        curl -i --data-binary @test-pdfs/8-huge.pdf http://127.0.0.1:8000/plan
        curl -i --data-binary @test-pdfs/6-empty.pdf http://127.0.0.1:8000/plan

@@ -416,7 +416,7 @@ def scan() -> bytes:
         (pdf("Rear setback: 10 ft")[:200], "could not be opened"),
         (pdf(""), "no text"),
         (scan(), "scan"),
-        (pdf(pages=[["Page"]] * 11), "1 to 10 pages"),
+        (pdf(pages=[["Page"]] * 21), "1 to 20 pages"),
         (b"%PDF" + b" " * MAX_BYTES, "larger than"),
         (pdf(*["7" * 2000] * 26), "too much text"),
     ],

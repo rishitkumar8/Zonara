@@ -2,12 +2,12 @@
  "first 15": {
   "totals": {
    "live": {
-    "read": 7,
-    "right": 4,
-    "debatable": 0,
-    "wrong": 2,
-    "flagged": 6,
-    "missed": 44
+    "read": 15,
+    "right": 18,
+    "debatable": 5,
+    "wrong": 3,
+    "flagged": 23,
+    "missed": 12
    },
    "open": {
     "read": 15,
@@ -22,7 +22,7 @@
    "d007": {
     "live": {
      "problem": null,
-     "seconds": 0.5,
+     "seconds": 0.4,
      "megabytes": 60,
      "found": {
       "front_setback_ft": 20.0,
@@ -34,8 +34,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 0.6,
-     "megabytes": 61,
+     "seconds": 0.7,
+     "megabytes": 60,
      "found": {
       "front_setback_ft": 20.0,
       "rear_setback_ft": 25.0
@@ -48,8 +48,8 @@
    "d027": {
     "live": {
      "problem": null,
-     "seconds": 1.2,
-     "megabytes": 106,
+     "seconds": 1.5,
+     "megabytes": 104,
      "found": {
       "cottage_sqft": 450.0
      },
@@ -61,8 +61,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 1.4,
-     "megabytes": 106,
+     "seconds": 1.9,
+     "megabytes": 105,
      "found": {
       "cottage_sqft": 450.0
      },
@@ -76,8 +76,8 @@
    "d028": {
     "live": {
      "problem": null,
-     "seconds": 1.7,
-     "megabytes": 103,
+     "seconds": 1.5,
+     "megabytes": 102,
      "found": {
       "height_ft": 19.953125
      },
@@ -88,8 +88,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 1.7,
-     "megabytes": 103,
+     "seconds": 1.9,
+     "megabytes": 104,
      "found": {
       "height_ft": 19.953125
      },
@@ -101,16 +101,26 @@
    },
    "d035": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 48,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 1.3,
+     "megabytes": 66,
+     "found": {
+      "application_date": "2020-02-17",
+      "total_floor_sqft": 989.25,
+      "covered_sqft": 512.0,
+      "roof_rise_per_12": 6.0
+     },
+     "unclear": [
+      "adus",
+      "cottage_sqft",
+      "height_ft",
+      "building_gap_ft"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 1.7,
-     "megabytes": 129,
+     "seconds": 2.1,
+     "megabytes": 117,
      "found": {
       "application_date": "2020-02-17",
       "total_floor_sqft": 989.25,
@@ -127,16 +137,25 @@
    },
    "d047": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 48,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 1.0,
+     "megabytes": 67,
+     "found": {
+      "application_date": "2020-02-17",
+      "cottage_sqft": 225.0,
+      "covered_sqft": 222.0,
+      "height_ft": 12.416666666666666,
+      "roof_rise_per_12": 2.0
+     },
+     "unclear": [
+      "total_floor_sqft",
+      "building_gap_ft"
+     ]
     },
     "open": {
      "problem": null,
      "seconds": 1.1,
-     "megabytes": 88,
+     "megabytes": 87,
      "found": {
       "application_date": "2020-02-17",
       "cottage_sqft": 225.0,
@@ -152,16 +171,34 @@
    },
    "d048": {
     "live": {
-     "problem": "too_many_pages",
-     "seconds": 0.2,
-     "megabytes": 48,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 5.1,
+     "megabytes": 111,
+     "found": {
+      "main_homes": 1,
+      "roof_rise_per_12": 7.0,
+      "building_gap_ft": 5.166666666666667
+     },
+     "unclear": [
+      "application_date",
+      "lot_sqft",
+      "adus",
+      "bedrooms",
+      "cottage_sqft",
+      "total_floor_sqft",
+      "covered_sqft",
+      "height_ft",
+      "front_setback_ft",
+      "side_setback_average_ft",
+      "side_setback_narrowest_ft",
+      "rear_setback_ft",
+      "rear_on_alley"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 5.1,
-     "megabytes": 112,
+     "seconds": 5.3,
+     "megabytes": 104,
      "found": {
       "main_homes": 1,
       "roof_rise_per_12": 7.0,
@@ -187,8 +224,8 @@
    "d053": {
     "live": {
      "problem": null,
-     "seconds": 0.8,
-     "megabytes": 56,
+     "seconds": 1.1,
+     "megabytes": 55,
      "found": {},
      "unclear": [
       "application_date",
@@ -204,8 +241,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 0.6,
-     "megabytes": 56,
+     "seconds": 0.8,
+     "megabytes": 55,
      "found": {},
      "unclear": [
       "application_date",
@@ -222,16 +259,26 @@
    },
    "d055": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 48,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 0.8,
+     "megabytes": 84,
+     "found": {
+      "cottage_sqft": 406.0,
+      "roof_rise_per_12": 10.0
+     },
+     "unclear": [
+      "application_date",
+      "lot_sqft",
+      "total_floor_sqft",
+      "covered_sqft",
+      "height_ft",
+      "rear_setback_ft"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 0.8,
-     "megabytes": 92,
+     "seconds": 0.9,
+     "megabytes": 91,
      "found": {
       "cottage_sqft": 406.0,
       "roof_rise_per_12": 10.0
@@ -248,16 +295,20 @@
    },
    "d072": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 63,
+     "problem": null,
+     "seconds": 0.6,
+     "megabytes": 68,
      "found": {},
-     "unclear": []
+     "unclear": [
+      "adus",
+      "height_ft",
+      "roof_rise_per_12"
+     ]
     },
     "open": {
      "problem": null,
      "seconds": 0.6,
-     "megabytes": 82,
+     "megabytes": 81,
      "found": {},
      "unclear": [
       "adus",
@@ -268,16 +319,24 @@
    },
    "d094": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 57,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 0.6,
+     "megabytes": 56,
+     "found": {
+      "covered_sqft": 300.0
+     },
+     "unclear": [
+      "application_date",
+      "cottage_sqft",
+      "height_ft",
+      "roof_rise_per_12",
+      "building_gap_ft"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 0.6,
-     "megabytes": 75,
+     "seconds": 0.8,
+     "megabytes": 74,
      "found": {
       "covered_sqft": 300.0
      },
@@ -294,7 +353,7 @@
     "live": {
      "problem": null,
      "seconds": 0.4,
-     "megabytes": 55,
+     "megabytes": 54,
      "found": {
       "covered_sqft": 265.0
      },
@@ -302,8 +361,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 0.4,
-     "megabytes": 55,
+     "seconds": 0.6,
+     "megabytes": 54,
      "found": {
       "covered_sqft": 265.0
      },
@@ -313,7 +372,7 @@
    "d121": {
     "live": {
      "problem": null,
-     "seconds": 1.6,
+     "seconds": 1.9,
      "megabytes": 89,
      "found": {},
      "unclear": [
@@ -328,8 +387,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 1.7,
-     "megabytes": 89,
+     "seconds": 2.7,
+     "megabytes": 90,
      "found": {},
      "unclear": [
       "lot_sqft",
@@ -344,11 +403,19 @@
    },
    "d124": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 57,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 0.7,
+     "megabytes": 59,
+     "found": {
+      "application_date": "2020-02-18",
+      "cottage_sqft": 300.0
+     },
+     "unclear": [
+      "lot_sqft",
+      "total_floor_sqft",
+      "covered_sqft",
+      "roof_rise_per_12"
+     ]
     },
     "open": {
      "problem": null,
@@ -369,8 +436,8 @@
    "d148": {
     "live": {
      "problem": null,
-     "seconds": 2.0,
-     "megabytes": 96,
+     "seconds": 1.9,
+     "megabytes": 95,
      "found": {
       "cottage_sqft": 290.0
      },
@@ -381,8 +448,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 1.5,
-     "megabytes": 96,
+     "seconds": 1.6,
+     "megabytes": 95,
      "found": {
       "cottage_sqft": 290.0
      },
@@ -394,15 +461,26 @@
    },
    "d151": {
     "live": {
-     "problem": "too_many_pages",
-     "seconds": 0.2,
-     "megabytes": 48,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 2.0,
+     "megabytes": 117,
+     "found": {
+      "cottage_sqft": 976.0,
+      "covered_sqft": 976.0,
+      "roof_rise_per_12": 3.0
+     },
+     "unclear": [
+      "adus",
+      "height_ft",
+      "side_setback_average_ft",
+      "side_setback_narrowest_ft",
+      "rear_on_alley",
+      "building_gap_ft"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 2.3,
+     "seconds": 3.3,
      "megabytes": 117,
      "found": {
       "cottage_sqft": 976.0,
@@ -424,12 +502,12 @@
  "second 14": {
   "totals": {
    "live": {
-    "read": 9,
-    "right": 6,
-    "debatable": 0,
+    "read": 13,
+    "right": 9,
+    "debatable": 3,
     "wrong": 3,
-    "flagged": 7,
-    "missed": 27
+    "flagged": 12,
+    "missed": 19
    },
    "open": {
     "read": 13,
@@ -444,8 +522,8 @@
    "h006": {
     "live": {
      "problem": null,
-     "seconds": 0.3,
-     "megabytes": 54,
+     "seconds": 0.4,
+     "megabytes": 53,
      "found": {},
      "unclear": [
       "cottage_sqft",
@@ -455,7 +533,7 @@
     "open": {
      "problem": null,
      "seconds": 0.3,
-     "megabytes": 54,
+     "megabytes": 53,
      "found": {},
      "unclear": [
       "cottage_sqft",
@@ -465,16 +543,22 @@
    },
    "h063": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 49,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 0.8,
+     "megabytes": 78,
+     "found": {
+      "bedrooms": 1,
+      "cottage_sqft": 800.0
+     },
+     "unclear": [
+      "application_date",
+      "height_ft"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 1.2,
-     "megabytes": 107,
+     "seconds": 1.1,
+     "megabytes": 92,
      "found": {
       "bedrooms": 1,
       "cottage_sqft": 800.0
@@ -487,32 +571,37 @@
    },
    "h093": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 48,
+     "problem": "too_much_text",
+     "seconds": 0.3,
+     "megabytes": 63,
      "found": {},
      "unclear": []
     },
     "open": {
      "problem": "too_much_text",
      "seconds": 0.3,
-     "megabytes": 66,
+     "megabytes": 65,
      "found": {},
      "unclear": []
     }
    },
    "h115": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 49,
+     "problem": null,
+     "seconds": 0.6,
+     "megabytes": 64,
      "found": {},
-     "unclear": []
+     "unclear": [
+      "application_date",
+      "cottage_sqft",
+      "total_floor_sqft",
+      "height_ft"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 0.5,
-     "megabytes": 72,
+     "seconds": 0.8,
+     "megabytes": 71,
      "found": {},
      "unclear": [
       "application_date",
@@ -539,8 +628,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 0.9,
-     "megabytes": 73,
+     "seconds": 1.5,
+     "megabytes": 72,
      "found": {},
      "unclear": [
       "lot_sqft",
@@ -556,7 +645,7 @@
     "live": {
      "problem": null,
      "seconds": 0.6,
-     "megabytes": 86,
+     "megabytes": 85,
      "found": {
       "bedrooms": 1
      },
@@ -567,8 +656,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 0.5,
-     "megabytes": 86,
+     "seconds": 0.7,
+     "megabytes": 85,
      "found": {
       "bedrooms": 1
      },
@@ -582,7 +671,7 @@
     "live": {
      "problem": null,
      "seconds": 0.8,
-     "megabytes": 96,
+     "megabytes": 95,
      "found": {
       "bedrooms": 2
      },
@@ -595,8 +684,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 0.9,
-     "megabytes": 96,
+     "seconds": 0.7,
+     "megabytes": 95,
      "found": {
       "bedrooms": 2
      },
@@ -611,8 +700,8 @@
    "h127": {
     "live": {
      "problem": null,
-     "seconds": 0.7,
-     "megabytes": 84,
+     "seconds": 0.5,
+     "megabytes": 83,
      "found": {
       "bedrooms": 1
      },
@@ -625,8 +714,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 0.6,
-     "megabytes": 84,
+     "seconds": 0.5,
+     "megabytes": 83,
      "found": {
       "bedrooms": 1
      },
@@ -640,16 +729,25 @@
    },
    "h129": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 48,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 2.2,
+     "megabytes": 81,
+     "found": {
+      "application_date": "2020-02-18",
+      "cottage_sqft": 263.0
+     },
+     "unclear": [
+      "covered_sqft",
+      "front_setback_ft",
+      "side_setback_average_ft",
+      "side_setback_narrowest_ft",
+      "rear_setback_ft"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 2.3,
-     "megabytes": 100,
+     "seconds": 3.4,
+     "megabytes": 99,
      "found": {
       "application_date": "2020-02-18",
       "cottage_sqft": 263.0
@@ -666,7 +764,7 @@
    "h132": {
     "live": {
      "problem": null,
-     "seconds": 1.8,
+     "seconds": 1.5,
      "megabytes": 70,
      "found": {
       "cottage_sqft": 200.0,
@@ -687,7 +785,7 @@
     },
     "open": {
      "problem": null,
-     "seconds": 1.8,
+     "seconds": 1.6,
      "megabytes": 70,
      "found": {
       "cottage_sqft": 200.0,
@@ -709,11 +807,19 @@
    },
    "h147": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 57,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 0.4,
+     "megabytes": 53,
+     "found": {
+      "application_date": "2020-02-18",
+      "total_floor_sqft": 788.0
+     },
+     "unclear": [
+      "adus",
+      "cottage_sqft",
+      "rear_on_alley",
+      "building_gap_ft"
+     ]
     },
     "open": {
      "problem": null,
@@ -735,7 +841,7 @@
     "live": {
      "problem": null,
      "seconds": 0.7,
-     "megabytes": 74,
+     "megabytes": 73,
      "found": {},
      "unclear": [
       "application_date",
@@ -747,8 +853,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 0.8,
-     "megabytes": 74,
+     "seconds": 0.7,
+     "megabytes": 73,
      "found": {},
      "unclear": [
       "application_date",
@@ -763,7 +869,7 @@
     "live": {
      "problem": null,
      "seconds": 1.0,
-     "megabytes": 85,
+     "megabytes": 81,
      "found": {
       "bedrooms": 1,
       "side_setback_narrowest_ft": 4.0
@@ -780,7 +886,7 @@
     "open": {
      "problem": null,
      "seconds": 0.9,
-     "megabytes": 86,
+     "megabytes": 81,
      "found": {
       "bedrooms": 1,
       "side_setback_narrowest_ft": 4.0
@@ -798,7 +904,7 @@
    "petaluma": {
     "live": {
      "problem": null,
-     "seconds": 0.4,
+     "seconds": 0.5,
      "megabytes": 49,
      "found": {
       "roof_rise_per_12": 6.0
@@ -814,7 +920,7 @@
     "open": {
      "problem": null,
      "seconds": 0.4,
-     "megabytes": 49,
+     "megabytes": 48,
      "found": {
       "roof_rise_per_12": 6.0
      },
@@ -832,12 +938,12 @@
  "third 12": {
   "totals": {
    "live": {
-    "read": 5,
-    "right": 1,
-    "debatable": 1,
-    "wrong": 1,
-    "flagged": 1,
-    "missed": 29
+    "read": 12,
+    "right": 8,
+    "debatable": 6,
+    "wrong": 2,
+    "flagged": 12,
+    "missed": 11
    },
    "open": {
     "read": 12,
@@ -852,8 +958,8 @@
    "t033": {
     "live": {
      "problem": null,
-     "seconds": 0.4,
-     "megabytes": 64,
+     "seconds": 0.3,
+     "megabytes": 63,
      "found": {
       "cottage_sqft": 1000.0,
       "height_ft": 30.0
@@ -863,7 +969,7 @@
     "open": {
      "problem": null,
      "seconds": 0.3,
-     "megabytes": 65,
+     "megabytes": 63,
      "found": {
       "cottage_sqft": 1000.0,
       "height_ft": 30.0
@@ -873,16 +979,23 @@
    },
    "t034": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 48,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 0.9,
+     "megabytes": 85,
+     "found": {
+      "total_floor_sqft": 760.0,
+      "covered_sqft": 530.0,
+      "height_ft": 23.833333333333332
+     },
+     "unclear": [
+      "cottage_sqft",
+      "roof_rise_per_12"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 1.2,
-     "megabytes": 90,
+     "seconds": 1.1,
+     "megabytes": 89,
      "found": {
       "total_floor_sqft": 760.0,
       "covered_sqft": 530.0,
@@ -898,7 +1011,7 @@
     "live": {
      "problem": null,
      "seconds": 0.4,
-     "megabytes": 54,
+     "megabytes": 53,
      "found": {
       "application_date": "2017-03-24"
      },
@@ -910,8 +1023,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 0.4,
-     "megabytes": 54,
+     "seconds": 0.5,
+     "megabytes": 53,
      "found": {
       "application_date": "2017-03-24"
      },
@@ -924,16 +1037,23 @@
    },
    "t064": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 56,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 0.7,
+     "megabytes": 72,
+     "found": {
+      "bedrooms": 2,
+      "cottage_sqft": 1000.0
+     },
+     "unclear": [
+      "application_date",
+      "total_floor_sqft",
+      "height_ft"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 1.1,
-     "megabytes": 97,
+     "seconds": 1.0,
+     "megabytes": 96,
      "found": {
       "bedrooms": 2,
       "cottage_sqft": 1000.0
@@ -948,8 +1068,8 @@
    "t073": {
     "live": {
      "problem": null,
-     "seconds": 0.4,
-     "megabytes": 52,
+     "seconds": 0.3,
+     "megabytes": 51,
      "found": {},
      "unclear": [
       "application_date",
@@ -958,8 +1078,8 @@
     },
     "open": {
      "problem": null,
-     "seconds": 0.3,
-     "megabytes": 52,
+     "seconds": 0.4,
+     "megabytes": 51,
      "found": {},
      "unclear": [
       "application_date",
@@ -969,16 +1089,20 @@
    },
    "t110": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 68,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 0.6,
+     "megabytes": 79,
+     "found": {
+      "cottage_sqft": 990.0
+     },
+     "unclear": [
+      "height_ft"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 0.7,
-     "megabytes": 113,
+     "seconds": 0.6,
+     "megabytes": 112,
      "found": {
       "cottage_sqft": 990.0
      },
@@ -990,8 +1114,8 @@
    "t113": {
     "live": {
      "problem": null,
-     "seconds": 0.5,
-     "megabytes": 69,
+     "seconds": 0.4,
+     "megabytes": 68,
      "found": {},
      "unclear": []
     },
@@ -1005,16 +1129,23 @@
    },
    "t139": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 48,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 1.4,
+     "megabytes": 82,
+     "found": {
+      "application_date": "2020-02-17",
+      "covered_sqft": 360.0
+     },
+     "unclear": [
+      "cottage_sqft",
+      "total_floor_sqft",
+      "rear_on_alley"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 1.8,
-     "megabytes": 92,
+     "seconds": 1.5,
+     "megabytes": 91,
      "found": {
       "application_date": "2020-02-17",
       "covered_sqft": 360.0
@@ -1028,16 +1159,25 @@
    },
    "t142": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 57,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 2.2,
+     "megabytes": 83,
+     "found": {
+      "application_date": "2020-02-17"
+     },
+     "unclear": [
+      "cottage_sqft",
+      "total_floor_sqft",
+      "covered_sqft",
+      "height_ft",
+      "rear_on_alley",
+      "building_gap_ft"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 2.1,
-     "megabytes": 103,
+     "seconds": 1.7,
+     "megabytes": 102,
      "found": {
       "application_date": "2020-02-17"
      },
@@ -1054,8 +1194,8 @@
    "t143": {
     "live": {
      "problem": null,
-     "seconds": 0.4,
-     "megabytes": 61,
+     "seconds": 0.3,
+     "megabytes": 60,
      "found": {},
      "unclear": [
       "bedrooms"
@@ -1064,7 +1204,7 @@
     "open": {
      "problem": null,
      "seconds": 0.3,
-     "megabytes": 61,
+     "megabytes": 60,
      "found": {},
      "unclear": [
       "bedrooms"
@@ -1073,16 +1213,27 @@
    },
    "t146": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 50,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 0.5,
+     "megabytes": 66,
+     "found": {
+      "application_date": "2020-02-18",
+      "total_floor_sqft": 918.0,
+      "front_setback_ft": 5.0
+     },
+     "unclear": [
+      "adus",
+      "cottage_sqft",
+      "covered_sqft",
+      "height_ft",
+      "roof_rise_per_12",
+      "rear_on_alley"
+     ]
     },
     "open": {
      "problem": null,
      "seconds": 0.4,
-     "megabytes": 78,
+     "megabytes": 77,
      "found": {
       "application_date": "2020-02-18",
       "total_floor_sqft": 918.0,
@@ -1100,16 +1251,21 @@
    },
    "t157": {
     "live": {
-     "problem": "too_large",
-     "seconds": 0.2,
-     "megabytes": 66,
-     "found": {},
-     "unclear": []
+     "problem": null,
+     "seconds": 0.7,
+     "megabytes": 89,
+     "found": {
+      "roof_rise_per_12": 1.0
+     },
+     "unclear": [
+      "covered_sqft",
+      "height_ft"
+     ]
     },
     "open": {
      "problem": null,
-     "seconds": 0.8,
-     "megabytes": 107,
+     "seconds": 0.7,
+     "megabytes": 106,
      "found": {
       "roof_rise_per_12": 1.0
      },

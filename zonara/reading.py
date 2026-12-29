@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from .models import Project
 
 MAX_BYTES = 4 * 1024 * 1024
-MAX_PAGES = 10
+MAX_PAGES = 20
 LONGEST_SIDE = 2000  # pixels, so that a large plan sheet does not use too much memory
 MAX_SCALE = 150 / 72  # 150 dots per inch
 
