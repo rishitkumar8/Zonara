@@ -12,11 +12,21 @@ from pydantic import BaseModel
 from shapely import Polygon, box, union_all
 from shapely.geometry.base import BaseGeometry
 
-from .city_map import ADDRESSES, CITY_SITES, FEET, LOTS, CityMapError, ask
+from .city_map import (
+    ADDRESSES,
+    CITY_AREA,
+    CITY_SITES,
+    COUNTY_LOTS,
+    FEET,
+    LOTS,
+    CityMapError,
+    ask,
+)
 
 AROUND = 60  # feet of the surroundings in the drawing, or more for a large lot
 SNAP = 0.01  # feet. Pieces of one lot are joined when their edges are this close
 SAME_SHAPE = 0.98  # how much of two outlines must overlap to call them the same
+MOVED = 2  # feet. The county and the city draw the edges of an unchanged lot closer than this
 LOT_NUMBER = re.compile(r"\d{10}")  # roads and water have other codes, or none
 
 Ring = list[tuple[float, float]]
@@ -44,6 +54,8 @@ class Lot(BaseModel):
     recorded_sqft: int | None  # in King County's records
     # Does the city's building department use the same outline? None if that is not known.
     same_as_city_site: bool | None
+    # Does King County's newer map still draw this lot like this? None if that is not known.
+    same_as_county: bool | None
     latitude: float
     longitude: float
 
@@ -72,7 +84,7 @@ def find_lot(address_id: int, pin: str | None = None) -> LotAnswer:
         if LOT_NUMBER.fullmatch(row["PIN"] or "")
     }
     if not lots:
-        raise NoLot("The city's map has no lot at this address. It may be on a road or on water.")
+        raise NoLot(_why_no_lot(here))
     if pin is None and len(lots) > 1:
         return LotAnswer(choices=sorted(lots.values(), key=lambda lot: lot.pin))
     chosen = lots.get(pin) if pin else next(iter(lots.values()))
@@ -88,9 +100,10 @@ def find_lot(address_id: int, pin: str | None = None) -> LotAnswer:
     left, bottom, right, top = shape.bounds
     margin = max(AROUND, 0.15 * max(right - left, top - bottom))
     view = box(left - margin, bottom - margin, right + margin, top + margin)
-    with ThreadPoolExecutor(2) as pool:
+    with ThreadPoolExecutor(3) as pool:
         neighbors = pool.submit(_neighbors, chosen.pin, view)
         same = pool.submit(_same_as_city_site, shape, here)
+        current = pool.submit(_same_as_county, chosen.pin, shape)
     recorded = {piece["attributes"]["LOT_SQFT"] for piece in pieces}
     origin = view.bounds[:2]
     latitude, longitude = to_degrees(x, y)
@@ -106,9 +119,30 @@ def find_lot(address_id: int, pin: str | None = None) -> LotAnswer:
             area_sqft=round(shape.area),
             recorded_sqft=recorded.pop() or None if len(recorded) == 1 else None,
             same_as_city_site=same.result(),
+            same_as_county=current.result(),
             latitude=round(latitude, 6),
             longitude=round(longitude, 6),
         )
+    )
+
+
+def _why_no_lot(here: dict) -> str:
+    """The city's address list also has places outside Seattle whose mail says Seattle."""
+    try:
+        inside = bool(ask(CITY_AREA, outFields="FEATURE", **here))
+    except CityMapError:
+        return (
+            "The city's map has no lot at this address. "
+            "It may be on a road, on water or outside Seattle."
+        )
+    if not inside:
+        return (
+            "This address is outside Seattle's city limits, even if its mail says Seattle. "
+            "Zonara only covers the City of Seattle."
+        )
+    return (
+        "The city's map has no lot at this address. "
+        "It may be on a road or on water, or the lot may be too new for the city's map."
     )
 
 
@@ -167,6 +201,24 @@ def _same_as_city_site(shape: BaseGeometry, here: dict) -> bool | None:
     except (CityMapError, NoLot):
         return None
     return shape.intersection(site).area / shape.union(site).area >= SAME_SHAPE
+
+
+def _same_as_county(pin: str, shape: BaseGeometry) -> bool | None:
+    """The city copies its lots from the county every three months, so a split shows up late.
+
+    Feet are compared, and not the share that overlaps. A small piece cut from a large lot hardly
+    changes that share, and half a foot on a narrow townhouse lot changes it a lot.
+    """
+    try:
+        found = ask(COUNTY_LOTS, where=f"PIN='{pin}'", outFields="PIN")
+        if not found:
+            return False  # the county no longer has a lot with this number
+        current = union_all([outline(piece) for piece in found], grid_size=SNAP)
+    except (CityMapError, NoLot):
+        return None
+    if current.is_empty:
+        return None
+    return shape.boundary.hausdorff_distance(current.boundary) <= MOVED
 
 
 def _rings(shape: BaseGeometry, origin: tuple[float, ...]) -> list[list[Ring]]:

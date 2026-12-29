@@ -194,6 +194,14 @@ function LotDetails({ lot, onBack }: { lot: Lot; onBack: () => void }) {
   return (
     <>
       <h2>{lot.address}</h2>
+      {lot.same_as_county === false && (
+        <p className="notice">
+          <strong>This outline may be out of date.</strong> King County&apos;s newer map no longer draws
+          this lot the same way. The lot may have been split, joined or redrawn. Do not rely on the
+          shape or the areas below. Look up the address in the{" "}
+          <a href="https://gismaps.kingcounty.gov/parcelviewer2/">county&apos;s Parcel Viewer</a>.
+        </p>
+      )}
       <figure className="lot-figure">
         <LotMap lot={lot} />
         <figcaption>
@@ -227,6 +235,12 @@ function LotDetails({ lot, onBack }: { lot: Lot; onBack: () => void }) {
         keeps its own number.
       </p>
       {lot.parts.length > 1 && <p>This lot has {lot.parts.length} separate parts.</p>}
+      {lot.same_as_county === null && (
+        <p>
+          Zonara could not compare this outline with King County&apos;s newer map. If the lot was split
+          or changed recently, the outline may be out of date.
+        </p>
+      )}
       {lot.same_as_city_site === false && (
         <p className="notice">
           The city&apos;s building department draws a different outline for this site. Ask the city

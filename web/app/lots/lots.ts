@@ -26,6 +26,8 @@ export type Lot = {
   area_sqft: number;
   recorded_sqft: number | null;
   same_as_city_site: boolean | null;
+  /** False if King County's newer map draws the lot differently. Null if that is not known. */
+  same_as_county: boolean | null;
   latitude: number;
   longitude: number;
 };

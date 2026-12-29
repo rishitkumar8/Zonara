@@ -24,6 +24,7 @@ HERE = Path(__file__).parent
 SAVED = json.loads((HERE / "city" / "replies.json").read_text())
 PLACES = json.loads((HERE / "city" / "expected.json").read_text())
 BALLARD = 601574
+WHITE_CENTER = 209631  # a library outside the city limits
 BOAT_STREET = next(
     row["attributes"]["MAF_ID"]
     for reply in SAVED.values()
@@ -156,7 +157,7 @@ def square(left, bottom, size, hole=False):
     return ring[::-1] if hole else ring
 
 
-def town(pieces, under=(PIN,), neighbors=(), site=None, place=(50, 50)):
+def town(pieces, under=(PIN,), neighbors=(), site=None, place=(50, 50), county=None, inside=True):
     """A made-up service with one address, on the lot that `pieces` describes."""
 
     def lot(pin, rings):
@@ -169,6 +170,10 @@ def town(pieces, under=(PIN,), neighbors=(), site=None, place=(50, 50)):
             found = [{"attributes": {"MAF_ADDRESS": "1 TEST ST"}, **point}]
         elif layer == "Development_Sites":
             found = [lot(None, site)] if site else []
+        elif layer == "PARCEL_AREA_439":
+            found = [lot(PIN, rings) for rings in (pieces if county is None else county)]
+        elif layer == "City_of_Seattle":
+            found = [{"attributes": {"FEATURE": "land"}}] if inside else []
         elif "Envelope" in question:
             found = [lot(f"{n:010}", rings) for n, rings in enumerate(neighbors, 2)]
         elif "Point" in question:
@@ -243,6 +248,29 @@ def test_a_road_or_water_is_no_lot(codes, service):
         find_lot(1)
 
 
+def test_an_address_outside_the_city_says_so():
+    """White Center Library: its mail says Seattle, but King County governs the place."""
+    [match] = [match for match in find("1409 SW 107th St").matches if match.exact]
+    with pytest.raises(NoLot, match="outside Seattle's city limits"):
+        find_lot(match.id)
+
+
+def test_only_what_the_city_limits_show_is_called_outside(service):
+    normal = town([], under=(), inside=True)
+    service.answer = normal
+    with pytest.raises(NoLot, match="too new") as inside:
+        find_lot(1)
+    assert "outside" not in str(inside.value)
+
+    def answer(layer, question):
+        broken = layer == "City_of_Seattle"
+        return {"error": {"code": 400}} if broken else normal(layer, question)
+
+    service.answer = answer
+    with pytest.raises(NoLot, match="on a road, on water or outside Seattle"):
+        find_lot(1)
+
+
 def test_an_address_without_a_place_has_no_lot(service):
     service.answer = town([[square(0, 0, 100)]], place=None)
     with pytest.raises(NoLot, match="no place"):
@@ -274,6 +302,33 @@ def test_neighbors_are_cut_at_the_edge_and_damaged_ones_left_out(service):
 def test_the_building_departments_outline_is_compared(site, same, service):
     service.answer = town([[square(0, 0, 100)]], site=[site] if site else None)
     assert find_lot(1).lot.same_as_city_site is same
+
+
+HALF = [[0, 0], [0, 100], [50, 100], [50, 0], [0, 0]]
+CORNER_CUT = [[0, 0], [0, 1000], [1000, 1000], [1000, 10], [990, 0], [0, 0]]
+
+
+@pytest.mark.parametrize(
+    ("size", "county", "same"),
+    [
+        (100, [[square(0, 0, 100)]], True),
+        (100, [[square(1, 0, 100)]], True),  # the two maps never agree to the inch
+        (20, [[square(0.6, 0, 20)]], True),  # also on a townhouse lot, where 6% is outside
+        (100, [[HALF]], False),  # split
+        (100, [[square(0, 0, 100)], [square(100, 0, 100)]], False),  # joined with another lot
+        (100, [[square(0, 0, 100), square(20, 20, 30, hole=True)]], False),
+        (100, [[square(4, 0, 100)]], False),  # redrawn
+        (1000, [[CORNER_CUT]], False),  # less than 0.01% of the area
+        (100, [], False),  # the county ended this parcel number
+        (100, [[CROSSED]], None),
+        (100, [None], None),
+    ],
+)
+def test_a_newer_county_outline_is_noticed(size, county, same, service):
+    service.answer = town([[square(0, 0, size)]], county=county)
+    lot = find_lot(1).lot
+    assert lot.same_as_county is same
+    assert lot.area_sqft == size**2  # the drawing stays the city's
 
 
 @pytest.mark.parametrize(
@@ -340,12 +395,14 @@ def test_a_lot_is_still_drawn_without_its_surroundings(service):
     normal = town([[square(0, 0, 100)]], neighbors=[[square(100, 0, 50)]], site=[square(0, 0, 100)])
 
     def answer(layer, question):
-        broken = "Envelope" in question or layer == "Development_Sites"
+        optional = ("Development_Sites", "PARCEL_AREA_439")
+        broken = "Envelope" in question or layer in optional
         return {"error": {"code": 400}} if broken else normal(layer, question)
 
     service.answer = answer
     lot = find_lot(1).lot
     assert (lot.neighbors, lot.same_as_city_site, lot.area_sqft) == ([], None, 10000)
+    assert lot.same_as_county is None  # not known, which is not the same as unchanged
 
 
 # --- The API
@@ -423,4 +480,5 @@ def browser_answers():
         "one": client.post("/addresses", json={"text": "5614 22nd Ave NW apt 2"}).json(),
         "library": client.post("/lot", json={"address_id": BALLARD}).json(),
         "irregular": client.post("/lot", json={"address_id": BOAT_STREET}).json(),
+        "outside": client.post("/lot", json={"address_id": WHITE_CENTER}).json(),
     }

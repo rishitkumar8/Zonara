@@ -1,4 +1,4 @@
-"""Asks the City of Seattle's public map service. docs/city-data.md names each layer and its terms.
+"""Asks the public map services of Seattle and King County. docs/city-data.md has their terms.
 
 Requests are sent as a form, so an address never becomes part of a web address in somebody's log.
 """
@@ -14,6 +14,9 @@ SERVICE = "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services"
 ADDRESSES = f"{SERVICE}/TRANSPO_MAFDAP_PV/FeatureServer/0/query"
 LOTS = f"{SERVICE}/PARCEL_GEO/FeatureServer/0/query"
 CITY_SITES = f"{SERVICE}/Development_Sites/FeatureServer/0/query"
+CITY_AREA = f"{SERVICE}/City_of_Seattle/FeatureServer/0/query"  # its land and water
+COUNTY = "https://services.arcgis.com/Ej0PsM5Aw677QF1W/arcgis/rest/services"
+COUNTY_LOTS = f"{COUNTY}/PARCEL_AREA_439/FeatureServer/0/query"
 
 FEET = 2926  # the service's own map grid, NAD83(HARN) / Washington North, in US survey feet
 

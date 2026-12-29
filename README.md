@@ -157,7 +157,11 @@ one. Zonara then asks the city which lot contains that address, joins its pieces
 
 - The shape is a **tax lot**. It is not a survey, and not the area where someone may build. No zoning rule is
   checked here, and the planner does not use the shape yet.
-- It covers Seattle only, and needs the city's service to be up.
+- It covers Seattle only, and needs the city's service to be up. An address outside the city limits gets a
+  message that says so, also when its mail says Seattle.
+- The city copies its lots from King County every three months. The page warns when the county's current map
+  draws the lot differently, for example after a split.
+- An outline can include public street or water, and the page does not point that out yet.
 - The automated tests use saved replies. `python scripts/check_city_service.py` checks the live service.
 
 [Where the data comes from, its terms, and how the match works](docs/city-data.md).

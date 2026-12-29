@@ -88,6 +88,37 @@ test("an irregular lot is drawn, and a different city outline is pointed out", a
   await expect(results(page)).toContainText("draws a different outline");
 });
 
+test("an outline that the county has changed comes with a warning above the map", async ({ page }) => {
+  await answer(page, "addresses", { json: city.one });
+  const lot = (same_as_county: boolean | null) => ({
+    json: { ...city.library, lot: { ...city.library.lot, same_as_county } },
+  });
+  await answer(page, "lot", lot(false), lot(null), lot(true));
+  await search(page, "5614 22nd Ave NW");
+  const show = () => page.getByRole("button", { name: /5614 22ND AVE NW/ }).click();
+  const back = () => page.getByRole("button", { name: "Pick another address" }).click();
+  const warning = page.getByText("This outline may be out of date.");
+  const unknown = page.getByText("could not compare this outline");
+
+  await show();
+  await expect(warning).toBeVisible();
+  expect((await warning.boundingBox())!.y).toBeLessThan((await map(page).boundingBox())!.y);
+  await expect(page.getByRole("link", { name: "county's Parcel Viewer" })).toBeVisible();
+  await expect(unknown).toBeHidden();
+  await expectAccessible(page);
+
+  await back();
+  await show();
+  await expect(unknown).toBeVisible();
+  await expect(warning).toBeHidden();
+
+  await back();
+  await show();
+  await expect(map(page)).toBeVisible();
+  await expect(unknown).toBeHidden();
+  await expect(warning).toBeHidden();
+});
+
 test("an address on two lots asks which one", async ({ page }) => {
   await answer(page, "addresses", { json: city.one });
   const choices = [
@@ -113,7 +144,7 @@ test("no match, no lot and an outage each say what happened", async ({ page }) =
     { status: 503, json: { detail: "The city's map service is not working right now." } },
     { json: city.one },
   );
-  await answer(page, "lot", { status: 404, json: { detail: "The map has no lot here." } });
+  await answer(page, "lot", { status: 404, json: city.outside });
   await search(page, "1 Nowhere St");
   await expect(page.getByRole("heading", { name: "No address found" })).toBeVisible();
   await expect(results(page)).toContainText("Check the number and the street name");
@@ -125,7 +156,7 @@ test("no match, no lot and an outage each say what happened", async ({ page }) =
 
   await page.getByRole("button", { name: "Search" }).click();
   await results(page).getByRole("button").click();
-  await expect(alert).toContainText("no lot here");
+  await expect(alert).toContainText("outside Seattle's city limits");
   await expect(map(page)).toBeHidden();
   await expect(results(page).getByRole("button")).toBeEnabled(); // another one can be picked
 });

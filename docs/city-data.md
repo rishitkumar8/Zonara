@@ -1,18 +1,22 @@
 # Where the lot shapes come from
 
-"Find your lot" uses the City of Seattle's own map service. Nothing is copied from a city website, and no
-paid service, account or key is involved. Everything below was checked on 28 December 2026.
+"Find your lot" uses the public map services of the City of Seattle and King County. Nothing is copied from a
+city website, and no paid service, account or key is involved. Everything below was checked on 28 and 29
+December 2026.
 
-## The three city layers
+## The map layers
 
 | Layer | What Zonara uses it for | Updated | Source line | City catalog |
 | --- | --- | --- | --- | --- |
 | Master Address File, `TRANSPO_MAFDAP_PV/FeatureServer/0` | The list of addresses, and the place of each one | Daily | City of Seattle, Enterprise Data | [ctqe-m6xd](https://cos-data.seattle.gov/d/ctqe-m6xd) |
 | Parcels, `PARCEL_GEO/FeatureServer/0` | The outline, parcel number, recorded area and neighbors | Every three months | City of Seattle, Office of Planning and Community Development | [gukm-4mcu](https://cos-data.seattle.gov/d/gukm-4mcu) |
 | Development Sites, `Development_Sites/FeatureServer/0` | Only to see if the building department draws the same outline | Daily | City of Seattle | [g337-jqnv](https://cos-data.seattle.gov/d/g337-jqnv) |
+| City of Seattle, `City_of_Seattle/FeatureServer/0` | Only to see if an address without a lot is outside the city limits | Last edited 22 September 2026 | City of Seattle | |
+| King County Parcels, `PARCEL_AREA_439/FeatureServer/0` | Only to see if the county now draws the lot differently | Last edited 26 December 2026 | King County GIS | |
 
-All three are under `https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services`. Open a layer's
-address in a browser to see its fields.
+The first four are under `https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services`, and the county's
+is under `https://services.arcgis.com/Ej0PsM5Aw677QF1W/arcgis/rest/services`. Open a layer's address in a
+browser to see its fields.
 
 **Terms.** The city's [open data policy](https://www.seattle.gov/documents/Departments/Tech/OpenData/COS_OpenDataPolicy.pdf)
 lets anyone use the data on its portal without registering, and may ask for the source to be named. The city
@@ -33,12 +37,15 @@ flowchart TD
   L -->|the user picks one| B[POST /lot]
   B -->|address ID| M2[(City address list)]
   M2 -->|point on the map| P[(City parcels<br>that contain the point)]
-  P -->|none| N[Message: no lot here]
+  P -->|none| O[(City limits)]
+  O -->|outside| X[Message: outside Seattle]
+  O -->|inside| N[Message: no lot here]
   P -->|more than one| C[The user picks a lot] --> B
   P -->|one parcel number| S[(All pieces of that parcel)]
   S --> J[Check and join the pieces]
   J --> D[Map, areas, sources and caution]
   E[(Neighbors and building<br>department outline)] -.->|optional| D
+  K[(King County's<br>current parcels)] -.->|warning if it differs| D
 ```
 
 The two layers share no key: an address has no parcel number. So Zonara asks which parcel contains the
@@ -49,12 +56,44 @@ address point. That is a match by place, and these are its limits:
 - A point can sit on the wrong lot if the city placed it wrongly. The page shows the county's own address for
   the lot, so the user can compare. It is often a different number on the same lot.
 - Roads and water have a code instead of a ten-digit parcel number. Zonara says that there is no lot.
+- The address list also has places outside Seattle whose mail says Seattle, such as White Center. The parcels
+  stop at the city limits, so these have no lot. Zonara then looks at the city limits and says that the address
+  is outside. In a random sample of 700 addresses, 36 were outside and all 36 had no lot. If the city limits
+  cannot be reached, the message only says that this is one of the possible reasons.
 - The city cuts one lot into pieces where zones and other layers cross it. Zonara joins the pieces when their
   edges are within 0.01 feet, and keeps separate parts and holes as they are.
 - The outline can be damaged in the city's data. Zonara then shows no map, because a repair would invent a
   boundary. In a sample of 12,000 pieces there were none. The main University of Washington campus has one.
 - The building department sometimes draws another outline for the same site. The page says so when less than
   98% of the two outlines overlap. That was the case for 6 of 24 library buildings.
+
+## When the city's copy is out of date
+
+The city copies its parcels from King County every three months. A lot that was split since then still has its
+old outline there, so Zonara also asks for the county's current outline of the same parcel number. The page
+warns above the map when an edge is more than 2 feet away, or when the county no longer has that number. The
+drawing itself stays the city's.
+
+In a random sample of 2,461 Seattle parcels on 29 December 2026:
+
+| | Parcels |
+| --- | --- |
+| Warning | 31 (1.3%) |
+| Of these, parks, water, roads, airports, a marine terminal and industrial land | 19 |
+| Edges between 1 and 2 feet away, no warning | 7 |
+
+- **Why 2 feet?** The two maps draw an unchanged lot a little differently, mostly by less than 1 foot.
+- **Why not the share that overlaps?** Half a foot on a narrow townhouse lot already changes that share by 4%,
+  and a small piece cut from a large lot hardly changes it.
+- The warning says that the outline may be out of date. It cannot say why, and a redrawn edge looks the same as
+  a split.
+- If the county cannot be reached, the lot is still shown, with a line that says it was not compared.
+- The county can be late too. No warning does not prove that the outline is current.
+
+## What the outline can include
+
+An outline can include land under a public street or under water. The page does not point this out yet, so the
+outline alone must not be used for setbacks or for the size of a yard.
 
 **This is a tax lot.** It is not a survey or a legal boundary, and it is not the area where someone may build.
 This page does not check any zoning rule.
@@ -84,11 +123,11 @@ a millimeter. The service also accepts `outSR`, and an answer in another grid is
 - There is no way to clear one saved answer. It ends after an hour or when the API restarts. An hour is short
   beside daily and three-monthly updates.
 - On Vercel each copy of the API has its own memory, so a question can reach the city more than once.
-- If only the neighbors or the building department's outline fail, the lot is still shown.
+- If only the neighbors, the building department's outline or the county's outline fail, the lot is still shown.
 - The user reads a short message. The log gets the kind of error, and never the address or the lot.
 
 **Rate limit.** The city publishes no limit that we found. A reply names 28,800 units a minute for the whole city
-service, and one simple question used 2. A lot needs five questions. Zonara's own limit is 300 requests a
+service, and one simple question used 2. A lot needs six questions, and one of them goes to the county. Zonara's own limit is 300 requests a
 minute from one visitor in one copy of the API.
 
 ## The library
@@ -103,7 +142,8 @@ The automated tests use saved replies and never call the city. To check the real
 
     python scripts/check_city_service.py
 
-It looks up four public buildings and compares them with `tests/city/expected.json`. To check the page itself,
+It looks up four public buildings and compares them with `tests/city/expected.json`. It also looks up a
+library just outside the city limits. To check the page itself,
 start the web demo, open http://localhost:3000/lots and search for the buildings in the table below. Look up the
 same parcel number in [King County Parcel Viewer](https://gismaps.kingcounty.gov/parcelviewer2/) and compare the
 shapes. Then turn off your internet connection and search for another address: a clear message should appear.
