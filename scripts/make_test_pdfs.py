@@ -2,8 +2,8 @@
 
     python scripts/make_test_pdfs.py test-pdfs
 
-Everything in them is made up. Files 1 to 4 and 12 to 14 can be read, but 13 and 14 have pages that
-are only pictures. Files 5 to 11 must be refused, each for another reason.
+Everything in them is made up. Files 1 to 4 and 12 to 15 can be read, but 13 and 14 have pages that
+are only pictures, and 15 has letters without names. Files 5 to 11 and 16 must be refused.
 """
 
 import argparse
@@ -131,6 +131,22 @@ def scan_with_page_number() -> bytes:
     return file.getvalue()
 
 
+def letters_without_names(*pages: tuple[list[tuple[str, str]], int]) -> bytes:
+    """Each page has rows of text, and a number of letters that only come out as codes."""
+    file = io.BytesIO()
+    canvas = Canvas(file, pagesize=(612, 792), invariant=1, pageCompression=0)
+    for rows, codes in pages:
+        canvas.setFont("Helvetica", 11)
+        for row, (label, value) in enumerate(rows):
+            canvas.drawString(60, 700 - 26 * row, label)
+            canvas.drawString(340, 700 - 26 * row, value)
+        canvas.drawString(60, 200, "Q" * codes)
+        canvas.showPage()
+    canvas.save()
+    # The same length, so that the PDF stays correct.
+    return file.getvalue().replace(b"Q" * 10, b"\x04\x05\x06\x07\x0e" * 2)
+
+
 def locked() -> bytes:
     writer = PdfWriter(clone_from=PdfReader(io.BytesIO(pdf(CLEAR))))
     writer.encrypt("test", algorithm="RC4-128")
@@ -156,6 +172,8 @@ def files() -> dict[str, bytes]:
         "12-next-door-only.pdf": pdf(ONLY_NEXT_DOOR),
         "13-text-and-scans.pdf": text_and_scans(),
         "14-scan-with-page-number.pdf": scan_with_page_number(),
+        "15-some-letters-lost.pdf": letters_without_names((CLEAR[:6], 40), ([], 60)),
+        "16-all-letters-lost.pdf": letters_without_names(([], 40), ([], 60)),
     }
 
 

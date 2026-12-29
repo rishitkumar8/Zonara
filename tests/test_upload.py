@@ -332,3 +332,39 @@ def test_the_files_for_the_manual_test_do_what_its_page_says():
     assert two.status == "ambiguous" and [m.value for m in two.reading.mentions] == [5, 7]
     clear = read_upload(files["1-clear.pdf"]).prediction.fields
     assert len(clear) == 16 and all(field.status == "found" for field in clear.values())
+
+
+# Letters that come out as codes, together with pages that can be read
+
+
+with_codes = make_test_pdfs.letters_without_names
+GOOD = [("Lot size", "5,000 SF"), ("Rear yard", "7 ft"), ("Building height", "18 ft")]
+
+
+@pytest.mark.parametrize(
+    "pages", [[([], 40)], [([("A1.0", "")], 40)], [([], 40), ([("2", "")], 60)]]
+)
+def test_a_pdf_without_any_readable_page_is_refused(pages):
+    assert refused(with_codes(*pages)) == "no_text"
+
+
+def test_one_page_of_codes_does_not_hide_the_page_that_can_be_read():
+    # There are more codes than letters, but only on the second page.
+    body = client.post("/plan", content=with_codes((GOOD, 0), ([], 400))).json()
+    assert body["pages"] == ["read", "no_text"]
+    assert body["prediction"]["fields"]["lot_sqft"]["reading"]["value"] == 5000
+
+
+@pytest.mark.parametrize(("codes", "state"), [(10, "read"), (20, "some_letters")])
+def test_words_with_some_letters_missing_are_never_called_read(codes, state):
+    body = client.post("/plan", content=with_codes((GOOD, codes))).json()
+    assert body["pages"] == [state]
+    assert body["prediction"]["fields"]["height_ft"]["reading"]["value"] == 18
+
+
+def test_a_sideways_page_beside_a_scan_is_read_and_the_scan_is_named():
+    writer = PdfWriter(clone_from=PdfReader(io.BytesIO(drawn([TYPED], [SCAN]))))
+    writer.pages[0].rotate(90)
+    file = io.BytesIO()
+    writer.write(file)
+    assert client.post("/plan", content=file.getvalue()).json()["pages"] == ["read", "no_text"]

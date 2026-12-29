@@ -1,0 +1,1307 @@
+{
+ "about": "What public drawings print, written down by hand from the pages before the reader that is measured was run on them. ok: right. options: the PDF has several designs, so unclear is the best answer. debatable: can be argued for. drawn_only: drawn as lines, without text in the PDF. The first two sets were used to improve the reader. The third was not.",
+ "sets": {
+  "first 15": {
+   "d007": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission007.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       22.958
+      ]
+     },
+     "rear_setback_ft": {
+      "ok": [
+       4
+      ]
+     },
+     "side_setback_narrowest_ft": {
+      "ok": [
+       10
+      ]
+     },
+     "building_gap_ft": {
+      "ok": [
+       26.208
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     }
+    },
+    "notes": "20 ft front and 25 ft rear are REQUIRED setbacks. 15'-9 1/2\" is a lower height. Two stories."
+   },
+   "d027": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission027.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       19.958,
+       19.953
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       450
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       1
+      ]
+     }
+    },
+    "notes": "450 sq ft is also the garage. No lot shown."
+   },
+   "d028": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission028.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       19.953,
+       19.958
+      ]
+     },
+     "cottage_sqft": {
+      "options": [
+       670,
+       712
+      ]
+     },
+     "bedrooms": {
+      "options": [
+       1,
+       2
+      ]
+     }
+    },
+    "notes": "250 sq ft is the garage."
+   },
+   "d035": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission035.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       22.021
+      ],
+      "debatable": [
+       22.521
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       989.25
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       512
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       6
+      ]
+     },
+     "bedrooms": {
+      "options": [
+       1,
+       2,
+       3
+      ]
+     }
+    },
+    "notes": "25 and 18 ft are limits. 477.25 and 512 are single floors."
+   },
+   "d047": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission047.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       12.417
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       225
+      ],
+      "debatable": [
+       222
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       222
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       2
+      ]
+     }
+    },
+    "notes": "7 in is a step. 125 is interior."
+   },
+   "d048": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission048.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       21
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       790,
+       784
+      ]
+     },
+     "lot_sqft": {
+      "ok": [
+       4293.7
+      ],
+      "debatable": [
+       4574,
+       4574.08
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       1657
+      ],
+      "debatable": [
+       420
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     },
+     "side_setback_narrowest_ft": {
+      "ok": [
+       8.167
+      ]
+     },
+     "rear_setback_ft": {
+      "ok": [
+       8.333
+      ]
+     },
+     "building_gap_ft": {
+      "ok": [
+       5.167
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       7
+      ]
+     },
+     "adus": {
+      "ok": [
+       1
+      ]
+     },
+     "main_homes": {
+      "ok": [
+       1
+      ]
+     },
+     "application_date": {
+      "ok": [
+       "2019-12-20"
+      ]
+     }
+    },
+    "notes": "Existing house: 1,880 sq ft, 3 bedrooms, front 29'-11\", side 11'-4\", rear 46.63 ft. 1,686 is the coverage limit. 18 and 5 ft are limits. Lot 46.67 x 110.9 ft."
+   },
+   "d053": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission053.pdf",
+    "values": {
+     "cottage_sqft": {
+      "ok": [
+       750
+      ],
+      "debatable": [
+       764
+      ]
+     },
+     "side_setback_narrowest_ft": {
+      "ok": [
+       5
+      ]
+     },
+     "rear_setback_ft": {
+      "ok": [
+       5
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       8
+      ]
+     },
+     "covered_sqft": {
+      "debatable": [
+       560,
+       1596
+      ]
+     },
+     "application_date": {
+      "ok": [
+       "2020-02-17"
+      ]
+     },
+     "lot_sqft": {
+      "debatable": [
+       4000
+      ]
+     }
+    },
+    "notes": "16 and 23 ft are height limits; the height of the cottage is not printed. 1,036 is the existing house. Lot 40 x 100 ft."
+   },
+   "d055": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission055.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       16
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       465
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       406
+      ]
+     },
+     "lot_sqft": {
+      "options": [
+       3200,
+       4000
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       10
+      ]
+     }
+    },
+    "notes": "10 ft is the base height. 978 and 1,194 are main houses; 1,480 and 1,600 are limits. Setbacks are required ones."
+   },
+   "d072": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission072.pdf",
+    "values": {
+     "height_ft": {
+      "options": [
+       15,
+       18,
+       22
+      ]
+     },
+     "cottage_sqft": {
+      "options": [
+       250,
+       870,
+       620,
+       836,
+       1000,
+       1250
+      ]
+     }
+    },
+    "notes": "The cottage grows in stages. 8 ft is a room height."
+   },
+   "d094": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission094.pdf",
+    "values": {
+     "cottage_sqft": {
+      "debatable": [
+       300
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       300
+      ]
+     },
+     "height_ft": {
+      "debatable": [
+       17
+      ]
+     },
+     "application_date": {
+      "ok": [
+       "2020-02-18"
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       12
+      ]
+     }
+    },
+    "notes": "14 and 17 ft are limits. The text says only \"less than 17 ft\"."
+   },
+   "d116": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission116.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       11.042
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       265
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       265
+      ]
+     },
+     "roof_rise_per_12": {
+      "options": [
+       5.25,
+       6
+      ]
+     }
+    },
+    "notes": "The 11 ft mark has no label. 7'-6\" is the wall."
+   },
+   "d121": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission121.pdf",
+    "values": {
+     "height_ft": {
+      "options": [
+       11.062,
+       12.062,
+       19.062,
+       17.177,
+       20.315,
+       22.198
+      ]
+     },
+     "cottage_sqft": {
+      "options": [
+       594,
+       998
+      ]
+     },
+     "bedrooms": {
+      "options": [
+       1,
+       3
+      ]
+     },
+     "lot_sqft": {
+      "debatable": [
+       4000
+      ]
+     },
+     "covered_sqft": {
+      "options": [
+       324,
+       643,
+       620,
+       760
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       1
+      ]
+     }
+    },
+    "notes": "Three versions in one file. 1,600, 1,648 and 480 are limits."
+   },
+   "d124": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission124.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       19.896
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       300
+      ],
+      "debatable": [
+       430
+      ]
+     },
+     "lot_sqft": {
+      "options": [
+       3200,
+       3920,
+       5000
+      ]
+     },
+     "total_floor_sqft": {
+      "debatable": [
+       1444,
+       1530,
+       1590
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       13
+      ]
+     }
+    },
+    "notes": "The height has no label. 8 ft is a ceiling."
+   },
+   "d148": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission148.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       15.604
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       290
+      ]
+     }
+    },
+    "notes": "70 sq ft is the loft; 9'-9 3/4\" is the wall."
+   },
+   "d151": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission151.pdf",
+    "values": {
+     "cottage_sqft": {
+      "ok": [
+       976
+      ]
+     },
+     "covered_sqft": {
+      "debatable": [
+       976
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       1
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       3
+      ]
+     },
+     "side_setback_narrowest_ft": {
+      "ok": [
+       5
+      ]
+     },
+     "building_gap_ft": {
+      "debatable": [
+       3
+      ]
+     },
+     "rear_setback_ft": {
+      "debatable": [
+       12
+      ]
+     },
+     "lot_sqft": {
+      "debatable": [
+       5500
+      ]
+     }
+    },
+    "notes": "No height printed. Lot 50 x 110 ft."
+   }
+  },
+  "second 14": {
+   "h006": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission006.pdf",
+    "values": {
+     "cottage_sqft": {
+      "options": [
+       335,
+       495,
+       620
+      ]
+     },
+     "bedrooms": {
+      "options": [
+       0,
+       1,
+       2
+      ]
+     }
+    },
+    "notes": "A sales brochure with three models. 140 ft is reach of a crane."
+   },
+   "h063": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission063.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       20.7
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       800
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       1
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-17"
+      ]
+     }
+    },
+    "notes": "17.6 and 9.6 ft are plates."
+   },
+   "h093": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission093.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       23.583
+      ]
+     },
+     "cottage_sqft": {
+      "debatable": [
+       600,
+       300
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       300
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       1
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       8
+      ]
+     }
+    },
+    "notes": "16'-11 1/4\" is the post."
+   },
+   "h115": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission115.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       21.542
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     }
+    },
+    "notes": "15'-5\" is the plate. Only room areas are printed."
+   },
+   "h120": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission120.pdf",
+    "values": {
+     "height_ft": {
+      "options": [
+       12.091,
+       19.268,
+       20.338
+      ]
+     },
+     "cottage_sqft": {
+      "options": [
+       297,
+       594
+      ]
+     },
+     "covered_sqft": {
+      "options": [
+       324,
+       643
+      ]
+     },
+     "lot_sqft": {
+      "debatable": [
+       4000
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-18",
+       "2020-02-19"
+      ]
+     },
+     "side_setback_narrowest_ft": {
+      "debatable": [
+       5
+      ]
+     }
+    },
+    "notes": "Three versions. 3,200 is the smallest lot; 480, 1,600 and 1,648 are limits. 5 ft is required."
+   },
+   "h123": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission123.pdf",
+    "values": {
+     "cottage_sqft": {
+      "ok": [
+       616
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       1
+      ]
+     }
+    },
+    "notes": "300 sq ft is the garage. 40 ft is lot width. No height is printed."
+   },
+   "h126": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission126.pdf",
+    "values": {
+     "height_ft": {
+      "options": [
+       23.646,
+       22.479
+      ],
+      "drawn_only": 1
+     },
+     "cottage_sqft": {
+      "ok": [
+       927
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     },
+     "roof_rise_per_12": {
+      "options": [
+       5,
+       2
+      ],
+      "drawn_only": 1
+     }
+    },
+    "notes": "461 and 466 are single floors."
+   },
+   "h127": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission127.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       16.921
+      ],
+      "drawn_only": 1
+     },
+     "cottage_sqft": {
+      "ok": [
+       490
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       1
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       4
+      ]
+     }
+    },
+    "notes": "242 and 248 are single floors."
+   },
+   "h129": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission129.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       16.5
+      ],
+      "debatable": [
+       17
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       263
+      ]
+     },
+     "covered_sqft": {
+      "debatable": [
+       263
+      ]
+     },
+     "side_setback_narrowest_ft": {
+      "ok": [
+       5
+      ]
+     },
+     "rear_setback_ft": {
+      "ok": [
+       5
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-18"
+      ]
+     }
+    },
+    "notes": "17 ft is a limit; 26 and 22 ft marks count from below the ground. Lot 30 x 100 ft."
+   },
+   "h132": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission132.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       23
+      ]
+     },
+     "lot_sqft": {
+      "ok": [
+       6500
+      ],
+      "debatable": [
+       6100
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       1490
+      ],
+      "debatable": [
+       540
+      ]
+     },
+     "cottage_sqft": {
+      "debatable": [
+       540,
+       1080,
+       880
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     },
+     "roof_rise_per_12": {
+      "options": [
+       4,
+       6,
+       9
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-18"
+      ]
+     }
+    },
+    "notes": "950 is the existing house. 2,275 is a limit; 1,300 is the rear yard; 18 ft is the base height."
+   },
+   "h147": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission147.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       19.479,
+       19.458
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       788
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       454
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       2
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-18"
+      ]
+     }
+    },
+    "notes": "16 ft is a limit. 394 is one floor."
+   },
+   "oak1": {
+    "url": "https://cao-94612.s3.amazonaws.com/documents/Pre-Approved-ADU-Studio-PLANS.pdf",
+    "values": {
+     "cottage_sqft": {
+      "ok": [
+       435
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       5
+      ]
+     }
+    },
+    "notes": "5 ft is a required distance. 8'-1\" is the plate, 6'-8\" a header. No height of the building is printed."
+   },
+   "oak2": {
+    "url": "https://cao-94612.s3.us-west-2.amazonaws.com/documents/Pre-Approved-ADU-1-Bedroom-PLANS-033023.pdf",
+    "values": {
+     "cottage_sqft": {
+      "ok": [
+       625
+      ],
+      "debatable": [
+       626
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       1
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       5
+      ]
+     }
+    },
+    "notes": "As oak1."
+   },
+   "petaluma": {
+    "url": "https://storage.googleapis.com/proudcity/petalumaca/2026/04/0e941248-res_siteplansample_2025.pdf",
+    "values": {
+     "lot_sqft": {
+      "ok": [
+       7699
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       2907
+      ]
+     },
+     "total_floor_sqft": {
+      "ok": [
+       2771
+      ],
+      "debatable": [
+       2146
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       6
+      ]
+     },
+     "side_setback_narrowest_ft": {
+      "ok": [
+       13.844
+      ]
+     },
+     "rear_setback_ft": {
+      "ok": [
+       10
+      ]
+     }
+    },
+    "notes": "An addition to a house, so there is no cottage. 1,800 is the existing house, 346 the addition. 5 and 20 ft setback lines are required ones."
+   }
+  },
+  "third 12": {
+   "t033": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission033.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       23
+      ],
+      "drawn_only": 1
+     },
+     "cottage_sqft": {
+      "ok": [
+       1000
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     }
+    },
+    "notes": "800 sq ft is an older variant. 30 ft is the width of a lot."
+   },
+   "t034": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission034.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       23.833
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       760
+      ]
+     },
+     "total_floor_sqft": {
+      "debatable": [
+       760
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       530
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       9
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-17"
+      ]
+     }
+    },
+    "notes": "396 and 364 are single floors; 145 is the patio; 18 ft is the wall."
+   },
+   "t049": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission049.pdf",
+    "values": {
+     "cottage_sqft": {
+      "ok": [
+       480
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       1
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2017-03-24"
+      ]
+     }
+    },
+    "notes": "No height printed. The 2017 date is on the drawings."
+   },
+   "t064": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission064.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       22.3
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       1000
+      ],
+      "debatable": [
+       992
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-17"
+      ]
+     }
+    },
+    "notes": "496 is one floor. 17.6 ft is a plate."
+   },
+   "t073": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission073.pdf",
+    "values": {
+     "height_ft": {
+      "debatable": [
+       23
+      ]
+     },
+     "bedrooms": {
+      "options": [
+       1,
+       2
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       0.5
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-17"
+      ]
+     }
+    },
+    "notes": "Marks such as 110 and 114 ft count from a made-up level."
+   },
+   "t110": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission110.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       21.75
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       990
+      ],
+      "debatable": [
+       1114
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-16",
+       "2020-02-17"
+      ]
+     }
+    },
+    "notes": "270 is the garage, 122 one room, 17 ft the top of a floor."
+   },
+   "t113": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission113.pdf",
+    "values": {
+     "height_ft": {
+      "debatable": [
+       17,
+       17.167
+      ],
+      "drawn_only": 1
+     },
+     "cottage_sqft": {
+      "ok": [
+       365
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       1
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-17"
+      ]
+     }
+    },
+    "notes": ""
+   },
+   "t139": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission139.pdf",
+    "values": {
+     "cottage_sqft": {
+      "ok": [
+       320
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       360
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-17"
+      ]
+     },
+     "bedrooms": {
+      "debatable": [
+       1
+      ]
+     }
+    },
+    "notes": "11'-5\" and 8 ft are plates. Lots of 40 x 100 and 60 x 100 ft are examples."
+   },
+   "t142": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission142.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       16.688
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       534
+      ],
+      "debatable": [
+       521
+      ]
+     },
+     "covered_sqft": {
+      "ok": [
+       635
+      ],
+      "debatable": [
+       521
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       1
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-17"
+      ]
+     }
+    },
+    "notes": "480 is one level, 54 the loft, 114 the porch. The \"roof top\" mark of 9 ft is not the top."
+   },
+   "t143": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission143.pdf",
+    "values": {
+     "cottage_sqft": {
+      "options": [
+       450,
+       544
+      ]
+     },
+     "covered_sqft": {
+      "options": [
+       450,
+       544
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-17"
+      ]
+     }
+    },
+    "notes": "No height printed."
+   },
+   "t146": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission146.pdf",
+    "values": {
+     "height_ft": {
+      "ok": [
+       13.188
+      ]
+     },
+     "cottage_sqft": {
+      "ok": [
+       918
+      ]
+     },
+     "total_floor_sqft": {
+      "debatable": [
+       918
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       2
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       1.5
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-18"
+      ]
+     },
+     "side_setback_narrowest_ft": {
+      "debatable": [
+       5
+      ]
+     },
+     "rear_setback_ft": {
+      "options": [
+       6,
+       7
+      ]
+     }
+    },
+    "notes": "18 ft is a limit. 300 is the solar zone."
+   },
+   "t157": {
+    "url": "https://www.seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/DADU_Submission157.pdf",
+    "values": {
+     "cottage_sqft": {
+      "ok": [
+       624
+      ]
+     },
+     "bedrooms": {
+      "ok": [
+       1
+      ]
+     },
+     "roof_rise_per_12": {
+      "ok": [
+       1
+      ]
+     },
+     "application_date": {
+      "debatable": [
+       "2020-02-06"
+      ]
+     }
+    },
+    "notes": "No height printed."
+   }
+  }
+ }
+}

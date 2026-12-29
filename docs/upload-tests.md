@@ -19,6 +19,8 @@ http://localhost:3000/plans. Do it once on a computer and once in a narrow windo
 | 12 | `12-next-door-only.pdf` | Cottage height is "Not clear": "This may be about another building. Zonara did not choose." The words and the picture show 30 ft for the property next door |
 | 13 | `13-text-and-scans.pdf` | "Zonara could not read pages 2 and 4", and "In 2 of 4 pages: 3 found". Lot size, rear setback and roof pitch are there. The height is on page 2, so it is "Not found" |
 | 14 | `14-scan-with-page-number.pdf` | "No numbers found in this PDF", and "Zonara could not read page 1" |
+| 15 | `15-some-letters-lost.pdf` | "Zonara could not read page 2", and "Zonara could not read some letters on page 1". Lot size is there |
+| 16 | `16-all-letters-lost.pdf` | Refused: "It may be a scan" |
 
 ### Correct a number
 

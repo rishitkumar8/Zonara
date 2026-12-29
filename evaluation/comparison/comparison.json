@@ -1,7 +1,7 @@
 {
  "patterns": {
-  "reader": "fixed patterns 2",
-  "reader_sha256": "a466d825d84403aa84af377c1e72fd278108a47dd852f6c4f79d940d8cdbae2f",
+  "reader": "fixed patterns 4",
+  "reader_sha256": "82f907decdb1535d3f229a199877042addad5a06a1a57dfc83396a3f02a332ff",
   "answers_sha256": "51aca8b292802b81f66699486418b3304eb12da75e3d12f8cb9eafd6baa4c236",
   "documents": 200,
   "failed_pdfs": 10,
@@ -280,7 +280,7 @@
  },
  "trained": {
   "reader": "trained model 2",
-  "reader_sha256": "5a0b34fd95e4a8e9d37f48d6929605d818d7a489ef2080d06a798561c7b5e561",
+  "reader_sha256": "749fca4db2d24241d8d67a07990dcecd91554b5f5e1acced2edc49ba2382ba58",
   "answers_sha256": "51aca8b292802b81f66699486418b3304eb12da75e3d12f8cb9eafd6baa4c236",
   "documents": 200,
   "failed_pdfs": 10,

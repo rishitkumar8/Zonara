@@ -143,6 +143,15 @@ test("a scan with only a page number is not called a plan with other words", asy
   await expect(page.locator("main")).not.toContainText("did not recognise the words");
 });
 
+test("letters that cannot be read are named, and the others are still read", async ({ page }) => {
+  await upload(page, "15-some-letters-lost.pdf");
+  const main = page.locator("main");
+  await expect(main).toContainText("Zonara could not read page 2.");
+  await expect(main).toContainText("Zonara could not read some letters on page 1.");
+  await expect(item(page, "lot_sqft").locator(".review-value")).toHaveText("5,000 sq ft");
+  await expectAccessible(page);
+});
+
 test("a plan with text on every page has no warning about scans", async ({ page }) => {
   await upload(page, "1-clear.pdf");
   await expect(page.getByRole("status")).toContainText("In 1 page: 16 found");
@@ -162,6 +171,7 @@ test("a plan with other words gives empty fields, and no guesses", async ({ page
 
 for (const [name, message] of [
   ["5-scan.pdf", "It may be a scan"],
+  ["16-all-letters-lost.pdf", "It may be a scan"],
   ["6-empty.pdf", "This file is empty"],
   ["7-fake.pdf", "This file is not a PDF"],
   ["8-huge.pdf", "larger than 4 MB"],

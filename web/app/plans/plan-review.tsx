@@ -7,6 +7,7 @@ import {
   type Corrections,
   type FoundField,
   nameOf,
+  partlyReadPages,
   type PlanReading,
   show,
   showFound,
@@ -40,6 +41,7 @@ export function PlanReview({ plan, corrections, onCorrect, onRestart, onDone }: 
   const nothing = Object.values(fields).every((found) => !found.reading?.mentions.length);
 
   const unread = unreadPages(plan);
+  const partly = partlyReadPages(plan);
   const one = unread.length === 1;
   const readable = pages - unread.length;
   const total = `${pages} ${pages === 1 ? "page" : "pages"}`;
@@ -63,6 +65,13 @@ export function PlanReview({ plan, corrections, onCorrect, onRestart, onDone }: 
           {one ? "It looks like a scan or a picture." : "They look like scans or pictures."} Numbers
           on {one ? "it" : "them"} may be missing below. Check {one ? "that page" : "those pages"}{" "}
           yourself and type the numbers in.
+        </p>
+      )}
+      {partly.length > 0 && (
+        <p className="notice" role="alert">
+          <strong>Zonara could not read some letters on {nameOf(partly)}.</strong> The PDF does not
+          say which letters they are. Sizes in the drawing may be missing below. Compare them
+          yourself.
         </p>
       )}
       <p role="status">

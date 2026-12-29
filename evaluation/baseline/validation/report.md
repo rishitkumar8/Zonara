@@ -1,4 +1,4 @@
-# Score of “fixed patterns 2” on validation
+# Score of “fixed patterns 4” on validation
 
 Made by `python -m evaluation.score --split validation`. Do not edit it.
 [docs/baseline.md](../../../docs/baseline.md) explains every number.

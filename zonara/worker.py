@@ -52,7 +52,9 @@ def limit_this_process() -> None:
 
 def read(data: bytes) -> Reply:
     try:
-        return Reply(reading=read_upload(data))
+        reading = read_upload(data)
+        # Never show an empty result as if the plan had been read.
+        return Reply(reading=reading) if reading.has_words() else Reply(problem=Problem.NO_TEXT)
     except Refused as error:
         return Reply(problem=error.problem)
     except MemoryError:

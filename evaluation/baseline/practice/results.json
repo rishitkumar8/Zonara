@@ -1,6 +1,6 @@
 {
-  "reader": "fixed patterns 2",
-  "reader_sha256": "a466d825d84403aa84af377c1e72fd278108a47dd852f6c4f79d940d8cdbae2f",
+  "reader": "fixed patterns 4",
+  "reader_sha256": "82f907decdb1535d3f229a199877042addad5a06a1a57dfc83396a3f02a332ff",
   "split": "practice",
   "documents": 20,
   "failed_pdfs": {
@@ -9,35 +9,35 @@
   },
   "all": {
     "right_result": {
-      "count": 143,
+      "count": 149,
       "of": 320,
-      "share": 0.4469
+      "share": 0.4656
     },
     "exact_match": {
-      "count": 99,
+      "count": 104,
       "of": 263,
-      "share": 0.3764
+      "share": 0.3954
     },
     "same_value": {
-      "count": 99,
+      "count": 104,
       "of": 263,
-      "share": 0.3764
+      "share": 0.3954
     },
     "precision": {
-      "count": 99,
-      "of": 100,
-      "share": 0.99
+      "count": 104,
+      "of": 105,
+      "share": 0.9905
     },
     "recall": {
-      "count": 99,
+      "count": 104,
       "of": 263,
-      "share": 0.3764
+      "share": 0.3954
     },
-    "f1": 0.5455,
+    "f1": 0.5652,
     "missing_field_detection": {
-      "count": 35,
+      "count": 34,
       "of": 41,
-      "share": 0.8537
+      "share": 0.8293
     },
     "false_values": {
       "count": 0,
@@ -45,53 +45,53 @@
       "share": 0.0
     },
     "unclear_fields_flagged": {
-      "count": 9,
+      "count": 11,
       "of": 16,
-      "share": 0.5625
+      "share": 0.6875
     },
-    "said_ambiguous": 12,
+    "said_ambiguous": 26,
     "results": {
-      "correct value": 99,
+      "correct value": 104,
       "wrong value": 1,
-      "missed": 159,
-      "called ambiguous": 4,
-      "correctly not found": 35,
-      "false alarm": 6,
-      "correctly unclear": 9,
-      "unclear not noticed": 7
+      "missed": 143,
+      "called ambiguous": 15,
+      "correctly not found": 34,
+      "false alarm": 7,
+      "correctly unclear": 11,
+      "unclear not noticed": 5
     }
   },
   "without_failed_pdfs": {
     "right_result": {
-      "count": 143,
+      "count": 149,
       "of": 288,
-      "share": 0.4965
+      "share": 0.5174
     },
     "exact_match": {
-      "count": 99,
+      "count": 104,
       "of": 233,
-      "share": 0.4249
+      "share": 0.4464
     },
     "same_value": {
-      "count": 99,
+      "count": 104,
       "of": 233,
-      "share": 0.4249
+      "share": 0.4464
     },
     "precision": {
-      "count": 99,
-      "of": 100,
-      "share": 0.99
+      "count": 104,
+      "of": 105,
+      "share": 0.9905
     },
     "recall": {
-      "count": 99,
+      "count": 104,
       "of": 233,
-      "share": 0.4249
+      "share": 0.4464
     },
-    "f1": 0.5946,
+    "f1": 0.6154,
     "missing_field_detection": {
-      "count": 35,
+      "count": 34,
       "of": 39,
-      "share": 0.8974
+      "share": 0.8718
     },
     "false_values": {
       "count": 0,
@@ -99,20 +99,20 @@
       "share": 0.0
     },
     "unclear_fields_flagged": {
-      "count": 9,
+      "count": 11,
       "of": 16,
-      "share": 0.5625
+      "share": 0.6875
     },
-    "said_ambiguous": 12,
+    "said_ambiguous": 26,
     "results": {
-      "correct value": 99,
+      "correct value": 104,
       "wrong value": 1,
-      "missed": 129,
-      "called ambiguous": 4,
-      "correctly not found": 35,
-      "false alarm": 4,
-      "correctly unclear": 9,
-      "unclear not noticed": 7
+      "missed": 113,
+      "called ambiguous": 15,
+      "correctly not found": 34,
+      "false alarm": 5,
+      "correctly unclear": 11,
+      "unclear not noticed": 5
     }
   },
   "special_cases": {
@@ -123,31 +123,31 @@
   "by_field": {
     "application_date": {
       "right_result": {
-        "count": 7,
+        "count": 8,
         "of": 20,
-        "share": 0.35
+        "share": 0.4
       },
       "exact_match": {
-        "count": 1,
+        "count": 2,
         "of": 14,
-        "share": 0.0714
+        "share": 0.1429
       },
       "same_value": {
-        "count": 1,
+        "count": 2,
         "of": 14,
-        "share": 0.0714
+        "share": 0.1429
       },
       "precision": {
-        "count": 1,
-        "of": 1,
+        "count": 2,
+        "of": 2,
         "share": 1.0
       },
       "recall": {
-        "count": 1,
+        "count": 2,
         "of": 14,
-        "share": 0.0714
+        "share": 0.1429
       },
-      "f1": 0.1333,
+      "f1": 0.25,
       "missing_field_detection": {
         "count": 6,
         "of": 6,
@@ -165,38 +165,38 @@
       },
       "said_ambiguous": 0,
       "results": {
-        "correct value": 1,
-        "missed": 13,
+        "correct value": 2,
+        "missed": 12,
         "correctly not found": 6
       }
     },
     "lot_sqft": {
       "right_result": {
-        "count": 9,
+        "count": 11,
         "of": 20,
-        "share": 0.45
+        "share": 0.55
       },
       "exact_match": {
-        "count": 9,
+        "count": 11,
         "of": 20,
-        "share": 0.45
+        "share": 0.55
       },
       "same_value": {
-        "count": 9,
+        "count": 11,
         "of": 20,
-        "share": 0.45
+        "share": 0.55
       },
       "precision": {
-        "count": 9,
-        "of": 9,
+        "count": 11,
+        "of": 11,
         "share": 1.0
       },
       "recall": {
-        "count": 9,
+        "count": 11,
         "of": 20,
-        "share": 0.45
+        "share": 0.55
       },
-      "f1": 0.6207,
+      "f1": 0.7097,
       "missing_field_detection": {
         "count": 0,
         "of": 0,
@@ -214,8 +214,8 @@
       },
       "said_ambiguous": 0,
       "results": {
-        "correct value": 9,
-        "missed": 11
+        "correct value": 11,
+        "missed": 9
       }
     },
     "main_homes": {
@@ -368,9 +368,9 @@
     },
     "cottage_sqft": {
       "right_result": {
-        "count": 8,
+        "count": 10,
         "of": 20,
-        "share": 0.4
+        "share": 0.5
       },
       "exact_match": {
         "count": 4,
@@ -404,25 +404,25 @@
         "share": 0.0
       },
       "unclear_fields_flagged": {
-        "count": 3,
+        "count": 5,
         "of": 5,
-        "share": 0.6
+        "share": 1.0
       },
-      "said_ambiguous": 3,
+      "said_ambiguous": 9,
       "results": {
         "correct value": 4,
-        "missed": 8,
+        "missed": 4,
+        "called ambiguous": 4,
         "correctly not found": 1,
         "false alarm": 2,
-        "correctly unclear": 3,
-        "unclear not noticed": 2
+        "correctly unclear": 5
       }
     },
     "total_floor_sqft": {
       "right_result": {
-        "count": 9,
+        "count": 8,
         "of": 20,
-        "share": 0.45
+        "share": 0.4
       },
       "exact_match": {
         "count": 7,
@@ -446,9 +446,9 @@
       },
       "f1": 0.6087,
       "missing_field_detection": {
-        "count": 1,
+        "count": 0,
         "of": 3,
-        "share": 0.3333
+        "share": 0.0
       },
       "false_values": {
         "count": 0,
@@ -460,12 +460,12 @@
         "of": 1,
         "share": 1.0
       },
-      "said_ambiguous": 3,
+      "said_ambiguous": 9,
       "results": {
         "correct value": 7,
-        "missed": 9,
-        "correctly not found": 1,
-        "false alarm": 2,
+        "missed": 4,
+        "called ambiguous": 5,
+        "false alarm": 3,
         "correctly unclear": 1
       }
     },
@@ -511,40 +511,41 @@
         "of": 2,
         "share": 0.0
       },
-      "said_ambiguous": 0,
+      "said_ambiguous": 4,
       "results": {
         "correct value": 9,
-        "missed": 9,
+        "missed": 5,
+        "called ambiguous": 4,
         "unclear not noticed": 2
       }
     },
     "height_ft": {
       "right_result": {
-        "count": 6,
+        "count": 8,
         "of": 20,
-        "share": 0.3
+        "share": 0.4
       },
       "exact_match": {
-        "count": 5,
+        "count": 7,
         "of": 18,
-        "share": 0.2778
+        "share": 0.3889
       },
       "same_value": {
-        "count": 5,
+        "count": 7,
         "of": 18,
-        "share": 0.2778
+        "share": 0.3889
       },
       "precision": {
-        "count": 5,
-        "of": 6,
-        "share": 0.8333
+        "count": 7,
+        "of": 8,
+        "share": 0.875
       },
       "recall": {
-        "count": 5,
+        "count": 7,
         "of": 18,
-        "share": 0.2778
+        "share": 0.3889
       },
-      "f1": 0.4167,
+      "f1": 0.5385,
       "missing_field_detection": {
         "count": 1,
         "of": 2,
@@ -560,12 +561,12 @@
         "of": 0,
         "share": null
       },
-      "said_ambiguous": 3,
+      "said_ambiguous": 1,
       "results": {
-        "correct value": 5,
+        "correct value": 7,
         "wrong value": 1,
         "missed": 9,
-        "called ambiguous": 3,
+        "called ambiguous": 1,
         "correctly not found": 1,
         "false alarm": 1
       }
@@ -933,9 +934,9 @@
       ],
       "special_cases_right": true,
       "right_result": {
-        "count": 4,
+        "count": 5,
         "of": 16,
-        "share": 0.25
+        "share": 0.3125
       },
       "exact_match": {
         "count": 2,
@@ -969,16 +970,18 @@
         "share": 0.0
       },
       "unclear_fields_flagged": {
-        "count": 0,
+        "count": 1,
         "of": 2,
-        "share": 0.0
+        "share": 0.5
       },
-      "said_ambiguous": 0,
+      "said_ambiguous": 2,
       "results": {
         "correct value": 2,
-        "missed": 10,
+        "missed": 9,
+        "called ambiguous": 1,
         "correctly not found": 2,
-        "unclear not noticed": 2
+        "correctly unclear": 1,
+        "unclear not noticed": 1
       }
     },
     "PR-0002": {
@@ -1089,11 +1092,11 @@
         "of": 1,
         "share": 1.0
       },
-      "said_ambiguous": 2,
+      "said_ambiguous": 5,
       "results": {
         "correct value": 1,
-        "missed": 10,
-        "called ambiguous": 1,
+        "missed": 7,
+        "called ambiguous": 4,
         "correctly not found": 2,
         "false alarm": 1,
         "correctly unclear": 1
@@ -1164,31 +1167,31 @@
       ],
       "special_cases_right": true,
       "right_result": {
-        "count": 4,
+        "count": 5,
         "of": 16,
-        "share": 0.25
+        "share": 0.3125
       },
       "exact_match": {
-        "count": 0,
+        "count": 1,
         "of": 12,
-        "share": 0.0
+        "share": 0.0833
       },
       "same_value": {
-        "count": 0,
+        "count": 1,
         "of": 12,
-        "share": 0.0
+        "share": 0.0833
       },
       "precision": {
-        "count": 0,
-        "of": 0,
-        "share": null
+        "count": 1,
+        "of": 1,
+        "share": 1.0
       },
       "recall": {
-        "count": 0,
+        "count": 1,
         "of": 12,
-        "share": 0.0
+        "share": 0.0833
       },
-      "f1": 0.0,
+      "f1": 0.1538,
       "missing_field_detection": {
         "count": 3,
         "of": 3,
@@ -1204,9 +1207,11 @@
         "of": 1,
         "share": 1.0
       },
-      "said_ambiguous": 0,
+      "said_ambiguous": 3,
       "results": {
-        "missed": 12,
+        "correct value": 1,
+        "missed": 8,
+        "called ambiguous": 3,
         "correctly not found": 3,
         "correctly unclear": 1
       }
@@ -1545,9 +1550,10 @@
         "of": 1,
         "share": 1.0
       },
-      "said_ambiguous": 0,
+      "said_ambiguous": 3,
       "results": {
-        "missed": 12,
+        "missed": 9,
+        "called ambiguous": 3,
         "correctly not found": 3,
         "correctly unclear": 1
       }
@@ -1619,31 +1625,31 @@
       ],
       "special_cases_right": true,
       "right_result": {
-        "count": 2,
+        "count": 4,
         "of": 16,
-        "share": 0.125
+        "share": 0.25
       },
       "exact_match": {
-        "count": 0,
+        "count": 1,
         "of": 12,
-        "share": 0.0
+        "share": 0.0833
       },
       "same_value": {
-        "count": 0,
+        "count": 1,
         "of": 12,
-        "share": 0.0
+        "share": 0.0833
       },
       "precision": {
-        "count": 0,
-        "of": 0,
-        "share": null
+        "count": 1,
+        "of": 1,
+        "share": 1.0
       },
       "recall": {
-        "count": 0,
+        "count": 1,
         "of": 12,
-        "share": 0.0
+        "share": 0.0833
       },
-      "f1": 0.0,
+      "f1": 0.1538,
       "missing_field_detection": {
         "count": 2,
         "of": 2,
@@ -1655,15 +1661,18 @@
         "share": 0.0
       },
       "unclear_fields_flagged": {
-        "count": 0,
+        "count": 1,
         "of": 2,
-        "share": 0.0
+        "share": 0.5
       },
-      "said_ambiguous": 0,
+      "said_ambiguous": 2,
       "results": {
-        "missed": 12,
+        "correct value": 1,
+        "missed": 10,
+        "called ambiguous": 1,
         "correctly not found": 2,
-        "unclear not noticed": 2
+        "correctly unclear": 1,
+        "unclear not noticed": 1
       }
     },
     "PR-0014": {
@@ -1733,31 +1742,31 @@
       ],
       "special_cases_right": true,
       "right_result": {
-        "count": 0,
+        "count": 1,
         "of": 16,
-        "share": 0.0
+        "share": 0.0625
       },
       "exact_match": {
-        "count": 0,
+        "count": 1,
         "of": 16,
-        "share": 0.0
+        "share": 0.0625
       },
       "same_value": {
-        "count": 0,
+        "count": 1,
         "of": 16,
-        "share": 0.0
+        "share": 0.0625
       },
       "precision": {
-        "count": 0,
-        "of": 0,
-        "share": null
+        "count": 1,
+        "of": 1,
+        "share": 1.0
       },
       "recall": {
-        "count": 0,
+        "count": 1,
         "of": 16,
-        "share": 0.0
+        "share": 0.0625
       },
-      "f1": 0.0,
+      "f1": 0.1176,
       "missing_field_detection": {
         "count": 0,
         "of": 0,
@@ -1775,7 +1784,8 @@
       },
       "said_ambiguous": 0,
       "results": {
-        "missed": 16
+        "correct value": 1,
+        "missed": 15
       }
     },
     "PR-0016": {
@@ -1786,31 +1796,31 @@
       ],
       "special_cases_right": false,
       "right_result": {
-        "count": 12,
+        "count": 13,
         "of": 16,
-        "share": 0.75
+        "share": 0.8125
       },
       "exact_match": {
-        "count": 10,
+        "count": 11,
         "of": 13,
-        "share": 0.7692
+        "share": 0.8462
       },
       "same_value": {
-        "count": 10,
+        "count": 11,
         "of": 13,
-        "share": 0.7692
+        "share": 0.8462
       },
       "precision": {
-        "count": 10,
-        "of": 10,
+        "count": 11,
+        "of": 11,
         "share": 1.0
       },
       "recall": {
-        "count": 10,
+        "count": 11,
         "of": 13,
-        "share": 0.7692
+        "share": 0.8462
       },
-      "f1": 0.8696,
+      "f1": 0.9167,
       "missing_field_detection": {
         "count": 2,
         "of": 3,
@@ -1826,11 +1836,10 @@
         "of": 0,
         "share": null
       },
-      "said_ambiguous": 2,
+      "said_ambiguous": 1,
       "results": {
-        "correct value": 10,
+        "correct value": 11,
         "missed": 2,
-        "called ambiguous": 1,
         "correctly not found": 2,
         "false alarm": 1
       }
@@ -1897,31 +1906,31 @@
       ],
       "special_cases_right": true,
       "right_result": {
-        "count": 13,
+        "count": 14,
         "of": 16,
-        "share": 0.8125
+        "share": 0.875
       },
       "exact_match": {
-        "count": 11,
+        "count": 12,
         "of": 14,
-        "share": 0.7857
+        "share": 0.8571
       },
       "same_value": {
-        "count": 11,
+        "count": 12,
         "of": 14,
-        "share": 0.7857
+        "share": 0.8571
       },
       "precision": {
-        "count": 11,
-        "of": 11,
+        "count": 12,
+        "of": 12,
         "share": 1.0
       },
       "recall": {
-        "count": 11,
+        "count": 12,
         "of": 14,
-        "share": 0.7857
+        "share": 0.8571
       },
-      "f1": 0.88,
+      "f1": 0.9231,
       "missing_field_detection": {
         "count": 1,
         "of": 1,
@@ -1937,11 +1946,10 @@
         "of": 1,
         "share": 1.0
       },
-      "said_ambiguous": 1,
+      "said_ambiguous": 0,
       "results": {
-        "correct value": 11,
+        "correct value": 12,
         "missed": 2,
-        "called ambiguous": 1,
         "correctly not found": 1,
         "correctly unclear": 1
       }
@@ -1955,9 +1963,9 @@
       ],
       "special_cases_right": false,
       "right_result": {
-        "count": 5,
+        "count": 4,
         "of": 16,
-        "share": 0.3125
+        "share": 0.25
       },
       "exact_match": {
         "count": 0,
@@ -1981,9 +1989,9 @@
       },
       "f1": 0.0,
       "missing_field_detection": {
-        "count": 5,
+        "count": 4,
         "of": 5,
-        "share": 1.0
+        "share": 0.8
       },
       "false_values": {
         "count": 0,
@@ -1995,11 +2003,13 @@
         "of": 0,
         "share": null
       },
-      "said_ambiguous": 0,
+      "said_ambiguous": 3,
       "results": {
         "wrong value": 1,
-        "missed": 10,
-        "correctly not found": 5
+        "missed": 8,
+        "called ambiguous": 2,
+        "correctly not found": 4,
+        "false alarm": 1
       }
     },
     "PR-0020": {
@@ -2065,35 +2075,35 @@
   "by_layout": {
     "interview": {
       "right_result": {
-        "count": 29,
+        "count": 33,
         "of": 160,
-        "share": 0.1812
+        "share": 0.2062
       },
       "exact_match": {
-        "count": 6,
+        "count": 9,
         "of": 132,
-        "share": 0.0455
+        "share": 0.0682
       },
       "same_value": {
-        "count": 6,
+        "count": 9,
         "of": 132,
-        "share": 0.0455
+        "share": 0.0682
       },
       "precision": {
-        "count": 6,
-        "of": 7,
-        "share": 0.8571
+        "count": 9,
+        "of": 10,
+        "share": 0.9
       },
       "recall": {
-        "count": 6,
+        "count": 9,
         "of": 132,
-        "share": 0.0455
+        "share": 0.0682
       },
-      "f1": 0.0863,
+      "f1": 0.1268,
       "missing_field_detection": {
-        "count": 20,
+        "count": 19,
         "of": 21,
-        "share": 0.9524
+        "share": 0.9048
       },
       "false_values": {
         "count": 0,
@@ -2101,49 +2111,49 @@
         "share": 0.0
       },
       "unclear_fields_flagged": {
-        "count": 3,
+        "count": 5,
         "of": 7,
-        "share": 0.4286
+        "share": 0.7143
       },
-      "said_ambiguous": 2,
+      "said_ambiguous": 18,
       "results": {
-        "correct value": 6,
+        "correct value": 9,
         "wrong value": 1,
-        "missed": 124,
-        "called ambiguous": 1,
-        "correctly not found": 20,
-        "false alarm": 1,
-        "correctly unclear": 3,
-        "unclear not noticed": 4
+        "missed": 108,
+        "called ambiguous": 14,
+        "correctly not found": 19,
+        "false alarm": 2,
+        "correctly unclear": 5,
+        "unclear not noticed": 2
       }
     },
     "matrix": {
       "right_result": {
-        "count": 114,
+        "count": 116,
         "of": 160,
-        "share": 0.7125
+        "share": 0.725
       },
       "exact_match": {
-        "count": 93,
+        "count": 95,
         "of": 131,
-        "share": 0.7099
+        "share": 0.7252
       },
       "same_value": {
-        "count": 93,
+        "count": 95,
         "of": 131,
-        "share": 0.7099
+        "share": 0.7252
       },
       "precision": {
-        "count": 93,
-        "of": 93,
+        "count": 95,
+        "of": 95,
         "share": 1.0
       },
       "recall": {
-        "count": 93,
+        "count": 95,
         "of": 131,
-        "share": 0.7099
+        "share": 0.7252
       },
-      "f1": 0.8304,
+      "f1": 0.8407,
       "missing_field_detection": {
         "count": 15,
         "of": 20,
@@ -2159,11 +2169,11 @@
         "of": 9,
         "share": 0.6667
       },
-      "said_ambiguous": 10,
+      "said_ambiguous": 8,
       "results": {
-        "correct value": 93,
+        "correct value": 95,
         "missed": 35,
-        "called ambiguous": 3,
+        "called ambiguous": 1,
         "correctly not found": 15,
         "false alarm": 5,
         "correctly unclear": 6,

@@ -57,6 +57,7 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `zonara/trained_reader.py`, `zonara/plan_model.json` | The plan reader that we trained ourselves. [Model card](docs/model-card.md) |
 | `training/` | Trains that model, and looks for shortcuts in what it learned |
 | `evaluation/` | Scores a plan reader against known answers. [How it works and the first results](docs/baseline.md), and [both readers side by side](docs/comparison.md) |
+| `evaluation/drawings/`, `scripts/score_drawings.py` | Scores the reader on 41 public drawings by architects. [What was found](docs/real-plan-reading.md) |
 | `docs/real-plans.md` | Where to find three real plans for private checking, and what never to do with them |
 | `scripts/check_real_plans.py` | Compares the reader with your own notes on real plans, on your computer only |
 | `scripts/save_comments.py` | Saves the city's public reviewer comments without personal details |
@@ -114,7 +115,7 @@ makes files to try, and [this page](docs/upload-tests.md) says what each one sho
 
 The PDF is not saved, and neither are the changes. They are gone when the page is closed or reloaded.
 
-**Which reader:** the one with fixed word patterns, version 2. On the 190 validation PDFs that contain text
+**Which reader:** the one with fixed word patterns, version 4. On the 190 validation PDFs that contain text
 it got 99.8% of the fields right with no false values. The model we trained got 64.8% with 26 false values
 ([comparison](docs/comparison.md)). The choice is one line in `zonara/upload.py`, and the page names the
 reader under "How did Zonara read this?". The fixed patterns do not give a confidence, so none is shown.
@@ -124,7 +125,9 @@ reader under "How did Zonara read this?". The fixed patterns do not give a confi
 - It reads text only, and has no text recognition (OCR) for pictures. A PDF without any text is refused, with a
   suggestion to type the numbers. If only some pages look like scans, the others are read and a warning
   [names the pages](docs/pdf-safety.md#pages-that-are-only-pictures) that were not.
-- It was only tested on made-up PDFs, which use words that it knows. Expect it to miss more in real plans.
+- On 12 real drawings that it had not seen, it gave 8 right values and 2 wrong ones, and found about a quarter
+  of the values that are printed. Every value must be checked. [Results](docs/real-plan-reading.md).
+- The PDFs of architects are often larger than 4 MB or longer than 10 pages. Those are refused.
 - It can still take a number from the wrong building. It knows common words for a neighbor and for the
   existing building, and shows such a number as "Not clear". Other words can mislead it, so every value
   needs a look from the user.
