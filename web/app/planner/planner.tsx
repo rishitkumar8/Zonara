@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { RuleList } from "../rule-list";
+import { RulesNote } from "../rules-note";
 import { Verdict } from "../verdict";
 import { Controls } from "./controls";
 import { applyFix, CAN_FIX, SAMPLE } from "./design";
@@ -87,8 +88,7 @@ export function Planner() {
           canFix={(result) => CAN_FIX.has(result.rule_id)}
         />
         <p className="sheet-note">
-          The limits come from Seattle Ordinance 127376. Later changes to the city code are not
-          included.
+          <RulesNote />
         </p>
       </div>
     </section>

@@ -41,6 +41,9 @@ a development machine:
 So the present approach fits. Three things could change that: a larger model library on day 3, dense real
 plans on day 6, and turning pages into pictures. Long jobs do not belong in either service.
 
+**Since then:** real plans are much slower than the samples. The slowest of 40 public ones took 5.8 seconds on
+Vercel, within the 10 seconds of processor time that a PDF gets ([details](real-plan-reading.md)).
+
 ## Speed, measured
 
 Each host answered 20 requests to `/check` for the same project, sent one after another from the same

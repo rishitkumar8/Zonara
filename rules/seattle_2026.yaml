@@ -1,13 +1,20 @@
 # Zoning rules for one new detached cottage (ADU) on a Neighborhood Residential
 # lot in Seattle that already has a house.
 #
-# The limits come from the ordinance that wrote these rules. Later changes to the
-# city code have not been checked. Set `checked_against_code: true` once a person
-# has compared a rule with the current online code.
+# The limits come from the ordinance that wrote these rules. docs/rule-check.md says how
+# they were compared with it, and with every later ordinance that could be opened. Set
+# `checked_against_code: true` once a person has compared a rule with the current online code.
 city: Seattle
 zone: Neighborhood Residential
 frozen_on: 2026-12-23
-effective_from: 2026-01-21  # from an architect's guide; confirm with the city
+effective_from: 2026-01-21
+
+# No ordinance up to this one changes a section that a rule below uses.
+later_ordinances:
+  last_number: 127571
+  last_passed_on: 2026-12-01
+  not_found: [127531]  # passed between October 20 and 26, 2026, and not in the clerk's archive
+  searched_on: 2026-12-30
 
 # The city moved or removed its own summary PDFs, so rules link to the City Clerk's copy.
 sources:
@@ -18,8 +25,8 @@ sources:
     title: City Council record for the ordinance, signed December 22, 2025
     url: https://seattle.legistar.com/LegislationDetail.aspx?ID=7423062&GUID=BE94A92B-AE2B-4714-B644-1DEFBE30E86B
   effective_date:
-    title: Seattle DADU Rules 2026 (architect's guide)
-    url: https://pipercolearchitects.net/seattle-dadu-rules-2026/
+    title: City draft that says the ordinance took effect on January 21, 2026 (page 1)
+    url: https://www.seattle.gov/documents/Departments/OPCD/SeattlePlan/StateZoning%20ComplianceCleanUpSEPADRAFTOrdinance.pdf
 
 # Any of these sends the application to a person before the rules run.
 needs_a_person:
@@ -108,6 +115,7 @@ rules:
     page: 64
     quote: "Lots with one or two dwelling units: 15 feet;"
     limits: {min_ft_1_or_2_units: 15, min_ft_3_or_more_units: 10}
+    not_covered: lots on Queen Anne Boulevard, which have their own front setback
     checked_against_code: false
 
   - id: side_setback
