@@ -5,18 +5,23 @@ import json
 import logging
 import time
 import uuid
-from collections.abc import Coroutine
+from collections.abc import Callable, Coroutine
 from datetime import date
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 from starlette.requests import ClientDisconnect
 
+from .addresses import BadAddress, Matches, find
 from .checks import check_project, load_rulebook
+from .city_map import CityMapError
 from .isolated import read_isolated
+from .keep import Keep
 from .limits import Limits
+from .lots import LotAnswer, NoLot, find_lot
 from .models import Project, Report
 from .reading import MAX_BYTES, CleanReading, Reader, UnreadablePdf, clean, pdf_to_images
 from .upload import PlanReading, Problem, Refused, check_file
@@ -127,6 +132,77 @@ async def _while_connected(request: Request, work: Coroutine[Any, Any, Reply]) -
 async def _left(request: Request) -> None:
     while (await request.receive())["type"] != "http.disconnect":
         pass
+
+
+# Address search and lot outlines, from the City of Seattle's map service
+
+
+class AddressQuestion(BaseModel):
+    text: str = Field(max_length=120)
+
+
+class LotQuestion(BaseModel):
+    address_id: int = Field(ge=1, le=2**31 - 1)  # from the list of matches
+    pin: str | None = Field(default=None, pattern=r"^\d{10}$")
+
+
+kept = Keep()
+
+
+@app.post("/addresses")
+def addresses(question: AddressQuestion, response: Response) -> Matches:
+    """Addresses that match. The user picks one, also when there is only one."""
+    response.headers["cache-control"] = "no-store"
+    text = " ".join(question.text.upper().split())
+    return _from_the_city("addresses", ("addresses", text), lambda: find(question.text))
+
+
+@app.post("/lot")
+def lot(question: LotQuestion, response: Response) -> LotAnswer:
+    """The tax lot under an address. It is not a survey, and not the area where one may build."""
+    response.headers["cache-control"] = "no-store"
+    key = ("lot", question.address_id, question.pin)
+    return _from_the_city("lot", key, lambda: find_lot(question.address_id, question.pin))
+
+
+def _from_the_city(event: str, question: tuple, answer: Callable[[], Any]) -> Any:
+    started = time.monotonic()
+    line: dict[str, Any] = {"event": event, "outcome": "failed"}
+    try:
+        result, line["from_memory"] = kept.get(question, answer)
+        line["outcome"] = "answered"
+        return result
+    except BadAddress as error:
+        line["outcome"] = "bad_address"
+        raise CityProblem(422, "bad_address", str(error)) from None
+    except NoLot as error:
+        line["outcome"] = "no_lot"
+        raise CityProblem(404, "no_lot", str(error)) from None
+    except CityMapError as error:
+        line["outcome"], line["error"] = "city_unavailable", str(error)
+        if error.slow:
+            raise CityProblem(504, "city_slow", CITY_SLOW) from None
+        raise CityProblem(503, "city_unavailable", CITY_DOWN) from None
+    finally:
+        # Never the address, the lot or a place.
+        line["seconds"] = round(time.monotonic() - started, 2)
+        log.info(json.dumps(line))
+
+
+CITY_SLOW = "The city's map service is too slow right now. Please try again in a minute."
+CITY_DOWN = "The city's map service is not working right now. Please try again in a few minutes."
+
+
+class CityProblem(Exception):
+    def __init__(self, status: int, problem: str, message: str):
+        self.status, self.problem, self.message = status, problem, message
+        super().__init__(problem)
+
+
+@app.exception_handler(CityProblem)
+async def explain_city_problem(request: Request, error: CityProblem) -> JSONResponse:
+    content = {"detail": error.message, "problem": error.problem}
+    return JSONResponse(content, error.status, {"cache-control": "no-store"})
 
 
 @app.exception_handler(Refused)

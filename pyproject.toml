@@ -10,6 +10,7 @@ dependencies = [
   "uvicorn>=0.30",
   "pypdfium2>=5",
   "pillow>=11",
+  "shapely>=2.1",
 ]
 
 [tool.vercel]
