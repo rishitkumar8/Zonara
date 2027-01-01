@@ -30,8 +30,8 @@ def main() -> None:
         if r.fix:
             print(f"    To pass: {r.fix}")
         print(f"    {r.source_url}")
-    checked = rulebook["later_ordinances"]["last_passed_on"]
-    print(f"\nRules saved on {rulebook['frozen_on']}. No change found in ordinances up to {checked}.")
+    searched = rulebook["later_ordinances"]["last_passed_on"]
+    print(f"\nRules saved on {rulebook['frozen_on']}. Ordinances after {searched} are not checked.")
     print("Not city approval or legal advice.")
 
 

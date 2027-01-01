@@ -9,12 +9,14 @@ zone: Neighborhood Residential
 frozen_on: 2026-12-23
 effective_from: 2026-01-21
 
-# No ordinance up to this one changes a section that a rule below uses.
+# Later ordinances that were searched for a change to the sections below. None was found.
+# This does not prove that the limits are current law: see docs/rule-check.md.
 later_ordinances:
+  first_number: 127377
   last_number: 127571
   last_passed_on: 2026-12-01
-  not_found: [127531]  # passed between October 20 and 26, 2026, and not in the clerk's archive
-  searched_on: 2026-12-30
+  not_verified: [127531]  # missing from the clerk's archive
+  searched_on: 2027-01-01
 
 # The city moved or removed its own summary PDFs, so rules link to the City Clerk's copy.
 sources:

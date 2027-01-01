@@ -4,9 +4,10 @@ import checked from "./rules-checked.json";
 export function RulesNote() {
   return (
     <>
-      The limits come from Seattle Ordinance {checked.ordinance}. We found no change to them in the
-      ordinances that the city passed up to {formatDate(checked.noChangeUntil)}. Nobody has compared
-      them with the city’s online code yet.
+      The limits come from Seattle Ordinance {checked.ordinance}. We searched later ordinances in
+      the city’s archive up to {formatDate(checked.searchedUntil)}, and found no change to the
+      limits. One ordinance was missing there, and newer ones are not checked. Nobody has compared
+      the limits with the city’s online code yet, so they may be out of date.
     </>
   );
 }
