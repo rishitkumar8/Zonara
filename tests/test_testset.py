@@ -1,4 +1,4 @@
-"""Check the 60 made-up applications, their known answers and their PDFs."""
+"""Check the 62 made-up applications, their known answers and their PDFs."""
 
 import copy
 import hashlib
@@ -14,7 +14,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from check_answers import SETS, TESTSET, differences, load  # noqa: E402
 from make_pdfs import FACTS, SPECIAL_CASES, make_pdf, show  # noqa: E402
 
-from zonara.checks import CHECKS, load_rulebook  # noqa: E402
+from zonara.checks import CHECKS, check_project, load_rulebook  # noqa: E402
+from zonara.models import Project, Status  # noqa: E402
 
 RULEBOOK = load_rulebook()
 APPLICATIONS = {name: load(name, "applications.yaml") for name in SETS}
@@ -63,6 +64,14 @@ def test_every_special_case_appears():
         for case in a["facts"].get("special_cases", [])
     }
     assert used == set(RULEBOOK["needs_a_person"]) == set(SPECIAL_CASES)
+
+
+@pytest.mark.parametrize("app_id", ["P21", "P22"])
+def test_these_lots_would_pass_if_nobody_named_the_special_case(app_id):
+    """Why the two cases exist: every check passes, but the front setback may be measured wrongly."""
+    facts = APPLICATIONS["practice"][app_id]["facts"]
+    assert check_project(Project(**facts), RULEBOOK).status == Status.REVIEW
+    assert check_project(Project(**facts | {"special_cases": []}), RULEBOOK).status == Status.PASS
 
 
 @pytest.mark.parametrize("name, app_id", ALL)

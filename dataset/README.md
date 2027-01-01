@@ -43,7 +43,7 @@ positions will do well on `train` and badly on the others.
   the numbers removed. It fails if anything is in two parts.
 - The final test is compared through hashes in `test_fingerprints.json`. A test fails if other code in
   `dataset/` or `zonara/` mentions the locked folder.
-- The 20 applications in `testset/practice/` share layouts with the final test. They test the ten
+- The 22 applications in `testset/practice/` share layouts with the final test. They test the ten
   checks, and must not be used to build or tune a reader.
 
 Invented names, streets and companies are the same in every part. They are not answers.

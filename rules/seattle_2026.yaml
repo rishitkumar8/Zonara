@@ -15,7 +15,9 @@ later_ordinances:
   first_number: 127377
   last_number: 127571
   last_passed_on: 2026-12-01
-  not_verified: [127531]  # missing from the clerk's archive
+  not_verified: [127531]  # no such ordinance in the city's records; probably a vetoed bill
+  # Passed after the last one above. Their text is not in the archive yet, so only the titles were read.
+  titles_only: [127572, 127573, 127574, 127575, 127576, 127577, 127578, 127579, 127580, 127581]
   searched_on: 2027-01-01
 
 # The city moved or removed its own summary PDFs, so rules link to the City Clerk's copy.
@@ -42,6 +44,8 @@ needs_a_person:
   - shed or butterfly roof above 32 ft
   - driveway or parking aisle between the buildings
   - claim for the 42 ft height limit
+  - Queen Anne Boulevard lot  # its own front setback: 23.44.090 Table A, footnote 2 (page 64)
+  - corner lot without a confirmed front  # the city chooses the front: 23.84A.024 (page 306)
 
 rules:
   - id: adu_count
@@ -117,7 +121,7 @@ rules:
     page: 64
     quote: "Lots with one or two dwelling units: 15 feet;"
     limits: {min_ft_1_or_2_units: 15, min_ft_3_or_more_units: 10}
-    not_covered: lots on Queen Anne Boulevard, which have their own front setback
+    not_covered: lots on Queen Anne Boulevard, which have their own front setback and go to a person
     checked_against_code: false
 
   - id: side_setback

@@ -94,6 +94,10 @@ SPECIAL_CASES = {
         "A driveway runs between the house and the cottage."
     ),
     "claim for the 42 ft height limit": "The owner asks to use the 42 ft height limit.",
+    "Queen Anne Boulevard lot": "The front of the lot is on Queen Anne Boulevard.",
+    "corner lot without a confirmed front": (
+        "The lot is on a street corner. The city has not confirmed which street is the front."
+    ),
 }
 NO_SPECIAL_CASES = "The owner checked the city's list of special site conditions. None apply."
 

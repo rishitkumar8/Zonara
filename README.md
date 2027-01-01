@@ -21,7 +21,9 @@ One new detached cottage on a Neighborhood Residential lot that already has a ho
 cover the number of ADUs, cottage size, density, floor area ratio, height, lot coverage, the front,
 side and rear setbacks, and the gap between buildings.
 
-Special cases, such as shoreline lots and protected trees, go to a person before any check runs.
+Special cases, such as shoreline lots and protected trees, go to a person before any check runs. So do lots on
+Queen Anne Boulevard, and corner lots where the city has not confirmed which street is the front. The user has to
+tick these two: Zonara does not find them from an address or a PDF.
 
 ## What is here
 
@@ -51,7 +53,7 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | `Dockerfile` | Packages the API for hosting |
 | `pyproject.toml` | Lets Vercel run the API too |
 | `samples/cottage.json` | A made-up project with two mistakes |
-| `testset/` | 60 made-up applications as data and PDFs, with known answers |
+| `testset/` | 62 made-up applications as data and PDFs, with known answers |
 | `scripts/check_answers.py` | Compares the known answers with the checks |
 | `scripts/make_pdfs.py` | Draws the application PDFs |
 | `scripts/make_test_pdfs.py` | Makes the PDFs for [testing the upload by hand](docs/upload-tests.md) |
@@ -176,11 +178,11 @@ one. Zonara then asks the city which lot contains that address, joins its pieces
 | Nothing wrong | 5 | 9 |
 | Has one or more problems | 10 | 18 |
 | Information missing | 2 | 5 |
-| Needs a person | 3 | 8 |
-| **Total** | **20** | **40** |
+| Needs a person | 5 | 8 |
+| **Total** | **22** | **40** |
 
 The practice applications test the ten checks. The plan reader has its own practice set in
-`dataset/`, because these 20 use the same page layouts as the locked ones. The locked ones are for the final accuracy
+`dataset/`, because these 22 use the same page layouts as the locked ones. The locked ones are for the final accuracy
 run, so prompts and code should not be adjusted to fit them. `testset/locked/SHA256SUMS` records
 each locked file, and a test fails if one changes. The PDFs come in three layouts: a table, a
 letter, and drawings that hold some of the numbers.
