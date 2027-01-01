@@ -70,6 +70,12 @@ def test_web_form_lists_every_special_case():
     assert set(read_web("special-cases.json")) == set(RULEBOOK["needs_a_person"])
 
 
+def test_web_says_how_far_the_rules_were_checked():
+    shown = read_web("rules-checked.json")
+    assert f"Ordinance {shown['ordinance']} " in RULEBOOK["sources"]["ordinance"]["title"]
+    assert shown["searchedUntil"] == str(RULEBOOK["later_ordinances"]["last_passed_on"])
+
+
 def test_web_example_is_the_sample_project():
     assert read_web("example.json") == SAMPLE
 

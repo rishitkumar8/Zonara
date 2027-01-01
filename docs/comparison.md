@@ -3,7 +3,7 @@
 Day 4 compared the two plan readers, counted why they fail, and fixed the commonest cause once.
 
 **The fixed patterns stay the preferred reader for now.** On these pages they are far ahead, and they
-gave no false value. Neither reader is connected to the website.
+gave no false value. They are the reader on the website since day 5. The trained model is not used there.
 
 **29 December 2026:** version 4 also reads [real drawings](real-plan-reading.md).
 **28 December 2026:** version 2 leaves out neighbors and limits

@@ -6,8 +6,8 @@
 Draw a backyard cottage on a Seattle lot and see which zoning rules it breaks as you move it. Zonara
 shows the change that would fix each problem, and quotes the city rule behind each result.
 
-**Try it:** https://zonara-six.vercel.app. The first change can take about a minute to
-check, because the free server sleeps when nobody is using it.
+**Try it:** https://zonara-six.vercel.app. After a quiet spell the first check can take a
+second or two longer.
 
 **Status:** the planner and the form for typed numbers are online. This code can also read a plan PDF:
 it shows each number beside the place it came from, and the user corrects it before any rule is checked.
@@ -28,6 +28,7 @@ Special cases, such as shoreline lots and protected trees, go to a person before
 | Path | Contents |
 | --- | --- |
 | `rules/seattle_2026.yaml` | Each rule's limit, code section, quote and source |
+| [`docs/rule-check.md`](docs/rule-check.md) | How the limits were compared with the city's text |
 | `rules/examples.yaml` | Worked examples at and around each limit |
 | `zonara/checks.py` | The ten checks, in plain Python with no AI |
 | `zonara/models.py` | The facts a project needs, and the report format |
@@ -124,7 +125,9 @@ The PDF is not saved, and neither are the changes. They are gone when the page i
 
 **Which reader:** the one with fixed word patterns, version 4. On the 190 validation PDFs that contain text
 it got 99.8% of the fields right with no false values. The model we trained got 64.8% with 26 false values
-([comparison](docs/comparison.md)). The choice is one line in `zonara/upload.py`, and the page names the
+([comparison](docs/comparison.md)). The patterns were improved on those pages, so that is not a fair test. On
+the 20 practice PDFs, which use other words, they found only 39.5% of the values (104 of 263), and 104 of the
+105 values they gave were right. Those were scored several times, so they are no longer an unseen test. The choice is one line in `zonara/upload.py`, and the page names the
 reader under "How did Zonara read this?". The fixed patterns do not give a confidence, so none is shown.
 
 **Known limits**
@@ -201,6 +204,8 @@ author names. Names written inside a sentence can remain, so the comments are no
 ## Limits
 
 Zonara is a portfolio project. It is not affiliated with the City of Seattle, and its results are
-not city approval or legal advice. The rules still need a final comparison with the current code,
-and the site says so until that is done. Zonara checks the numbers it is given. It does not
+not city approval or legal advice. The ten limits match the ordinance that wrote them, and a search of
+194 later ordinances found no change. That does not prove that they are current law: one ordinance is
+missing from the city's archive, ordinances after 1 December 2026 are not checked, and nobody has compared
+the limits with the city's online code yet ([details](docs/rule-check.md)). Zonara checks the numbers it is given. It does not
 check whether they were measured correctly.
