@@ -5,7 +5,7 @@
 | Do the limits match Ordinance 127376, which wrote these rules? | **Verified.** All ten do |
 | Did a later ordinance change them? | **None found** in 194 ordinances, up to 1 December 2026 |
 | Ordinance 127531 | **Not verified.** The city has no record of it. It was [probably a vetoed bill](#later-ordinances) |
-| Ordinances passed after 1 December 2026 | **Titles only,** for 127572 to 127581. None is about zoning setbacks |
+| Ordinances passed after 1 December 2026 | **Titles only,** for 127572 to 127581. No title names zoning setbacks, but the text is unread |
 | The city's online code | **Not verified.** No person has compared it yet |
 
 So this page does not say that the limits are current law. Every rule keeps `checked_against_code: false` until a
@@ -49,7 +49,7 @@ right-of-way on Queen Anne Boulevard":
   is less.
 
 **Zonara does not work out this setback. It sends these lots to a person**, as it does for a shoreline lot. The user has
-to tick "Queen Anne Boulevard lot". Zonara does not find it from an address or a PDF. Without the tick, the usual
+to tick the box for it. Zonara does not find it from an address or a PDF, and the site says so. Without the tick, the usual
 15 or 10 feet are used, which can pass a cottage that is too close to the street.
 
 The boulevard is a loop of streets on Queen Anne Hill. The city's

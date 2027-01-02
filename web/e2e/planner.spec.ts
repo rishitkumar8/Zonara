@@ -10,6 +10,9 @@ test.beforeEach(async ({ page }) => {
 test("the example breaks two rules, and one click fixes them", async ({ page }) => {
   await expect(verdict(page)).toHaveText("Breaks 2 rules");
   await page.getByRole("button", { name: "Fix 2 problems for me" }).click();
+  await expect(verdict(page)).toHaveText("More information needed");
+  await page.getByRole("button", { name: "Answer this" }).click();
+  await page.getByLabel("None of these apply").check();
   await expect(verdict(page)).toHaveText("Passes all ten checks");
   await page.getByRole("button", { name: "Start again" }).click();
   await expect(verdict(page)).toHaveText("Breaks 2 rules");
@@ -42,6 +45,23 @@ test("typed sizes are checked, and special situations go to a person", async ({ 
   await page.getByLabel("The lot is in the shoreline district").check();
   await expect(verdict(page)).toHaveText("Needs a person to review");
 });
+
+for (const label of ["The lot touches Queen Anne Boulevard", "The lot is on a street corner"]) {
+  test(`a person reviews it, and no limit is drawn: ${label}`, async ({ page }) => {
+    await expect(page.locator(".zone")).toHaveCount(2);
+    await page.getByRole("button", { name: "Fix 2 problems for me" }).click();
+    await page.getByRole("button", { name: "Answer this" }).click();
+    await expect(page.getByText("Zonara cannot find these for you")).toBeVisible();
+    await page.getByLabel("None of these apply").check();
+    await page.getByLabel(label).check();
+    await expect(page.getByLabel("None of these apply")).not.toBeChecked();
+    await expect(verdict(page)).toHaveText("Needs a person to review");
+    await expect(page.locator(".rules li")).toHaveCount(0);
+    await expect(page.locator(".zone")).toHaveCount(0);
+    await page.getByLabel(label).uncheck();
+    await expect(verdict(page)).toHaveText("More information needed");
+  });
+}
 
 test("a failed check says so and can be repeated", async ({ page }) => {
   await page.route("**/api/check", (route) => route.abort());

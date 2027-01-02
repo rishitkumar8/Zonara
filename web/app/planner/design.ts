@@ -15,6 +15,7 @@ export type Design = {
   height: number;
   roofRise: number; // for every 12 inches across
   specialCases: string[];
+  noSpecialCases: boolean; // the user said that none apply
 };
 
 /** The starting example. It breaks two rules on purpose. */
@@ -30,6 +31,7 @@ export const SAMPLE: Design = {
   height: 18,
   roofRise: 5,
   specialCases: [],
+  noSpecialCases: false,
 };
 
 export const SNAP = 0.5;

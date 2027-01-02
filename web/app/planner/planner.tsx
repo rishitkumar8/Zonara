@@ -1,14 +1,44 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { Report } from "../api";
 import { RuleList } from "../rule-list";
 import { RulesNote } from "../rules-note";
 import { Verdict } from "../verdict";
 import { Controls } from "./controls";
-import { applyFix, CAN_FIX, SAMPLE } from "./design";
+import { applyFix, CAN_FIX, type Design, SAMPLE } from "./design";
 import { MassingView } from "./massing-view";
 import { SitePlan } from "./site-plan";
 import { useCheck } from "./use-check";
+
+const answered = ({ specialCases, noSpecialCases }: Design) =>
+  noSpecialCases || specialCases.length > 0;
+
+/** The checks run while the user draws. But nothing passes until the user has answered this. */
+function withSpecialCases(report: Report, design: Design): Report {
+  if (report.status === "pass") {
+    return answered(design)
+      ? { ...report, message: "You said that no special situation applies to your lot." }
+      : {
+          ...report,
+          status: "information missing",
+          message:
+            "The ten checks found no problem, but the front and the setbacks can be different on some lots. Say if a special situation applies.",
+        };
+  }
+  if (report.status === "problem found" && !answered(design)) {
+    return { ...report, message: `${report.message} Special situations are not answered yet.` };
+  }
+  return report;
+}
+
+function showSpecialCases() {
+  const section = document.querySelector<HTMLDetailsElement>("#special-situations");
+  if (!section) return;
+  section.open = true;
+  section.scrollIntoView();
+  section.querySelector("input")?.focus({ preventScroll: true });
+}
 
 export function Planner() {
   const [design, setDesign] = useState(SAMPLE);
@@ -50,9 +80,11 @@ export function Planner() {
             <MassingView design={design} height={results.get("height")} />
           )}
           <p className="sheet-note">
-            {view === "plan"
-              ? "Drag a building to move it. Drag the dot to resize the cottage. Keep the cottage out of the hatched area."
-              : "The dashed outline is the height limit. The house is only a sketch."}
+            {design.specialCases.length > 0
+              ? "No limits are drawn, because a person must say where you may build on this lot."
+              : view === "plan"
+                ? "Drag a building to move it. Drag the dot to resize the cottage. Keep the cottage out of the hatched area."
+                : "The dashed outline is the height limit. The house is only a sketch."}
           </p>
         </div>
         <Controls design={design} onChange={setDesign} />
@@ -60,14 +92,7 @@ export function Planner() {
 
       <div className="results-panel">
         <Verdict
-          report={
-            report.status === "pass"
-              ? {
-                  ...report,
-                  message: "This assumes that no special situation applies to your lot.",
-                }
-              : report
-          }
+          report={withSpecialCases(report, design)}
           checking={checking}
           failed={failed}
           onRetry={retry}
@@ -79,6 +104,11 @@ export function Planner() {
               onClick={() => setDesign(fixable.reduce(applyFix, design))}
             >
               {fixable.length === 1 ? "Fix it for me" : `Fix ${fixable.length} problems for me`}
+            </button>
+          )}
+          {report.status === "pass" && !answered(design) && !checking && !failed && (
+            <button type="button" className="primary" onClick={showSpecialCases}>
+              Answer this
             </button>
           )}
         </Verdict>
