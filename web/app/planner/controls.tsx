@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import specialCases from "../special-cases.json";
+import { SpecialCases } from "../special-cases";
 import { type Building, type BuildingName, type Design, fitToLot, measure } from "./design";
 
 type Props = { design: Design; onChange: (design: Design) => void };
@@ -143,28 +143,22 @@ export function Controls({ design, onChange }: Props) {
           There is an alley behind the lot
         </label>
       </fieldset>
-      <details>
+      <details id="special-situations">
         <summary>
           Special situations
-          <span>{design.specialCases.length || "None"} selected</span>
+          <span>
+            {design.noSpecialCases
+              ? "None apply"
+              : design.specialCases.length > 0
+                ? `${design.specialCases.length} selected`
+                : "Not answered"}
+          </span>
         </summary>
-        <p className="help">If any of these apply, a person needs to review the project.</p>
-        {Object.entries(specialCases).map(([name, label]) => (
-          <label key={name} className="choice">
-            <input
-              type="checkbox"
-              checked={design.specialCases.includes(name)}
-              onChange={(event) =>
-                set({
-                  specialCases: event.target.checked
-                    ? [...design.specialCases, name]
-                    : design.specialCases.filter((other) => other !== name),
-                })
-              }
-            />
-            {label}
-          </label>
-        ))}
+        <SpecialCases
+          chosen={design.specialCases}
+          noneApply={design.noSpecialCases}
+          onChange={(specialCases, noSpecialCases) => set({ specialCases, noSpecialCases })}
+        />
       </details>
     </div>
   );

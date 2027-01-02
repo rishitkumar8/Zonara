@@ -158,19 +158,24 @@ export function SitePlan({ design, results, onChange }: Props) {
       </text>
 
       <rect width={lotWidth} height={lotDepth} className="lot-ground" />
-      <path
-        fillRule="evenodd"
-        fill="url(#keep-clear)"
-        d={`M0 0H${lotWidth}V${lotDepth}H0ZM${zone.x} ${zone.y}h${zone.width}v${zone.height}h${-zone.width}Z`}
-      />
-      <rect {...zone} className="zone" />
-      <rect
-        x={Math.max(house.x - gap, 0)}
-        y={Math.max(top(house) - gap, 0)}
-        width={Math.min(house.x + house.width + gap, lotWidth) - Math.max(house.x - gap, 0)}
-        height={Math.min(top(house) + house.depth + gap, lotDepth) - Math.max(top(house) - gap, 0)}
-        className="zone"
-      />
+      {/* Without results there are no limits, so nothing may look allowed. */}
+      {results.size > 0 && (
+        <>
+          <path
+            fillRule="evenodd"
+            fill="url(#keep-clear)"
+            d={`M0 0H${lotWidth}V${lotDepth}H0ZM${zone.x} ${zone.y}h${zone.width}v${zone.height}h${-zone.width}Z`}
+          />
+          <rect {...zone} className="zone" />
+          <rect
+            x={Math.max(house.x - gap, 0)}
+            y={Math.max(top(house) - gap, 0)}
+            width={Math.min(house.x + house.width + gap, lotWidth) - Math.max(house.x - gap, 0)}
+            height={Math.min(top(house) + house.depth + gap, lotDepth) - Math.max(top(house) - gap, 0)}
+            className="zone"
+          />
+        </>
+      )}
       <rect width={lotWidth} height={lotDepth} className="lot-line" />
 
       {porchDepth > 0 && porchDepth <= house.y && (

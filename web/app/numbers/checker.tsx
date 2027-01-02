@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { type Answers, checkProject, type Errors, type Report } from "../api";
-import example from "../example.json";
+import exampleProject from "../example.json";
 import { answersFrom, type Corrections, type PlanReading, sourceNote } from "../plans/review";
 import { PlanReview } from "../plans/plan-review";
 import { PlanUpload } from "../plans/plan-upload";
@@ -13,15 +13,15 @@ const BLANK: Answers = { values: {}, specialCases: [], noSpecialCases: false };
 
 const EXAMPLE: Answers = {
   values: Object.fromEntries(
-    Object.entries(example)
+    Object.entries(exampleProject)
       .filter(([key]) => key !== "special_cases")
       .map(([key, value]) => [
         key,
         typeof value === "boolean" ? (value ? "yes" : "no") : String(value),
       ]),
   ),
-  specialCases: example.special_cases,
-  noSpecialCases: example.special_cases.length === 0,
+  specialCases: exampleProject.special_cases,
+  noSpecialCases: exampleProject.special_cases.length === 0,
 };
 
 /** The steps are: upload a PDF, review what was found, answer the rest, and read the report. */
@@ -34,6 +34,8 @@ export function Checker({ startWithPdf = false }: { startWithPdf?: boolean }) {
   // Kept apart from the plan, so that what Zonara read never changes.
   const [corrections, setCorrections] = useState<Corrections>({});
   const [reviewed, setReviewed] = useState(false);
+  // The example says that no special case applies. That answer is not about the user's own lot.
+  const [example, setExample] = useState(false);
   const top = useRef<HTMLDivElement>(null);
 
   // A free host sleeps when idle, so wake the API while the user fills in the form.
@@ -44,6 +46,12 @@ export function Checker({ startWithPdf = false }: { startWithPdf?: boolean }) {
   function showTop() {
     top.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
+  }
+
+  function change(next: Answers) {
+    const typed = next.values !== answers.values;
+    setAnswers(example && typed ? { ...next, noSpecialCases: false } : next);
+    setExample(false);
   }
 
   async function check() {
@@ -108,9 +116,10 @@ export function Checker({ startWithPdf = false }: { startWithPdf?: boolean }) {
           noteFor={
             plan ? (key) => sourceNote(key, answers.values[key] ?? "", plan, corrections) : undefined
           }
-          onChange={setAnswers}
+          onChange={change}
           onExample={() => {
             setAnswers(EXAMPLE);
+            setExample(true);
             setPlan(null);
             setErrors({});
           }}

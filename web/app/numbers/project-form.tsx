@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { type Answers, DATE_FIELD, type Errors, type Field, FIELD_GROUPS } from "../api";
 import { DistanceDiagram } from "./distance-diagram";
-import specialCases from "../special-cases.json";
+import { SpecialCases } from "../special-cases";
 
 type Props = {
   answers: Answers;
@@ -33,15 +33,6 @@ export function ProjectForm({
 
   function setValue(key: string, value: string) {
     onChange({ ...answers, values: { ...answers.values, [key]: value } });
-  }
-
-  function toggleCase(name: string, checked: boolean) {
-    const others = answers.specialCases.filter((other) => other !== name);
-    onChange({
-      ...answers,
-      specialCases: checked ? [...others, name] : others,
-      noSpecialCases: false,
-    });
   }
 
   return (
@@ -80,27 +71,13 @@ export function ProjectForm({
 
       <fieldset>
         <legend>Special situations</legend>
-        <p className="help">If any of these apply, a person needs to review the project instead.</p>
-        <label className="choice">
-          <input
-            type="checkbox"
-            checked={answers.noSpecialCases}
-            onChange={(event) =>
-              onChange({ ...answers, specialCases: [], noSpecialCases: event.target.checked })
-            }
-          />
-          <strong>None of these apply</strong>
-        </label>
-        {Object.entries(specialCases).map(([name, label]) => (
-          <label key={name} className="choice">
-            <input
-              type="checkbox"
-              checked={answers.specialCases.includes(name)}
-              onChange={(event) => toggleCase(name, event.target.checked)}
-            />
-            {label}
-          </label>
-        ))}
+        <SpecialCases
+          chosen={answers.specialCases}
+          noneApply={answers.noSpecialCases}
+          onChange={(specialCases, noSpecialCases) =>
+            onChange({ ...answers, specialCases, noSpecialCases })
+          }
+        />
       </fieldset>
 
       {FIELD_GROUPS.map((group) => (

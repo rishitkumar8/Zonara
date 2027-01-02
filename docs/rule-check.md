@@ -4,8 +4,8 @@
 | --- | --- |
 | Do the limits match Ordinance 127376, which wrote these rules? | **Verified.** All ten do |
 | Did a later ordinance change them? | **None found** in 194 ordinances, up to 1 December 2026 |
-| Ordinance 127531 | **Not verified.** It is missing from the city's archive |
-| Ordinances passed after 1 December 2026, or numbered above 127571 | **Not verified** |
+| Ordinance 127531 | **Not verified.** The city has no record of it. It was [probably a vetoed bill](#later-ordinances) |
+| Ordinances passed after 1 December 2026 | **Titles only,** for 127572 to 127581. No title names zoning setbacks, but the text is unread |
 | The city's online code | **Not verified.** No person has compared it yet |
 
 So this page does not say that the limits are current law. Every rule keeps `checked_against_code: false` until a
@@ -26,7 +26,7 @@ Pages are those of [Ordinance 127376](https://clerk.seattle.gov/~archives/Ordina
 | Floor area ratio | 23.44.050 | 49 | 0.6, 0.8, 1.0 or 1.6, by lot area per home. At least 2,500 sq ft on a lot under 5,000 sq ft | Yes |
 | Height | 23.44.070 | 55, 57 | 32 ft, and 5 ft more for the ridge of a roof of at least 4:12 | Yes |
 | Lot coverage | 23.44.080 | 62 | 50% | Yes |
-| Front setback | 23.44.090 | 64 | 15 ft with one or two homes, 10 ft with three or more | Yes, except on [Queen Anne Boulevard](#queen-anne-boulevard) |
+| Front setback | 23.44.090 | 64 | 15 ft with one or two homes, 10 ft with three or more | Yes. [Queen Anne Boulevard](#queen-anne-boulevard) has its own rule and goes to a person |
 | Side setback | 23.44.090 | 64 | 5 ft on average, 3 ft at least | Yes |
 | Rear setback | 23.44.090 | 65 | 5 ft for an ADU, none on an alley | Yes |
 | Gap between buildings | 23.44.100.A | 72 | 5 ft | Yes |
@@ -41,8 +41,6 @@ The draft is not law, but that line is the city's own account of what had alread
 
 ## Queen Anne Boulevard
 
-**Zonara does not know this exception, and its answer about the front setback can be wrong there.**
-
 Table A for 23.44.090, footnote 2 (page 64), has another front setback for "lots abutting landmark public
 right-of-way on Queen Anne Boulevard":
 
@@ -50,20 +48,63 @@ right-of-way on Queen Anne Boulevard":
 - On a slope of more than 35 percent: 20 feet less one foot for each percent above 35, or that average, whichever
   is less.
 
-| Smallest front setback there | What Zonara does |
-| --- | --- |
-| More than its usual 15 or 10 feet, for example 20 | It can **pass a cottage that is too close to the street** |
-| Less than its usual 15 or 10 feet, because the neighbors are close to the street | It can report a problem where there is none |
+**Zonara does not work out this setback. It sends these lots to a person**, as it does for a shoreline lot. The user has
+to tick the box for it. Zonara does not find it from an address or a PDF, and the site says so. Without the tick, the usual
+15 or 10 feet are used, which can pass a cottage that is too close to the street.
 
-The boulevard is not one street. It is a loop of several streets on Queen Anne Hill, about three and a half miles
-long ([Queen Anne Historical Society](https://www.qahistory.org/articles/boulevard)), and a city landmark since 1979
-(report LPB 123/79, named in a
-[city staff report](https://www.seattle.gov/documents/departments/neighborhoods/historicpreservation/landmarks/landmarkspreservationboard/meetingdocuments/lpb070622_qab_sr.pdf)).
-We did not find an official list of the lots beside it. Someone with a lot there should ask the city.
+The boulevard is a loop of streets on Queen Anne Hill. The city's
+[landmark designation of 1979](https://www.seattle.gov/documents/Departments/Neighborhoods/HistoricPreservation/Landmarks/RelatedDocuments/queen-anne-blvd-designation-nomination.pdf)
+(report LPB-123/79, "Legal Description") lists it in 23 parts:
 
-Nothing was changed in the checks. A fix would send such a lot to a person, as for a shoreline lot. It needs a
-new special case, and `tests/test_testset.py` ties the list of special cases to the made-up applications, so it
-is a decision for the owner of the project.
+1. W. Highland, from 7th Ave W east to the triangle at Highland Drive, Prospect and 1st Ave N
+2. 1st Ave N, from that triangle to Prospect
+3. Prospect St, to Bigelow Ave N
+4. Bigelow Ave N, from Prospect to Wheeler
+5. Wheeler St, from Bigelow to Nob Hill Ave N
+6. Nob Hill Ave N, from Wheeler to McGraw
+7. W. McGraw St, from Nob Hill Ave N west to McGraw Place
+8. McGraw Place, to Smith St
+9. W. Smith St, from McGraw Place to W. McGraw Place
+10. W. McGraw Place (eastern part), from Smith to W. McGraw St
+11. W. McGraw St, between the two parts of W. McGraw Place
+12. W. McGraw Place (western part), to 5th Ave W
+13. 5th Ave W, to W. Raye
+14. W. Raye St, from 5th to 8th Ave W
+15. 8th Ave W, from Raye to W. Fulton
+16. W. Fulton St, from 8th to 10th Ave W
+17. 10th Ave W, from Fulton to W. Wheeler
+18. W. Wheeler St, from 10th to 8th Ave W
+19. 8th Ave W, from Wheeler to W. McGraw
+20. W. McGraw St, from 8th to 7th Ave W
+21. 7th Ave W, from McGraw to W. Blaine
+22. W. Blaine St, from 7th to 8th Ave W
+23. 8th Ave W, from Blaine to W. Lee, then southeast to 7th Ave W and W. Highland. The city's map calls part of
+    this 8th Pl W
+
+We found no official list of the lots beside it. Two questions are open for the city: whether a lot counts when only its
+side or rear touches the boulevard, and how the neighbors' average is worked out, for example beside an empty lot.
+
+## Corner lots
+
+On a lot with more than one street that is not a through lot, the front lot line is "a lot line determined by the
+Director based on the existing pattern of lots and buildings on the block" (23.84A.024, page 306). So the city
+chooses the front, not the owner. Measuring from the other street can make the front, side and rear answers wrong.
+
+**Zonara sends a corner lot to a person until the city has confirmed which street is the front.** An owner who has that
+answer leaves the box empty and measures from that street. Zonara does not recognize a corner lot from an address or a
+PDF, so the user has to tick it.
+
+## Street improvements, Chapter 23.53
+
+Section 23.44.090.C says that Chapter 23.53 can require more setbacks. Zonara does not check that chapter.
+
+- **A cottage alone is very likely exempt from its street setbacks.** Section 23.53.003 says that "no public street
+  improvements, other than public street improvements required by state or federal law, shall be required as a
+  condition of permitting accessory dwelling units"
+  ([Ordinance 127211](https://clerk.seattle.gov/~archives/Ordinances/Ord_127211.pdf), page 40). It does not name
+  setbacks, so the permit department should confirm this.
+- **An easement can matter.** Where a vehicle access easement serves ten or more homes, no detached home may be closer
+  than 5 feet to it (23.53.025.C.6, Ordinance 127376, page 203). Zonara does not ask about this rare case.
 
 ## Later ordinances
 
@@ -74,10 +115,15 @@ passed on 1 December 2026. We searched their text for these sections, also when 
 
 None of the 194 mentions any of them. What the search leaves open:
 
-- **127531 is not verified.** The archive answers "not found". The ordinances before and after it were passed on
-  20 and 26 October 2026. We do not know what it is about.
-- **Anything after 1 December 2026 is not verified.** Number 127572 was not in the archive on 1 January 2027.
-- 127379 is a scan. We read only its first page, which says that it is about the Ethics Code.
+- **127531 is not verified, but it is probably not a law.** Neither the archive nor the Council's records have it. Every
+  bill that the Council passed on 20 and 26 October 2026 has a number, except
+  [CB 121283](https://seattle.legistar.com/LegislationDetail.aspx?ID=8175171&GUID=7BC3D1EE-57AC-44FB-8C91-F5D200FC677F).
+  That bill is about permits for motor homes and changes only the Traffic Code. The Mayor vetoed it, and the
+  Council upheld the veto on 12 November. The city does not say that 127531 was its number. That is our conclusion.
+- **127572 to 127581 were checked by title only.** Their text was not in the archive on 1 January 2027. The
+  [Council's records](https://seattle.legistar.com/Legislation.aspx) show claims, a transit tax, the Hearing Examiner,
+  two landmarks, City jobs and pay, and commercial leases. No title names zoning setbacks.
+- 127379 is a scan. We read all eight pages. It is about the Ethics Code and political consultants.
 - 127445 mentions the whole Chapter 23.44. It frees some conversions of existing buildings to homes from that
   chapter. Zonara sends every conversion to a person, so the ten checks do not depend on it.
 - 127401, 127447 and 127529 change definitions in Chapter 23.84A. The changed words are about detention centers,
@@ -103,5 +149,7 @@ any rule from it.** It keeps the ten limits, but it would add two choices:
 
 - a front setback equal to the average of the two neighbors, on a lot that is not on a corner
 - a home closer to the side lot line, if the neighbor records an easement
+
+It would also let the owner of a corner lot choose the front, with limits.
 
 If it passes, check the rules again.

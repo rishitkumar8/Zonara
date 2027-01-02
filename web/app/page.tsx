@@ -78,9 +78,9 @@ export default function Home() {
             </dd>
           </div>
           <div>
-            <dt>60 test applications</dt>
+            <dt>62 test applications</dt>
             <dd>
-              The checks match the known answer for all 60 made-up projects, including 40 kept apart
+              The checks match the known answer for all 62 made-up projects, including 40 kept apart
               for the final accuracy test.
             </dd>
           </div>

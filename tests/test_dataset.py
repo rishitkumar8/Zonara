@@ -141,10 +141,16 @@ def test_the_manifest_has_2000_training_records():
     assert recorded["train"]["count"] == 2000
 
 
+# Added to the rules after the plan reader was trained. The dataset has no words for them, and the
+# reader does not look for them in a PDF, so the user must tick them. Adding words changes the
+# dataset and the model.
+NOT_IN_THE_DATASET = {"Queen Anne Boulevard lot", "corner lot without a confirmed front"}
+
+
 def test_all_fields_and_cases_have_words_in_every_split():
     for wording in WORDING.values():
         assert set(wording.labels) == set(wording.sentences) == set(FIELDS)
-        assert set(wording.cases) == set(make_pdfs.SPECIAL_CASES)
+        assert set(wording.cases) == set(make_pdfs.SPECIAL_CASES) - NOT_IN_THE_DATASET
 
 
 def test_no_wording_is_shared_between_splits_or_with_the_final_test():
